@@ -188,8 +188,8 @@
               <div class="w-9 h-9 rounded-xl bg-rose-500/20 flex items-center justify-center mb-2 text-rose-300">
                 <i data-lucide="gamepad-2" class="w-5 h-5"></i>
               </div>
-              <p class="text-xs font-bold text-white">ألعاب النقاط السريعة</p>
-              <p class="text-[11px] text-slate-300 mt-0.5">العب واجمع حتى +50 نقطة الآن</p>
+              <p class="text-xs font-bold text-white">مركز الألعاب (100 لعبة)</p>
+              <p class="text-[11px] text-slate-300 mt-0.5">العب واجمع نقاط حقيقية الآن</p>
             </div>
             <div class="float-card-delay rounded-2xl p-3 bg-gradient-to-br from-cyan-500/20 to-indigo-500/10 border border-cyan-400/20 cursor-pointer" id="cardPantrestInvest">
               <div class="w-9 h-9 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-2 text-cyan-300">
@@ -476,6 +476,33 @@
             <button class="live-room-trigger bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl" data-room="نقاش صفقات P2P الآمنة" data-host="عمر خالد" data-count="46">انضمام</button>
           </div>
         </div>
+      </section>
+
+      <!-- ============ 100 GAMES ARCADE VIEW ============ -->
+      <section id="view-games" class="view-panel space-y-3.5">
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-rose-600/80 via-indigo-900/90 to-slate-900 border border-rose-400/20 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-rose-200 font-semibold">مركز ألعاب بوينت</p>
+            <h2 class="text-lg font-extrabold text-white mt-0.5">100 لعبة لجمع النقاط</h2>
+            <p class="text-[11px] text-slate-200 mt-0.5">لعبت اليوم: <span id="gamesPlayedCount" class="font-bold text-amber-300">0</span> / 100</p>
+          </div>
+          <button data-nav="home" class="glass px-3 py-2 rounded-xl text-xs font-bold text-white hover:bg-slate-800 transition">رجوع</button>
+        </div>
+
+        <div class="relative">
+          <input id="gamesSearchInput" type="text" placeholder="ابحث في الـ 100 لعبة..." class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-400" />
+        </div>
+
+        <div class="flex gap-1.5 h-scroll pb-1" id="gamesCatBar">
+          <button class="game-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950" data-gcat="all">الكل (100)</button>
+          <button class="game-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold glass text-slate-300" data-gcat="reaction">سرعة (20)</button>
+          <button class="game-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold glass text-slate-300" data-gcat="math">ذكاء وحساب (20)</button>
+          <button class="game-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold glass text-slate-300" data-gcat="memory">ذاكرة (20)</button>
+          <button class="game-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold glass text-slate-300" data-gcat="luck">حظ وجوائز (20)</button>
+          <button class="game-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold glass text-slate-300" data-gcat="guess">تخمين (20)</button>
+        </div>
+
+        <div id="gamesGrid" class="grid grid-cols-2 gap-2.5"></div>
       </section>
     </main>
 
@@ -864,32 +891,353 @@
       document.querySelector('[data-wtab="invest"]').click();
     });
 
-    // Interactive Mini Game
-    $('cardPantrestGame').addEventListener('click', () => {
-      openModal(`
-        <div class="text-center space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center mx-auto">
-            <i data-lucide="dices" class="w-6 h-6"></i>
-          </div>
-          <h3 class="text-base font-extrabold text-white">عجلة الحظ - اربح نقاط</h3>
-          <p class="text-xs text-slate-400">اضغط لتدوير العجلة وكسب مكافأة فورية تضاف لمحفظتك</p>
-          <div id="spinResult" class="text-2xl font-extrabold text-emerald-400 py-2">؟</div>
-          <div class="flex gap-2">
-            <button id="btnSpinNow" class="flex-1 bg-gradient-to-l from-rose-500 to-amber-500 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">العب الآن</button>
-            <button onclick="closeModal()" class="glass text-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl">إغلاق</button>
-          </div>
-        </div>
-      `);
-      $('btnSpinNow').onclick = () => {
-        const rewards = [10, 15, 25, 35, 50];
-        const win = rewards[Math.floor(Math.random() * rewards.length)];
-        $('spinResult').textContent = `+${win} نقطة!`;
-        state.points += win;
-        addTx('مكافأة لعبة النقاط', `+${win} PT`, 'in');
-        renderBalances(); renderTransactions();
-        showToast(`ربحت +${win} نقطة من اللعبة!`);
-      };
+    // ============ 100 GAMES ARCADE ENGINE ============
+    const GAME_CATEGORIES = [
+      {
+        key: 'reaction', label: 'سرعة', color: 'from-rose-500/20 to-amber-500/10 border-rose-400/20', badge: 'text-rose-300 bg-rose-500/15',
+        items: [
+          ['صيد النجوم','⭐'],['صائد البرق','⚡'],['نقر الصاروخ','🚀'],['سباق النقاط','🏁'],['اصطياد العملة','🪙'],
+          ['ومضة الذهب','✨'],['تحدي النار','🔥'],['لمسة الماس','💎'],['قفزة النمر','🐆'],['ضربة الكرة','⚽'],
+          ['صيد السمكة','🐟'],['طيران الصقر','🦅'],['نقر التاج','👑'],['مطر الجوائز','🎁'],['شعلة الفوز','🏆'],
+          ['سهم السرعة','🏹'],['صائد القمر','🌙'],['برق السماء','🌩️'],['عدو الفهد','⚡'],['سباق الضوء','🌟']
+        ]
+      },
+      {
+        key: 'math', label: 'ذكاء وحساب', color: 'from-indigo-500/20 to-cyan-500/10 border-indigo-400/20', badge: 'text-indigo-300 bg-indigo-500/15',
+        items: [
+          ['تحدي الجمع','➕'],['سرعة الطرح','➖'],['جدول الضرب','✖️'],['اختبار القسمة','➗'],['ألغاز الأرقام','🔢'],
+          ['حساب الدولار','💵'],['مضاعفة النقاط','📈'],['عقل الحاسبة','🧮'],['سلسلة الذكاء','🧠'],['قمة الرياضيات','🎯'],
+          ['معادلة اليوم','📝'],['الرقم المفقود','❓'],['تحدي النسب','💯'],['منطق الأرقام','🔍'],['موازنة الرصيد','⚖️'],
+          ['مسابقة الثواني','⏱️'],['ذكاء المحفظة','💼'],['حساب الفائدة','💹'],['مجموع النجوم','⭐'],['تحدي العباقرة','🎓']
+        ]
+      },
+      {
+        key: 'memory', label: 'ذاكرة', color: 'from-emerald-500/20 to-teal-500/10 border-emerald-400/20', badge: 'text-emerald-300 bg-emerald-500/15',
+        items: [
+          ['تطابق النقاط','🧩'],['ذاكرة الجواهر','💎'],['أزواج الفواكه','🍎'],['بطاقات الحيوانات','🦁'],['ألوان السماء','🌈'],
+          ['رموز الفضاء','🪐'],['كنز البحر','🐚'],['أزواج السيارات','🚗'],['بطاقات الرياضة','🏀'],['حديقة الزهور','🌸'],
+          ['ذاكرة العملات','🪙'],['تطابق الأعلام','🏳️'],['رموز الطقس','☀️'],['مملكة الطيور','🦜'],['أشكال هندسية','🔷'],
+          ['ذاكرة الأرقام','🔢'],['مطابقة الهدايا','🎁'],['عالم القهوة','☕'],['أدوات الموسيقى','🎵'],['ذاكرة النجوم','🌟']
+        ]
+      },
+      {
+        key: 'luck', label: 'حظ وجوائز', color: 'from-amber-500/20 to-orange-500/10 border-amber-400/20', badge: 'text-amber-300 bg-amber-500/15',
+        items: [
+          ['عجلة الحظ','🎡'],['صندوق الكنز','🎁'],['نرد الذهب','🎲'],['حقيبة المفاجآت','💼'],['بطاقة الخدش','🎫'],
+          ['خزنة بوينت','🔒'],['فانوس الجوائز','🏮'],['كرة الحظ','🔮'],['مفتاح الثروة','🗝️'],['بوابة الماس','💎'],
+          ['قطف النجمة','⭐'],['تاج المكافآت','👑'],['سفينة الكنز','⛵'],['جزيرة الذهب','🏝️'],['شلال النقاط','💸'],
+          ['صندوق اليوم','📦'],['ضربة حظ','🍀'],['ميدالية الفوز','🏅'],['كأس البطل','🏆'],['صندوق النخبة','✨']
+        ]
+      },
+      {
+        key: 'guess', label: 'تخمين', color: 'from-purple-500/20 to-pink-500/10 border-purple-400/20', badge: 'text-purple-300 bg-purple-500/15',
+        items: [
+          ['خمن الرقم','🎯'],['شفرة بوينت','🔐'],['رقم الخزنة','🗝️'],['لغز القفل','🔒'],['تحدي الحظ السري','🕵️'],
+          ['كشف البطاقة','🃏'],['الباب الصحيح','🚪'],['مسار الكنز','🗺️'],['توقع السعر','📊'],['رقم النجم','⭐'],
+          ['تخمين المستوى','📶'],['سؤال الجائزة','❔'],['رقم الجولة','🎲'],['لغز السلسلة','🔗'],['توقع الفائز','🥇'],
+          ['شفرة الدولار','💵'],['مؤشر السوق','📈'],['الرقم الذهبي','🏆'],['توقع الهدف','⚽'],['سر المحفظة','💎']
+        ]
+      }
+    ];
+
+    const ALL_GAMES = [];
+    let gid = 1;
+    GAME_CATEGORIES.forEach(cat => {
+      cat.items.forEach(([name, emoji], idx) => {
+        ALL_GAMES.push({
+          id: gid++,
+          cat: cat.key,
+          catLabel: cat.label,
+          name,
+          emoji,
+          color: cat.color,
+          badge: cat.badge,
+          reward: 10 + ((idx % 5) * 5) // 10, 15, 20, 25, 30 PT
+        });
+      });
     });
+
+    state.gamesFilter = 'all';
+    state.gamesSearch = '';
+    state.playedGames = new Set();
+    let activeGameTimer = null;
+
+    function stopActiveGameTimer() {
+      if (activeGameTimer) { clearInterval(activeGameTimer); activeGameTimer = null; }
+    }
+
+    function rewardGameWin(game, bonus = 0) {
+      stopActiveGameTimer();
+      const total = game.reward + bonus;
+      state.points += total;
+      state.playedGames.add(game.id);
+      addTx(`فوز لعبة: ${game.name}`, `+${total} PT`, 'in');
+      renderBalances();
+      renderTransactions();
+      renderGamesGrid();
+      showToast(`مبروك! ربحت +${total} نقطة من "${game.name}"`);
+    }
+
+    function renderGamesGrid() {
+      const grid = $('gamesGrid');
+      if (!grid) return;
+      $('gamesPlayedCount').textContent = state.playedGames.size;
+      const q = state.gamesSearch.trim().toLowerCase();
+      const filtered = ALL_GAMES.filter(g => {
+        if (state.gamesFilter !== 'all' && g.cat !== state.gamesFilter) return false;
+        if (q && !g.name.toLowerCase().includes(q) && !g.catLabel.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-2 text-center text-xs text-slate-400 py-8">لا توجد لعبة مطابقة للبحث.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(g => {
+        const played = state.playedGames.has(g.id);
+        return `
+          <button class="launch-game-btn text-right rounded-2xl p-3 bg-gradient-to-br ${g.color} border hover:scale-[1.02] active:scale-[0.98] transition relative overflow-hidden" data-gid="${g.id}">
+            <div class="flex items-start justify-between mb-1.5">
+              <span class="text-xl leading-none">${g.emoji}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${g.badge}">+${g.reward} PT</span>
+            </div>
+            <p class="text-xs font-extrabold text-white truncate">#${g.id} ${g.name}</p>
+            <div class="flex items-center justify-between mt-1">
+              <span class="text-[10px] text-slate-300">${g.catLabel}</span>
+              ${played ? `<span class="text-[10px] text-emerald-400 font-bold">تم ✓</span>` : ''}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function launchGame(gameId) {
+      stopActiveGameTimer();
+      const game = ALL_GAMES.find(g => g.id === gameId);
+      if (!game) return;
+
+      if (game.cat === 'reaction') {
+        let hits = 0, timeLeft = 10;
+        const targetHits = 6;
+        openModal(`
+          <div class="text-center space-y-3">
+            <p class="text-[11px] text-rose-300 font-bold">${game.catLabel} • #${game.id}</p>
+            <h3 class="text-base font-extrabold text-white">${game.emoji} ${game.name}</h3>
+            <p class="text-xs text-slate-300">اضغط على الهدف <strong>${targetHits}</strong> مرات قبل انتهاء الوقت!</p>
+            <div class="flex justify-center gap-4 text-xs font-bold">
+              <span class="text-emerald-400">النقرات: <span id="rgHits">0</span>/${targetHits}</span>
+              <span class="text-amber-300">الوقت: <span id="rgTime">${timeLeft}</span>ث</span>
+            </div>
+            <div class="relative h-32 bg-slate-950/70 rounded-2xl border border-slate-800 overflow-hidden" id="rgArea">
+              <button id="rgTarget" class="absolute text-3xl transition-all duration-100 select-none" style="top:40%;left:45%">${game.emoji}</button>
+            </div>
+            <button id="rgCloseBtn" class="w-full glass text-slate-300 text-xs font-bold py-2 rounded-xl">إغلاق</button>
+          </div>
+        `);
+        $('rgCloseBtn').onclick = () => { stopActiveGameTimer(); closeModal(); };
+        const moveTarget = () => {
+          const btn = $('rgTarget');
+          if (!btn) return;
+          btn.style.top = (10 + Math.random() * 60) + '%';
+          btn.style.left = (10 + Math.random() * 75) + '%';
+        };
+        $('rgTarget').onclick = () => {
+          hits++;
+          if ($('rgHits')) $('rgHits').textContent = hits;
+          if (hits >= targetHits) {
+            rewardGameWin(game);
+            closeModal();
+          } else {
+            moveTarget();
+          }
+        };
+        activeGameTimer = setInterval(() => {
+          timeLeft--;
+          if ($('rgTime')) $('rgTime').textContent = timeLeft;
+          if (timeLeft <= 0) {
+            stopActiveGameTimer();
+            closeModal();
+            showToast('انتهى الوقت! حاول مرة أخرى', true);
+          }
+        }, 1000);
+      } else if (game.cat === 'math') {
+        let score = 0;
+        const need = 3;
+        const genQ = () => {
+          const a = 2 + Math.floor(Math.random() * 14);
+          const b = 2 + Math.floor(Math.random() * 10);
+          const ops = ['+', '-', '×'];
+          const op = ops[game.id % 3];
+          const ans = op === '+' ? a + b : op === '-' ? a - b : a * b;
+          const opts = new Set([ans]);
+          while (opts.size < 4) opts.add(ans + (Math.floor(Math.random() * 7) - 3));
+          return { text: `${a} ${op} ${b} = ؟`, ans, opts: [...opts].sort(() => Math.random() - 0.5) };
+        };
+        const renderQ = () => {
+          const q = genQ();
+          openModal(`
+            <div class="text-center space-y-3">
+              <p class="text-[11px] text-indigo-300 font-bold">${game.catLabel} • #${game.id}</p>
+              <h3 class="text-base font-extrabold text-white">${game.emoji} ${game.name}</h3>
+              <p class="text-[11px] text-slate-400">أجب على <strong>${need}</strong> أسئلة صحيحة (${score}/${need})</p>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-2xl py-4 text-2xl font-extrabold text-emerald-300" dir="ltr">${q.text}</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${q.opts.map(o => `<button class="mq-opt bg-slate-800 hover:bg-indigo-500/40 text-white font-bold py-2.5 rounded-xl text-sm transition" data-val="${o}">${o}</button>`).join('')}
+              </div>
+              <button id="mqClose" class="w-full glass text-slate-300 text-xs font-bold py-2 rounded-xl">إغلاق</button>
+            </div>
+          `);
+          $('mqClose').onclick = closeModal;
+          document.querySelectorAll('.mq-opt').forEach(btn => {
+            btn.onclick = () => {
+              if (Number(btn.dataset.val) === q.ans) {
+                score++;
+                if (score >= need) { rewardGameWin(game); closeModal(); }
+                else renderQ();
+              } else {
+                showToast('إجابة غير صحيحة، حاول مجدداً', true);
+              }
+            };
+          });
+        };
+        renderQ();
+      } else if (game.cat === 'memory') {
+        const icons = [game.emoji, '💎', '⭐', '🔥'];
+        const deck = [...icons, ...icons].sort(() => Math.random() - 0.5).map((ic, i) => ({ i, ic, open: false, done: false }));
+        let flipped = [];
+        const renderDeck = () => {
+          openModal(`
+            <div class="text-center space-y-3">
+              <p class="text-[11px] text-emerald-300 font-bold">${game.catLabel} • #${game.id}</p>
+              <h3 class="text-base font-extrabold text-white">${game.emoji} ${game.name}</h3>
+              <p class="text-[11px] text-slate-400">طابق كل زوج متشابه لكسب +${game.reward} نقطة</p>
+              <div class="grid grid-cols-4 gap-2">
+                ${deck.map(c => `
+                  <button class="mem-card h-14 rounded-xl text-xl font-bold flex items-center justify-center border transition ${
+                    c.done ? 'bg-emerald-500/20 border-emerald-400/50' : c.open ? 'bg-indigo-500/30 border-indigo-400' : 'bg-slate-950 border-slate-700 hover:border-slate-500'
+                  }" data-idx="${c.i}">${(c.open || c.done) ? c.ic : '❔'}</button>
+                `).join('')}
+              </div>
+              <button id="memClose" class="w-full glass text-slate-300 text-xs font-bold py-2 rounded-xl">إغلاق</button>
+            </div>
+          `);
+          $('memClose').onclick = closeModal;
+          document.querySelectorAll('.mem-card').forEach(btn => {
+            btn.onclick = () => {
+              const card = deck[Number(btn.dataset.idx)];
+              if (card.open || card.done || flipped.length === 2) return;
+              card.open = true;
+              flipped.push(card);
+              renderDeck();
+              if (flipped.length === 2) {
+                const [a, b] = flipped;
+                if (a.ic === b.ic) {
+                  a.done = b.done = true;
+                  flipped = [];
+                  if (deck.every(x => x.done)) {
+                    setTimeout(() => { rewardGameWin(game); closeModal(); }, 250);
+                  } else {
+                    renderDeck();
+                  }
+                } else {
+                  setTimeout(() => {
+                    a.open = b.open = false;
+                    flipped = [];
+                    renderDeck();
+                  }, 500);
+                }
+              }
+            };
+          });
+        };
+        renderDeck();
+      } else if (game.cat === 'luck') {
+        openModal(`
+          <div class="text-center space-y-3">
+            <p class="text-[11px] text-amber-300 font-bold">${game.catLabel} • #${game.id}</p>
+            <h3 class="text-base font-extrabold text-white">${game.emoji} ${game.name}</h3>
+            <p class="text-xs text-slate-300">اختر صندوقاً واحداً لاكتشاف مكافأتك!</p>
+            <div class="grid grid-cols-3 gap-2 py-2">
+              <button class="luck-pick glass hover:bg-amber-500/20 rounded-2xl py-5 text-3xl transition">🎁</button>
+              <button class="luck-pick glass hover:bg-amber-500/20 rounded-2xl py-5 text-3xl transition">🎁</button>
+              <button class="luck-pick glass hover:bg-amber-500/20 rounded-2xl py-5 text-3xl transition">🎁</button>
+            </div>
+            <button id="luckClose" class="w-full glass text-slate-300 text-xs font-bold py-2 rounded-xl">إغلاق</button>
+          </div>
+        `);
+        $('luckClose').onclick = closeModal;
+        document.querySelectorAll('.luck-pick').forEach(btn => {
+          btn.onclick = () => {
+            const bonus = [0, 5, 10, 15][Math.floor(Math.random() * 4)];
+            rewardGameWin(game, bonus);
+            closeModal();
+          };
+        });
+      } else {
+        const secret = 1 + Math.floor(Math.random() * 10);
+        let tries = 3;
+        const renderGuess = (hint = 'اختر رقماً من 1 إلى 10') => {
+          openModal(`
+            <div class="text-center space-y-3">
+              <p class="text-[11px] text-purple-300 font-bold">${game.catLabel} • #${game.id}</p>
+              <h3 class="text-base font-extrabold text-white">${game.emoji} ${game.name}</h3>
+              <p class="text-xs text-emerald-300 font-semibold">${hint} (المحاولات: ${tries})</p>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${Array.from({length:10}, (_,i)=>i+1).map(n => `<button class="guess-num bg-slate-800 hover:bg-purple-500/40 text-white font-bold py-2 rounded-xl text-xs transition" data-n="${n}">${n}</button>`).join('')}
+              </div>
+              <button id="guessClose" class="w-full glass text-slate-300 text-xs font-bold py-2 rounded-xl">إغلاق</button>
+            </div>
+          `);
+          $('guessClose').onclick = closeModal;
+          document.querySelectorAll('.guess-num').forEach(btn => {
+            btn.onclick = () => {
+              const n = Number(btn.dataset.n);
+              if (n === secret) {
+                rewardGameWin(game);
+                closeModal();
+              } else {
+                tries--;
+                if (tries <= 0) {
+                  closeModal();
+                  showToast(`الرقم السري كان ${secret}! حاول مجدداً`, true);
+                } else {
+                  renderGuess(n < secret ? 'الرقم السري أكبر ↑' : 'الرقم السري أصغر ↓');
+                }
+              }
+            };
+          });
+        };
+        renderGuess();
+      }
+    }
+
+    $('cardPantrestGame').addEventListener('click', () => {
+      switchNav('games');
+      renderGamesGrid();
+    });
+
+    $('gamesSearchInput').addEventListener('input', (e) => {
+      state.gamesSearch = e.target.value;
+      renderGamesGrid();
+    });
+
+    document.addEventListener('click', (e) => {
+      const catBtn = e.target.closest('.game-cat-btn');
+      if (catBtn) {
+        state.gamesFilter = catBtn.dataset.gcat;
+        document.querySelectorAll('.game-cat-btn').forEach(b => {
+          const active = b.dataset.gcat === state.gamesFilter;
+          b.className = `game-cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold ${active ? 'bg-emerald-500 text-slate-950' : 'glass text-slate-300'}`;
+        });
+        renderGamesGrid();
+        return;
+      }
+      const gBtn = e.target.closest('.launch-game-btn');
+      if (gBtn) {
+        launchGame(Number(gBtn.dataset.gid));
+      }
+    });
+
+    renderGamesGrid();
 
     // Swap Controls
     $('swapModeSell').addEventListener('click', () => {
