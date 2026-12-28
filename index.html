@@ -8,9 +8,11 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { font-family: 'Cairo', system-ui, -apple-system, sans-serif; box-sizing: border-box; }
+    * { font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif; box-sizing: border-box; }
+    h1, h2, h3, .font-display { font-family: 'Readex Pro', 'Cairo', sans-serif; letter-spacing: -0.01em; }
+    .num-font { font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif; font-variant-numeric: tabular-nums; }
     body {
       background: radial-gradient(circle at top right, #1e1b4b 0%, #090d16 55%, #061414 100%);
       color: #f8fafc;
@@ -77,15 +79,47 @@
     .wave-bar:nth-child(4) { animation-delay: 0.45s; }
 
     .glass {
-      background: rgba(30, 41, 59, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      backdrop-filter: blur(12px);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(15, 23, 42, 0.48) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
     }
     .glass-strong {
-      background: rgba(15, 23, 42, 0.92);
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-      backdrop-filter: blur(16px);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(2, 6, 23, 0.9) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
     }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(68px);
+      pointer-events: none;
+      opacity: 0.34;
+      z-index: 0;
+    }
+    .app-shell > header, .app-shell > main { position: relative; z-index: 1; }
+    /* Pinterest Masonry Grid */
+    .pinterest-masonry {
+      column-count: 2;
+      column-gap: 10px;
+    }
+    .pin-card {
+      break-inside: avoid;
+      margin-bottom: 10px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(160deg, rgba(255,255,255,0.09) 0%, rgba(15,23,42,0.62) 100%);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 12px 28px -12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18);
+      backdrop-filter: blur(18px) saturate(155%);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .pin-card:hover { transform: translateY(-2px); border-color: rgba(52, 211, 153, 0.45); }
+    .pin-heart.liked { color: #fb7185; transform: scale(1.15); }
+    .pin-save.saved { color: #fbbf24; }
     .nav-btn.active { color: #34d399; }
     .nav-btn { color: #94a3b8; transition: all 0.2s ease; }
     .center-counter-btn {
@@ -112,6 +146,9 @@
 </head>
 <body>
   <div class="app-shell">
+    <div class="ambient-orb w-56 h-56 bg-emerald-500 -top-16 -right-12"></div>
+    <div class="ambient-orb w-64 h-64 bg-indigo-500 top-64 -left-24"></div>
+    <div class="ambient-orb w-52 h-52 bg-rose-500 bottom-36 -right-16"></div>
     <!-- Top Status Header -->
     <header class="px-4 pt-4 pb-3 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60 shrink-0">
       <div class="flex items-center gap-2.5">
@@ -244,6 +281,18 @@
             <span class="text-[11px] text-emerald-400 font-semibold" id="homeTasksCount">1 / 3 مكتملة</span>
           </div>
           <div class="space-y-2" id="homeTasksList"></div>
+        </div>
+
+        <!-- Pinterest Masonry Discovery Board -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold inline-flex items-center justify-center shadow">P</span>
+              <span>اكتشف على طريقة Pinterest</span>
+            </h2>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-slate-200 font-semibold border border-white/10" id="pinSavedCount">0 محفوظ</span>
+          </div>
+          <div class="pinterest-masonry" id="pinterestBoard"></div>
         </div>
       </section>
 
@@ -1514,7 +1563,77 @@
       }, 700);
     });
 
+    // ============ PINTEREST MASONRY BOARD ============
+    const PINS = [
+      { id: 'pin1', title: 'تحدي 5,000 خطوة اليوم', sub: 'اربح +50 نقطة عند إتمام الهدف', tag: 'لياقة', grad: 'from-emerald-500/35 to-teal-900/60', h: 'h-24', icon: '👟', action: () => switchNav('counter'), likes: 142 },
+      { id: 'pin2', title: 'بطولة الألعاب الـ 100', sub: 'سرعة • ذاكرة • ذكاء • حظ', tag: 'ألعاب', grad: 'from-rose-500/35 to-purple-900/60', h: 'h-32', icon: '🎮', action: () => { switchNav('games'); renderGamesGrid(); }, likes: 289 },
+      { id: 'pin3', title: 'سوق P2P المضمون', sub: 'بيع وشراء النقاط مقابل الدولار', tag: 'تداول', grad: 'from-indigo-500/35 to-slate-900/70', h: 'h-28', icon: '💎', action: () => { switchNav('wallet'); document.querySelector('[data-wtab="p2p"]').click(); }, likes: 96 },
+      { id: 'pin4', title: 'غرفة تسعير النقاط مباشرة', sub: 'انضم للنقاش الصوتي الآن', tag: 'بث مباشر', grad: 'from-amber-500/35 to-rose-900/60', h: 'h-20', icon: '🎙️', action: () => switchNav('chat'), likes: 174 },
+      { id: 'pin5', title: 'عائد المحفظة الاستثمارية', sub: 'استثمر نقاطك وتابع أرباحك', tag: 'استثمار', grad: 'from-cyan-500/35 to-indigo-900/70', h: 'h-24', icon: '📈', action: () => { switchNav('wallet'); document.querySelector('[data-wtab="invest"]').click(); }, likes: 121 },
+      { id: 'pin6', title: 'إيداع وسحب فوري', sub: 'زين كاش • كي كارد • USDT', tag: 'محفظة', grad: 'from-emerald-400/30 to-indigo-950/70', h: 'h-28', icon: '💳', action: () => openCashModal('deposit'), likes: 215 }
+    ];
+    state.likedPins = new Set();
+    state.savedPins = new Set();
+
+    function renderPinterestBoard() {
+      const board = $('pinterestBoard');
+      if (!board) return;
+      $('pinSavedCount').textContent = `${state.savedPins.size} محفوظ`;
+      board.innerHTML = PINS.map(p => {
+        const liked = state.likedPins.has(p.id);
+        const saved = state.savedPins.has(p.id);
+        return `
+          <div class="pin-card">
+            <button type="button" class="pin-open w-full text-right block" data-pid="${p.id}">
+              <div class="${p.h} bg-gradient-to-br ${p.grad} p-3 flex flex-col justify-between relative">
+                <span class="self-start text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/30 text-white backdrop-blur-md border border-white/15">${p.tag}</span>
+                <span class="text-3xl drop-shadow">${p.icon}</span>
+              </div>
+              <div class="px-2.5 pt-2 pb-1">
+                <p class="text-xs font-extrabold text-white leading-snug">${p.title}</p>
+                <p class="text-[10px] text-slate-300 mt-0.5">${p.sub}</p>
+              </div>
+            </button>
+            <div class="px-2.5 pb-2 pt-1 flex items-center justify-between border-t border-white/5 mt-1">
+              <button type="button" class="pin-heart flex items-center gap-1 text-[10px] font-bold text-slate-300 transition ${liked ? 'liked' : ''}" data-pid="${p.id}">
+                <span>${liked ? '♥' : '♡'}</span>
+                <span class="num-font">${p.likes + (liked ? 1 : 0)}</span>
+              </button>
+              <button type="button" class="pin-save text-[10px] font-bold text-slate-300 transition ${saved ? 'saved' : ''}" data-pid="${p.id}">
+                ${saved ? '★ محفوظ' : '☆ حفظ'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      const openBtn = e.target.closest('.pin-open');
+      if (openBtn) {
+        const pin = PINS.find(x => x.id === openBtn.dataset.pid);
+        if (pin) pin.action();
+        return;
+      }
+      const likeBtn = e.target.closest('.pin-heart');
+      if (likeBtn) {
+        const id = likeBtn.dataset.pid;
+        if (state.likedPins.has(id)) state.likedPins.delete(id);
+        else state.likedPins.add(id);
+        renderPinterestBoard();
+        return;
+      }
+      const saveBtn = e.target.closest('.pin-save');
+      if (saveBtn) {
+        const id = saveBtn.dataset.pid;
+        if (state.savedPins.has(id)) { state.savedPins.delete(id); showToast('تمت إزالة البطاقة من المحفوظات'); }
+        else { state.savedPins.add(id); showToast('تم حفظ البطاقة في لوحة Pinterest'); }
+        renderPinterestBoard();
+      }
+    });
+
     // Init
+    renderPinterestBoard();
     renderBalances();
     renderTasks();
     renderTransactions();
