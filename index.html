@@ -1277,29 +1277,151 @@
       renderBalances(); renderTransactions();
     });
 
-    // Deposit / Withdraw Modals
+    // Persistent Storage Helpers (Sandbox-safe)
+    function saveWalletState() {
+      try {
+        localStorage.setItem('point_app_wallet_v2', JSON.stringify({
+          points: state.points,
+          usd: state.usd,
+          invested: state.invested,
+          transactions: state.transactions.slice(0, 15)
+        }));
+      } catch (e) {}
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem('point_app_wallet_v2') || 'null');
+      if (saved && typeof saved.points === 'number' && typeof saved.usd === 'number') {
+        state.points = saved.points;
+        state.usd = saved.usd;
+        if (typeof saved.invested === 'number') state.invested = saved.invested;
+        if (Array.isArray(saved.transactions) && saved.transactions.length) state.transactions = saved.transactions;
+      }
+    } catch (e) {}
+
+    // Wrap addTx to auto-save
+    const _origAddTx = addTx;
+    addTx = function(title, amount, type = 'in') {
+      _origAddTx(title, amount, type);
+      saveWalletState();
+    };
+
+    // Deposit / Withdraw Modals (Full Interactive Flow)
+    const PAYMENT_METHODS = {
+      zaincash: { label: 'زين كاش (ZainCash)', addr: '0780 000 0000', hint: 'أدخل رقم محفظة زين كاش', feePct: 0.01 },
+      qicard:   { label: 'كي كارد / ماستركارد', addr: '5284 0000 0000 0000', hint: 'أدخل رقم البطاقة (16 رقم)', feePct: 0.02 },
+      usdt:     { label: 'USDT (شبكة TRC20)', addr: 'TPointDemoWalletTRC20Address0001', hint: 'أدخل عنوان محفظة TRC20', feePct: 0.015 }
+    };
+
     function openCashModal(mode) {
       const isDep = mode === 'deposit';
-      openModal(`
-        <div class="space-y-3">
-          <h3 class="text-sm font-extrabold text-white">${isDep ? 'إيداع فوري (تجريبي)' : 'سحب فوري (تجريبي)'}</h3>
-          <input id="cashAmount" type="number" min="1" value="25" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold" />
-          <div class="flex gap-2">
-            <button id="confirmCash" class="flex-1 ${isDep ? 'bg-emerald-500 text-slate-950' : 'bg-indigo-500 text-white'} text-xs font-bold py-2.5 rounded-xl">تأكيد</button>
-            <button onclick="closeModal()" class="glass text-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl">إلغاء</button>
+      let selectedMethod = 'zaincash';
+
+      const renderCashModal = () => {
+        const m = PAYMENT_METHODS[selectedMethod];
+        const feeLine = isDep
+          ? `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-[11px] space-y-1">
+               <p class="text-slate-400">حوّل المبلغ إلى حساب الاستلام التجريبي:</p>
+               <div class="flex items-center justify-between gap-2">
+                 <span class="font-mono font-bold text-emerald-300 truncate" dir="ltr">${m.addr}</span>
+                 <button type="button" id="copyDepositAddr" class="bg-slate-800 hover:bg-slate-700 text-white px-2 py-1 rounded-lg text-[10px] font-bold shrink-0">نسخ</button>
+               </div>
+             </div>`
+          : `<div class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+               رسوم السحب لـ ${m.label}: <strong>${(m.feePct * 100).toFixed(1)}%</strong> • الصافي يُحسب تلقائياً
+             </div>`;
+
+        openModal(`
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-white">${isDep ? 'إيداع رصيد (تفعيل تفاعلي)' : 'سحب رصيد (تفعيل تفاعلي)'}</h3>
+              <button type="button" id="closeCashModalX" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              ${Object.entries(PAYMENT_METHODS).map(([k, v]) => `
+                <button type="button" class="pm-btn py-2 px-1 rounded-xl text-[10px] font-bold border transition ${
+                  k === selectedMethod ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-950 border-slate-700 text-slate-400'
+                }" data-pm="${k}">${v.label.split(' ')[0]}</button>
+              `).join('')}
+            </div>
+
+            ${feeLine}
+
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">المبلغ بالدولار ($)</label>
+              <input id="cashAmount" type="number" min="1" step="0.01" value="25" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:border-emerald-400" />
+            </div>
+
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">${isDep ? 'رقم العملية / المرجع (TXID)' : m.hint}</label>
+              <input id="cashRefInput" type="text" placeholder="${isDep ? 'مثال: TX984512' : m.hint}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+
+            <div id="cashNetPreview" class="flex items-center justify-between bg-slate-950/70 rounded-xl px-3 py-2 text-xs">
+              <span class="text-slate-400">${isDep ? 'المبلغ المضاف لمحفظتك:' : 'الصافي المستلم بعد الرسوم:'}</span>
+              <span id="cashNetVal" class="font-extrabold text-emerald-300">$25.00</span>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="button" id="confirmCash" class="flex-1 ${isDep ? 'bg-emerald-500 text-slate-950' : 'bg-indigo-500 text-white'} text-xs font-extrabold py-2.5 rounded-xl transition">${isDep ? 'تأكيد الإيداع' : 'تأكيد طلب السحب'}</button>
+              <button type="button" id="cancelCash" class="glass text-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl">إلغاء</button>
+            </div>
+            <p class="text-[10px] text-slate-500 text-center">ملاحظة: عملية تجريبية محلية — التحويل المالي الحقيقي يتطلب خادماً وبوابة دفع.</p>
           </div>
-        </div>
-      `);
-      $('confirmCash').onclick = () => {
-        const amt = parseFloat($('cashAmount').value) || 0;
-        if (amt <= 0) return showToast('أدخل مبلغاً صحيحاً', true);
-        if (!isDep && amt > state.usd) return showToast('رصيد الدولار غير كافٍ', true);
-        state.usd += isDep ? amt : -amt;
-        addTx(isDep ? 'إيداع فوري' : 'سحب فوري', `${isDep ? '+' : '-'}$${amt.toFixed(2)}`, isDep ? 'in' : 'out');
-        renderBalances(); renderTransactions();
-        closeModal();
-        showToast(isDep ? `تم إيداع $${amt.toFixed(2)} بنجاح` : `تم سحب $${amt.toFixed(2)} بنجاح`);
+        `);
+
+        const updateNet = () => {
+          const amt = parseFloat($('cashAmount').value) || 0;
+          const net = isDep ? amt : Math.max(0, amt * (1 - m.feePct));
+          $('cashNetVal').textContent = `$${net.toFixed(2)}`;
+        };
+        updateNet();
+        $('cashAmount').addEventListener('input', updateNet);
+        $('closeCashModalX').onclick = closeModal;
+        $('cancelCash').onclick = closeModal;
+
+        const copyBtn = $('copyDepositAddr');
+        if (copyBtn) {
+          copyBtn.onclick = () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(m.addr).catch(() => {});
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = m.addr; document.body.appendChild(ta); ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              document.body.removeChild(ta);
+            }
+            showToast('تم نسخ عنوان الاستلام التجريبي');
+          };
+        }
+
+        document.querySelectorAll('.pm-btn').forEach(b => {
+          b.onclick = () => { selectedMethod = b.dataset.pm; renderCashModal(); };
+        });
+
+        $('confirmCash').onclick = () => {
+          const amt = parseFloat($('cashAmount').value) || 0;
+          const ref = ($('cashRefInput').value || '').trim();
+          if (amt <= 0) return showToast('أدخل مبلغاً صحيحاً', true);
+          if (!ref) return showToast(isDep ? 'أدخل رقم العملية أو المرجع' : 'أدخل رقم المحفظة أو البطاقة', true);
+          if (!isDep && amt > state.usd) return showToast('رصيد الدولار غير كافٍ', true);
+
+          if (isDep) {
+            state.usd += amt;
+            addTx(`إيداع ${m.label} • #${ref}`, `+$${amt.toFixed(2)}`, 'in');
+            showToast(`تم إيداع $${amt.toFixed(2)} عبر ${m.label} (تجريبي)`);
+          } else {
+            const net = amt * (1 - m.feePct);
+            state.usd -= amt;
+            addTx(`سحب ${m.label} • صافي $${net.toFixed(2)}`, `-$${amt.toFixed(2)}`, 'out');
+            showToast(`تم تسجيل طلب سحب $${amt.toFixed(2)} بنجاح (تجريبي)`);
+          }
+          renderBalances(); renderTransactions();
+          closeModal();
+        };
       };
+
+      renderCashModal();
     }
 
     $('btnDepositModal').addEventListener('click', () => openCashModal('deposit'));
