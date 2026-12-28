@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيق بوينت (Point) - نموذج تفاعلي</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Cairo', system-ui, -apple-system, sans-serif; box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b 0%, #090d16 55%, #061414 100%);
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .app-shell {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #0b1120;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px -15px rgba(0,0,0,0.75), 0 0 0 1px rgba(148,163,184,0.12);
+    }
+    @media (min-width: 640px) {
+      body { padding: 20px 12px; }
+      .app-shell {
+        min-height: calc(100vh - 40px);
+        max-height: 880px;
+        border-radius: 34px;
+        overflow: hidden;
+      }
+    }
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 92px;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+    .h-scroll {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    /* Animated Pantrest Banner */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes marqueeMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+    .float-card { animation: floatSlow 4s ease-in-out infinite; }
+    .float-card-delay { animation: floatSlow 4.6s ease-in-out 0.8s infinite; }
+
+    /* Live Voice Wave */
+    @keyframes wave {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .wave-bar {
+      width: 3px;
+      border-radius: 999px;
+      background: #34d399;
+      animation: wave 0.9s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+
+    .glass {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      backdrop-filter: blur(12px);
+    }
+    .glass-strong {
+      background: rgba(15, 23, 42, 0.92);
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(16px);
+    }
+    .nav-btn.active { color: #34d399; }
+    .nav-btn { color: #94a3b8; transition: all 0.2s ease; }
+    .center-counter-btn {
+      background: linear-gradient(135deg, #10b981 0%, #6366f1 100%);
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38), 0 0 0 4px #0b1120;
+      transition: transform 0.2s ease;
+    }
+    .center-counter-btn:active { transform: scale(0.93); }
+    .ring-progress {
+      transition: stroke-dashoffset 0.35s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-msg {
+      transition: all 0.28s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Status Header -->
+    <header class="px-4 pt-4 pb-3 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/60 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <span class="font-extrabold text-slate-950 text-lg leading-none">P</span>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight text-white leading-tight">تطبيق بوينت</h1>
+          <p class="text-[11px] text-emerald-400 font-medium">1 نقطة = <span id="headerRate">$0.05</span></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnQuickGift" class="relative glass px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:bg-slate-800 transition">
+          <i data-lucide="gift" class="w-4 h-4"></i>
+          <span id="giftBadge" class="w-2 h-2 rounded-full bg-rose-500 absolute -top-0.5 -left-0.5"></span>
+          <span>هدية</span>
+        </button>
+        <div class="glass px-2.5 py-1.5 rounded-xl text-xs font-bold text-emerald-300 flex items-center gap-1">
+          <i data-lucide="coins" class="w-3.5 h-3.5"></i>
+          <span id="headerPoints">1,250</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Area -->
+    <main class="scroll-area px-4 pt-4" id="mainScroll">
+
+      <!-- ============ HOME VIEW ============ -->
+      <section id="view-home" class="view-panel active space-y-4">
+        <!-- Balance Hero Card -->
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-indigo-600/90 via-slate-900 to-emerald-700/80 border border-white/10 shadow-xl relative overflow-hidden">
+          <div class="absolute -left-8 -top-8 w-28 h-28 bg-emerald-400/20 rounded-full blur-2xl"></div>
+          <div class="relative flex items-start justify-between">
+            <div>
+              <p class="text-xs text-slate-200/80 font-medium">إجمالي رصيدك المتاح</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="homePoints" class="text-3xl font-extrabold text-white">1,250</span>
+                <span class="text-xs text-emerald-300 font-bold">نقطة</span>
+              </div>
+              <p class="text-xs text-slate-200 mt-1">يعادل تقريباً <span id="homeUsd" class="font-bold text-emerald-200">$62.50</span></p>
+            </div>
+            <button data-nav="wallet" class="bg-white/15 hover:bg-white/25 transition text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1">
+              <span>المحفظة</span>
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-4">
+            <button id="homeOpenSwap" class="bg-slate-950/50 hover:bg-slate-950/70 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-400"></i>
+              <span>تحويل $</span>
+            </button>
+            <button id="homeOpenP2P" class="bg-slate-950/50 hover:bg-slate-950/70 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
+              <i data-lucide="users" class="w-4 h-4 text-indigo-300"></i>
+              <span>سوق P2P</span>
+            </button>
+            <button data-nav="counter" class="bg-slate-950/50 hover:bg-slate-950/70 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
+              <i data-lucide="footprints" class="w-4 h-4 text-amber-300"></i>
+              <span>ابدأ المشي</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Animated Pantrest Section -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-pink-400"></i>
+              <span>بطاقات Pantrest المتحركة</span>
+            </h2>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 font-semibold">تفاعلي</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="float-card rounded-2xl p-3 bg-gradient-to-br from-rose-500/20 to-orange-500/10 border border-rose-400/20 cursor-pointer" id="cardPantrestGame">
+              <div class="w-9 h-9 rounded-xl bg-rose-500/20 flex items-center justify-center mb-2 text-rose-300">
+                <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs font-bold text-white">ألعاب النقاط السريعة</p>
+              <p class="text-[11px] text-slate-300 mt-0.5">العب واجمع حتى +50 نقطة الآن</p>
+            </div>
+            <div class="float-card-delay rounded-2xl p-3 bg-gradient-to-br from-cyan-500/20 to-indigo-500/10 border border-cyan-400/20 cursor-pointer" id="cardPantrestInvest">
+              <div class="w-9 h-9 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-2 text-cyan-300">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs font-bold text-white">المحفظة الاستثمارية</p>
+              <p class="text-[11px] text-slate-300 mt-0.5">عائد تقديري متجدد على النقاط</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini Live Rooms & Broadcast -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="radio" class="w-4 h-4 text-rose-400"></i>
+              <span>غرف صوتية وبث مباشر</span>
+            </h2>
+            <button data-nav="chat" class="text-[11px] text-emerald-400 font-semibold">عرض الكل</button>
+          </div>
+          <div class="flex gap-2.5 h-scroll pb-1">
+            <button class="live-room-trigger min-w-[205px] text-right glass rounded-2xl p-3 hover:border-emerald-400/40 transition" data-room="غرفة تسعير النقاط اليوم" data-host="أحمد سالم" data-count="128">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span> مباشر
+                </span>
+                <span class="text-[10px] text-slate-400">128 مستمع</span>
+              </div>
+              <p class="text-xs font-bold text-white truncate">غرفة تسعير النقاط اليوم</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">المضيف: أحمد سالم</p>
+            </button>
+            <button class="live-room-trigger min-w-[205px] text-right glass rounded-2xl p-3 hover:border-emerald-400/40 transition" data-room="تحدي المشي المسائي" data-host="سارة علي" data-count="84">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold flex items-center gap-1">
+                  <i data-lucide="mic" class="w-3 h-3"></i> صوتية
+                </span>
+                <span class="text-[10px] text-slate-400">84 مستمع</span>
+              </div>
+              <p class="text-xs font-bold text-white truncate">تحدي المشي المسائي</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">المضيف: سارة علي</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Activity & Games Card -->
+        <div class="glass rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+              <span>مهام وهدايا النشاط</span>
+            </h2>
+            <span class="text-[11px] text-emerald-400 font-semibold" id="homeTasksCount">1 / 3 مكتملة</span>
+          </div>
+          <div class="space-y-2" id="homeTasksList"></div>
+        </div>
+      </section>
+
+      <!-- ============ WALLET VIEW ============ -->
+      <section id="view-wallet" class="view-panel space-y-4">
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-emerald-900/70 to-slate-900 border border-emerald-500/20">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs text-slate-300">محفظة النقاط المتكاملة</p>
+              <p class="text-2xl font-extrabold text-white mt-0.5"><span id="walletPoints">1,250</span> <span class="text-xs text-emerald-300">PT</span></p>
+            </div>
+            <div class="text-left">
+              <p class="text-xs text-slate-300">رصيد الدولار</p>
+              <p class="text-2xl font-extrabold text-emerald-300 mt-0.5">$<span id="walletUsd">45.00</span></p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-4">
+            <button id="btnDepositModal" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="arrow-down-left" class="w-4 h-4"></i> إيداع فوري
+            </button>
+            <button id="btnWithdrawModal" class="glass hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i> سحب فوري
+            </button>
+          </div>
+        </div>
+
+        <!-- Wallet Sub Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+          <button class="wallet-tab py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300" data-wtab="swap">تحويل / تداول</button>
+          <button class="wallet-tab py-2 rounded-xl text-xs font-bold text-slate-400" data-wtab="p2p">سوق P2P</button>
+          <button class="wallet-tab py-2 rounded-xl text-xs font-bold text-slate-400" data-wtab="invest">الاستثمار</button>
+        </div>
+
+        <!-- Swap Panel -->
+        <div id="wtab-swap" class="wtab-panel glass rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">بيع وشراء النقاط مقابل الدولار</h3>
+            <span class="text-[11px] text-emerald-400 font-semibold">1 PT = $0.05</span>
+          </div>
+          <div class="flex gap-2 bg-slate-950/60 p-1 rounded-xl">
+            <button id="swapModeSell" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">بيع نقاط → $</button>
+            <button id="swapModeBuy" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400">شراء نقاط ← $</button>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1" id="swapInputLabel">عدد النقاط المراد تحويلها</label>
+            <input id="swapAmount" type="number" min="1" value="100" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div class="flex items-center justify-between bg-slate-950/60 px-3 py-2.5 rounded-xl text-xs">
+            <span class="text-slate-400">ستحصل على:</span>
+            <span id="swapPreview" class="font-extrabold text-emerald-300">$5.00</span>
+          </div>
+          <button id="btnExecuteSwap" class="w-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs py-2.5 rounded-xl transition">تنفيذ التحويل فوراً</button>
+        </div>
+
+        <!-- P2P Panel -->
+        <div id="wtab-p2p" class="wtab-panel hidden space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <p class="text-xs text-slate-300 font-semibold">عروض P2P المضمونة (Escrow)</p>
+            <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">فوري</span>
+          </div>
+          <div id="p2pList" class="space-y-2"></div>
+        </div>
+
+        <!-- Investment Panel -->
+        <div id="wtab-invest" class="wtab-panel hidden glass rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-white">المحفظة الاستثمارية</h3>
+              <p class="text-[11px] text-slate-400">استثمر نقاطك واحصل على عائد دوري</p>
+            </div>
+            <i data-lucide="shield-check" class="w-6 h-6 text-emerald-400"></i>
+          </div>
+          <div class="bg-slate-950/70 rounded-xl p-3 flex justify-between items-center">
+            <div>
+              <p class="text-[11px] text-slate-400">المستثمر حالياً</p>
+              <p class="text-lg font-extrabold text-indigo-300"><span id="investedPoints">300</span> PT</p>
+            </div>
+            <div class="text-left">
+              <p class="text-[11px] text-slate-400">عائد شهري تقديري (تجريبي)</p>
+              <p class="text-sm font-bold text-emerald-400">+<span id="investYield">15</span> PT</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input id="investAmount" type="number" min="10" value="100" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-indigo-400" />
+            <button id="btnStakeInvest" class="bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs px-4 py-2 rounded-xl transition">إيداع للاستثمار</button>
+          </div>
+        </div>
+
+        <!-- Transactions History -->
+        <div class="glass rounded-2xl p-3.5">
+          <h3 class="text-xs font-bold text-slate-200 mb-2.5">سجل العمليات الأخيرة</h3>
+          <div id="txList" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- ============ COUNTER VIEW (CENTER) ============ -->
+      <section id="view-counter" class="view-panel space-y-4 text-center">
+        <div class="glass rounded-3xl p-5 relative overflow-hidden">
+          <p class="text-xs text-emerald-400 font-bold mb-1">العداد الرئيسي الاحترافي</p>
+          <p class="text-[11px] text-slate-400">كل 100 خطوة = <span class="text-white font-bold">1 نقطة</span> تُضاف لمحفظتك</p>
+
+          <!-- Circular SVG Ring -->
+          <div class="relative w-52 h-52 mx-auto my-5 flex items-center justify-center">
+            <svg class="w-full h-full" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="14" />
+              <circle id="stepRing" class="ring-progress" cx="100" cy="100" r="84" fill="none" stroke="url(#gradCounter)" stroke-width="14" stroke-linecap="round" stroke-dasharray="527.79" stroke-dashoffset="395" />
+              <defs>
+                <linearGradient id="gradCounter" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#6366f1" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <i data-lucide="footprints" class="w-6 h-6 text-emerald-400 mb-1"></i>
+              <span id="stepCountDisplay" class="text-4xl font-extrabold text-white tracking-tight">1,250</span>
+              <span class="text-[11px] text-slate-400 mt-0.5">من هدف 5,000 خطوة</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mb-5">
+            <div class="bg-slate-950/60 rounded-xl p-2.5">
+              <p class="text-[10px] text-slate-400">المسافة</p>
+              <p id="distDisplay" class="text-sm font-bold text-white mt-0.5">0.94 كم</p>
+            </div>
+            <div class="bg-slate-950/60 rounded-xl p-2.5">
+              <p class="text-[10px] text-slate-400">الوقت</p>
+              <p id="timerDisplay" class="text-sm font-bold text-white mt-0.5">00:00</p>
+            </div>
+            <div class="bg-slate-950/60 rounded-xl p-2.5">
+              <p class="text-[10px] text-slate-400">نقاط الجلسة</p>
+              <p id="sessionPtsDisplay" class="text-sm font-bold text-emerald-400 mt-0.5">0</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-2.5">
+            <button id="btnCounterToggle" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-3 rounded-2xl flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span id="counterToggleLabel">بدء العداد</span>
+            </button>
+            <button id="btnAddStepsSim" class="glass hover:bg-slate-800 text-amber-300 font-bold text-xs px-4 py-3 rounded-2xl transition">+100 خطوة</button>
+            <button id="btnCounterReset" class="glass hover:bg-slate-800 text-slate-300 p-3 rounded-2xl transition" title="إعادة ضبط الجلسة">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <button id="btnClaimStepPts" class="w-full glass hover:border-emerald-400/50 transition rounded-2xl p-3.5 flex items-center justify-between">
+          <div class="text-right">
+            <p class="text-xs font-bold text-white">تحويل نقاط الجلسة للمحفظة</p>
+            <p class="text-[11px] text-slate-400">اضغط لإضافة النقاط المكتسبة إلى رصيدك</p>
+          </div>
+          <span class="bg-emerald-500/20 text-emerald-300 text-xs font-extrabold px-3 py-1.5 rounded-xl" id="claimablePtsBadge">+0 PT</span>
+        </button>
+      </section>
+
+      <!-- ============ FRIENDS VIEW ============ -->
+      <section id="view-friends" class="view-panel space-y-4">
+        <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-white">دعوة الأصدقاء</p>
+            <p class="text-[11px] text-slate-400">اكسب +25 نقطة عن كل صديق ينضم</p>
+          </div>
+          <button id="btnCopyInvite" class="bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ الرابط
+          </button>
+        </div>
+
+        <div class="flex gap-2 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+          <button class="friends-tab flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300" data-ftab="all">قائمة الأصدقاء</button>
+          <button class="friends-tab flex-1 py-2 rounded-xl text-xs font-bold text-slate-400" data-ftab="rank">المتصدرون</button>
+        </div>
+
+        <div id="friendsList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ============ CHAT & VOICE ROOMS VIEW ============ -->
+      <section id="view-chat" class="view-panel space-y-4">
+        <div class="flex gap-2 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+          <button class="chat-tab flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300" data-ctab="dm">الدردشات</button>
+          <button class="chat-tab flex-1 py-2 rounded-xl text-xs font-bold text-slate-400" data-ctab="rooms">غرف صوتية</button>
+        </div>
+
+        <!-- DM List -->
+        <div id="ctab-dm" class="space-y-3">
+          <div class="glass rounded-2xl p-3 flex flex-col gap-2.5 h-[370px]">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-indigo-500/30 flex items-center justify-center text-xs font-bold text-indigo-200">أ</div>
+                <div>
+                  <p class="text-xs font-bold text-white">أحمد سالم</p>
+                  <p class="text-[10px] text-emerald-400">متصل الآن</p>
+                </div>
+              </div>
+              <button class="live-room-trigger text-[10px] bg-emerald-500/15 text-emerald-300 px-2.5 py-1 rounded-lg font-bold flex items-center gap-1" data-room="مكالمة مع أحمد" data-host="أحمد سالم" data-count="2">
+                <i data-lucide="phone-call" class="w-3 h-3"></i> صوتي
+              </button>
+            </div>
+            <div id="chatMessages" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs"></div>
+            <form id="chatForm" class="flex gap-2 pt-1">
+              <input id="chatInput" type="text" placeholder="اكتب رسالتك..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400" />
+              <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 rounded-xl font-bold transition">
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Voice Rooms List -->
+        <div id="ctab-rooms" class="hidden space-y-2.5">
+          <div class="glass rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-white">غرفة تسعير النقاط اليوم</p>
+              <p class="text-[11px] text-slate-400">بث مباشر • 128 مستمع</p>
+            </div>
+            <button class="live-room-trigger bg-emerald-500 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-xl" data-room="غرفة تسعير النقاط اليوم" data-host="أحمد سالم" data-count="128">انضمام</button>
+          </div>
+          <div class="glass rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-white">تحدي المشي المسائي</p>
+              <p class="text-[11px] text-slate-400">غرفة صوتية • 84 مستمع</p>
+            </div>
+            <button class="live-room-trigger bg-indigo-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl" data-room="تحدي المشي المسائي" data-host="سارة علي" data-count="84">انضمام</button>
+          </div>
+          <div class="glass rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-white">نقاش صفقات P2P الآمنة</p>
+              <p class="text-[11px] text-slate-400">غرفة صوتية • 46 مستمع</p>
+            </div>
+            <button class="live-room-trigger bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl" data-room="نقاش صفقات P2P الآمنة" data-host="عمر خالد" data-count="46">انضمام</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (5 Tabs per Notebook) -->
+    <nav class="glass-strong absolute bottom-0 inset-x-0 px-2 pt-2 pb-3 flex items-end justify-around z-20">
+      <button class="nav-btn active flex flex-col items-center gap-0.5 w-14" data-nav="home">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">الرئيسية</span>
+      </button>
+      <button class="nav-btn flex flex-col items-center gap-0.5 w-14" data-nav="wallet">
+        <i data-lucide="wallet" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">المحفظة</span>
+      </button>
+      <button class="flex flex-col items-center -mt-6" data-nav="counter" title="العداد الرئيسي">
+        <div class="center-counter-btn w-14 h-14 rounded-full flex items-center justify-center text-white">
+          <i data-lucide="gauge" class="w-6 h-6"></i>
+        </div>
+        <span class="text-[10px] font-bold text-emerald-300 mt-1">العداد</span>
+      </button>
+      <button class="nav-btn flex flex-col items-center gap-0.5 w-14" data-nav="friends">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">الأصدقاء</span>
+      </button>
+      <button class="nav-btn flex flex-col items-center gap-0.5 w-14" data-nav="chat">
+        <i data-lucide="message-circle" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">الدردشة</span>
+      </button>
+    </nav>
+
+    <!-- Modal Overlay -->
+    <div id="modalOverlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center p-4">
+      <div class="w-full max-w-[380px] bg-slate-900 border border-slate-700/80 rounded-3xl p-4 space-y-3 shadow-2xl" id="modalContent"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-msg opacity-0 pointer-events-none absolute top-16 inset-x-4 z-50 bg-emerald-500 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-xl text-center"></div>
+  </div>
+
+  <script>
+    const POINT_RATE = 0.05; // 1 Point = $0.05
+    const STEP_GOAL = 5000;
+    const RING_CIRCUMFERENCE = 527.79;
+
+    const state = {
+      points: 1250,
+      usd: 45.00,
+      invested: 300,
+      giftClaimed: false,
+      swapMode: 'sell', // 'sell' or 'buy'
+      steps: 1250,
+      sessionSteps: 0,
+      sessionSeconds: 0,
+      counterRunning: false,
+      counterInterval: null,
+      friendsTab: 'all',
+      tasks: [
+        { id: 't1', title: 'افتح التطبيق يومياً', reward: 10, done: true },
+        { id: 't2', title: 'امشِ 1,500 خطوة اليوم', reward: 20, done: false },
+        { id: 't3', title: 'العب جولة في لعبة النقاط', reward: 15, done: false }
+      ],
+      transactions: [
+        { id: 'tx1', title: 'مكافأة المشي اليومي', amount: '+25 PT', type: 'in', time: 'اليوم 14:20' },
+        { id: 'tx2', title: 'إيداع فوري (تجريبي)', amount: '+$20.00', type: 'in', time: 'أمس 19:05' },
+        { id: 'tx3', title: 'استثمار في المحفظة', amount: '-300 PT', type: 'out', time: 'أمس 11:40' }
+      ],
+      p2pOffers: [
+        { id: 'p1', user: 'خالد المنصور', type: 'شراء منك', rate: 0.051, limit: '100 - 2,000 PT', rating: '99%' },
+        { id: 'p2', user: 'نور الهدى', type: 'بيع لك', rate: 0.049, limit: '200 - 1,500 PT', rating: '97%' },
+        { id: 'p3', user: 'يوسف كريم', type: 'شراء منك', rate: 0.050, limit: '50 - 5,000 PT', rating: '100%' }
+      ],
+      friends: [
+        { id: 'f1', name: 'أحمد سالم', steps: 4820, pts: 2450, online: true },
+        { id: 'f2', name: 'سارة علي', steps: 3910, pts: 1980, online: true },
+        { id: 'f3', name: 'عمر خالد', steps: 2640, pts: 1410, online: false },
+        { id: 'f4', name: 'مريم حسن', steps: 1890, pts: 950, online: true }
+      ],
+      messages: [
+        { from: 'other', text: 'مرحباً! كم وصل عداد خطواتك اليوم؟' },
+        { from: 'me', text: 'وصلت 1,250 خطوة وأحضر لتحويلها لنقاط!' }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, isError = false) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.className = `toast-msg opacity-100 absolute top-16 inset-x-4 z-50 text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-xl text-center ${
+        isError ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'
+      }`;
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function openModal(html) {
+      $('modalContent').innerHTML = html;
+      $('modalOverlay').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      $('modalOverlay').classList.add('hidden');
+    }
+
+    $('modalOverlay').addEventListener('click', (e) => {
+      if (e.target === $('modalOverlay')) closeModal();
+    });
+
+    function addTx(title, amount, type = 'in') {
+      const now = new Date();
+      const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+      state.transactions.unshift({ id: 'tx_' + Date.now(), title, amount, type, time: `الآن ${time}` });
+      if (state.transactions.length > 8) state.transactions.pop();
+    }
+
+    function renderBalances() {
+      const fmtPts = state.points.toLocaleString('en-US');
+      const eqUsd = (state.points * POINT_RATE).toFixed(2);
+      $('headerPoints').textContent = fmtPts;
+      $('homePoints').textContent = fmtPts;
+      $('homeUsd').textContent = `$${eqUsd}`;
+      $('walletPoints').textContent = fmtPts;
+      $('walletUsd').textContent = state.usd.toFixed(2);
+      $('investedPoints').textContent = state.invested.toLocaleString('en-US');
+      $('investYield').textContent = Math.round(state.invested * 0.05).toLocaleString('en-US');
+      $('giftBadge').style.display = state.giftClaimed ? 'none' : 'block';
+    }
+
+    function renderTasks() {
+      const doneCount = state.tasks.filter(t => t.done).length;
+      $('homeTasksCount').textContent = `${doneCount} / ${state.tasks.length} مكتملة`;
+      $('homeTasksList').innerHTML = state.tasks.map(t => `
+        <div class="flex items-center justify-between bg-slate-950/60 rounded-xl px-3 py-2">
+          <div class="flex items-center gap-2">
+            <div class="w-5 h-5 rounded-full flex items-center justify-center ${t.done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-500'}">
+              <i data-lucide="${t.done ? 'check' : 'circle'}" class="w-3.5 h-3.5"></i>
+            </div>
+            <span class="text-xs ${t.done ? 'line-through text-slate-400' : 'text-white font-medium'}">${t.title}</span>
+          </div>
+          ${t.done
+            ? `<span class="text-[10px] text-emerald-400 font-bold">تم +${t.reward}</span>`
+            : `<button class="task-claim-btn text-[10px] bg-amber-400/20 text-amber-300 font-bold px-2.5 py-1 rounded-lg hover:bg-amber-400/30 transition" data-id="${t.id}">إنجاز +${t.reward}</button>`
+          }
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderTransactions() {
+      $('txList').innerHTML = state.transactions.map(tx => `
+        <div class="flex items-center justify-between border-b border-slate-800/70 last:border-0 pb-2 last:pb-0">
+          <div>
+            <p class="font-semibold text-white">${tx.title}</p>
+            <p class="text-[10px] text-slate-400">${tx.time}</p>
+          </div>
+          <span class="font-extrabold ${tx.type === 'in' ? 'text-emerald-400' : 'text-rose-400'}">${tx.amount}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderP2P() {
+      $('p2pList').innerHTML = state.p2pOffers.map(o => `
+        <div class="glass rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-white">${o.user} <span class="text-[10px] text-emerald-400 font-medium">(${o.rating})</span></p>
+            <p class="text-[11px] text-slate-400">${o.type} • $${o.rate.toFixed(3)} / PT</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">الحد: ${o.limit}</p>
+          </div>
+          <button class="p2p-btn bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold px-3 py-2 rounded-xl transition" data-id="${o.id}">طلب</button>
+        </div>
+      `).join('');
+    }
+
+    function renderFriends() {
+      const list = [...state.friends];
+      if (state.friendsTab === 'rank') list.sort((a, b) => b.pts - a.pts);
+      $('friendsList').innerHTML = list.map((f, idx) => `
+        <div class="glass rounded-2xl p-3 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            ${state.friendsTab === 'rank'
+              ? `<span class="w-6 text-center text-xs font-extrabold ${idx === 0 ? 'text-amber-300' : 'text-slate-400'}">#${idx + 1}</span>`
+              : `<div class="relative w-9 h-9 rounded-full bg-indigo-500/25 flex items-center justify-center text-xs font-bold text-indigo-200">${f.name[0]}
+                   <span class="w-2.5 h-2.5 rounded-full border-2 border-slate-900 absolute bottom-0 left-0 ${f.online ? 'bg-emerald-400' : 'bg-slate-500'}"></span>
+                 </div>`
+            }
+            <div>
+              <p class="text-xs font-bold text-white">${f.name}</p>
+              <p class="text-[11px] text-slate-400">${f.steps.toLocaleString('en-US')} خطوة • ${f.pts.toLocaleString('en-US')} PT</p>
+            </div>
+          </div>
+          <button class="send-gift-friend text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1 transition" data-name="${f.name}">
+            <i data-lucide="gift" class="w-3.5 h-3.5"></i> هدية
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function renderMessages() {
+      const box = $('chatMessages');
+      box.innerHTML = state.messages.map(m => `
+        <div class="flex ${m.from === 'me' ? 'justify-start' : 'justify-end'}">
+          <div class="max-w-[82%] px-3 py-2 rounded-2xl ${m.from === 'me' ? 'bg-emerald-500 text-slate-950 font-semibold rounded-tr-sm' : 'bg-slate-800 text-slate-100 rounded-tl-sm'}">
+            ${m.text}
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderCounter() {
+      $('stepCountDisplay').textContent = state.steps.toLocaleString('en-US');
+      const pct = Math.min(state.steps / STEP_GOAL, 1);
+      $('stepRing').style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - pct)).toFixed(2);
+      $('distDisplay').textContent = `${(state.steps * 0.00075).toFixed(2)} كم`;
+      const mins = Math.floor(state.sessionSeconds / 60).toString().padStart(2, '0');
+      const secs = (state.sessionSeconds % 60).toString().padStart(2, '0');
+      $('timerDisplay').textContent = `${mins}:${secs}`;
+      const sessionPts = Math.floor(state.sessionSteps / 100);
+      $('sessionPtsDisplay').textContent = sessionPts;
+      $('claimablePtsBadge').textContent = `+${sessionPts} PT`;
+    }
+
+    function updateSwapPreview() {
+      const val = parseFloat($('swapAmount').value) || 0;
+      if (state.swapMode === 'sell') {
+        $('swapInputLabel').textContent = 'عدد النقاط المراد بيعها';
+        $('swapPreview').textContent = `$${(val * POINT_RATE).toFixed(2)}`;
+      } else {
+        $('swapInputLabel').textContent = 'المبلغ بالدولار للشراء ($)';
+        $('swapPreview').textContent = `${Math.floor(val / POINT_RATE).toLocaleString('en-US')} PT`;
+      }
+    }
+
+    function switchNav(target) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      $(`view-${target}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.nav === target);
+      });
+      $('mainScroll').scrollTop = 0;
+    }
+
+    document.addEventListener('click', (e) => {
+      const navEl = e.target.closest('[data-nav]');
+      if (navEl) {
+        switchNav(navEl.dataset.nav);
+        return;
+      }
+
+      const taskBtn = e.target.closest('.task-claim-btn');
+      if (taskBtn) {
+        const task = state.tasks.find(t => t.id === taskBtn.dataset.id);
+        if (task && !task.done) {
+          task.done = true;
+          state.points += task.reward;
+          addTx(`مهمة: ${task.title}`, `+${task.reward} PT`, 'in');
+          renderBalances(); renderTasks(); renderTransactions();
+          showToast(`أحسنت! تم إضافة +${task.reward} نقطة لمحفظتك`);
+        }
+        return;
+      }
+
+      const wtab = e.target.closest('.wallet-tab');
+      if (wtab) {
+        const target = wtab.dataset.wtab;
+        document.querySelectorAll('.wallet-tab').forEach(b => {
+          const active = b.dataset.wtab === target;
+          b.className = `wallet-tab py-2 rounded-xl text-xs font-bold ${active ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`;
+        });
+        document.querySelectorAll('.wtab-panel').forEach(p => p.classList.add('hidden'));
+        $(`wtab-${target}`).classList.remove('hidden');
+        return;
+      }
+
+      const ftab = e.target.closest('.friends-tab');
+      if (ftab) {
+        state.friendsTab = ftab.dataset.ftab;
+        document.querySelectorAll('.friends-tab').forEach(b => {
+          const active = b.dataset.ftab === state.friendsTab;
+          b.className = `friends-tab flex-1 py-2 rounded-xl text-xs font-bold ${active ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`;
+        });
+        renderFriends();
+        return;
+      }
+
+      const ctab = e.target.closest('.chat-tab');
+      if (ctab) {
+        const target = ctab.dataset.ctab;
+        document.querySelectorAll('.chat-tab').forEach(b => {
+          const active = b.dataset.ctab === target;
+          b.className = `chat-tab flex-1 py-2 rounded-xl text-xs font-bold ${active ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400'}`;
+        });
+        $('ctab-dm').classList.toggle('hidden', target !== 'dm');
+        $('ctab-rooms').classList.toggle('hidden', target !== 'rooms');
+        return;
+      }
+
+      const liveBtn = e.target.closest('.live-room-trigger');
+      if (liveBtn) {
+        openModal(`
+          <div class="text-center space-y-3">
+            <div class="inline-flex items-center gap-1.5 bg-rose-500/20 text-rose-300 text-[11px] font-bold px-3 py-1 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span> بث مباشر • ${liveBtn.dataset.count} مستمع
+            </div>
+            <h3 class="text-base font-extrabold text-white">${liveBtn.dataset.room}</h3>
+            <p class="text-xs text-slate-400">المضيف: ${liveBtn.dataset.host}</p>
+            <div class="flex items-end justify-center gap-1.5 h-8 my-2">
+              <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="showToast('تم تفعيل الميكروفون (تجريبي)')" class="flex-1 bg-emerald-500 text-slate-950 text-xs font-bold py-2.5 rounded-xl">تحدث</button>
+              <button onclick="closeModal()" class="flex-1 glass text-rose-300 text-xs font-bold py-2.5 rounded-xl">مغادرة</button>
+            </div>
+          </div>
+        `);
+        return;
+      }
+
+      const p2pBtn = e.target.closest('.p2p-btn');
+      if (p2pBtn) {
+        const offer = state.p2pOffers.find(o => o.id === p2pBtn.dataset.id);
+        openModal(`
+          <div class="space-y-3">
+            <h3 class="text-sm font-extrabold text-white">طلب P2P مع ${offer.user}</h3>
+            <p class="text-xs text-slate-400">السعر: <strong class="text-emerald-300">$${offer.rate.toFixed(3)}</strong> لكل نقطة • مضمون عبر Escrow</p>
+            <input id="modalP2pQty" type="number" min="50" value="100" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold" />
+            <div class="flex gap-2">
+              <button id="confirmP2pOrder" class="flex-1 bg-emerald-500 text-slate-950 text-xs font-bold py-2.5 rounded-xl">تأكيد الطلب التجريبي</button>
+              <button onclick="closeModal()" class="glass text-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl">إلغاء</button>
+            </div>
+          </div>
+        `);
+        $('confirmP2pOrder').onclick = () => {
+          const qty = parseInt($('modalP2pQty').value, 10) || 100;
+          addTx(`طلب P2P (${offer.user})`, `${qty} PT`, 'in');
+          renderTransactions();
+          closeModal();
+          showToast(`تم فتح طلب P2P تجريبي لـ ${qty} نقطة`);
+        };
+        return;
+      }
+
+      const giftFriend = e.target.closest('.send-gift-friend');
+      if (giftFriend) {
+        if (state.points < 10) {
+          showToast('رصيدك غير كافٍ لإرسال هدية (10 نقاط)', true);
+          return;
+        }
+        state.points -= 10;
+        addTx(`هدية إلى ${giftFriend.dataset.name}`, '-10 PT', 'out');
+        renderBalances(); renderTransactions();
+        showToast(`تم إرسال هدية (10 نقاط) إلى ${giftFriend.dataset.name}`);
+        return;
+      }
+    });
+
+    // Header & Quick Triggers
+    $('btnQuickGift').addEventListener('click', () => {
+      if (state.giftClaimed) {
+        showToast('لقد استلمت هديتك اليومية بالفعل!');
+        return;
+      }
+      state.giftClaimed = true;
+      state.points += 30;
+      addTx('هدية النشاط اليومية', '+30 PT', 'in');
+      renderBalances(); renderTransactions();
+      showToast('مبروك! حصلت على هدية يومية +30 نقطة');
+    });
+
+    $('homeOpenSwap').addEventListener('click', () => {
+      switchNav('wallet');
+      document.querySelector('[data-wtab="swap"]').click();
+    });
+
+    $('homeOpenP2P').addEventListener('click', () => {
+      switchNav('wallet');
+      document.querySelector('[data-wtab="p2p"]').click();
+    });
+
+    $('cardPantrestInvest').addEventListener('click', () => {
+      switchNav('wallet');
+      document.querySelector('[data-wtab="invest"]').click();
+    });
+
+    // Interactive Mini Game
+    $('cardPantrestGame').addEventListener('click', () => {
+      openModal(`
+        <div class="text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center mx-auto">
+            <i data-lucide="dices" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-base font-extrabold text-white">عجلة الحظ - اربح نقاط</h3>
+          <p class="text-xs text-slate-400">اضغط لتدوير العجلة وكسب مكافأة فورية تضاف لمحفظتك</p>
+          <div id="spinResult" class="text-2xl font-extrabold text-emerald-400 py-2">؟</div>
+          <div class="flex gap-2">
+            <button id="btnSpinNow" class="flex-1 bg-gradient-to-l from-rose-500 to-amber-500 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">العب الآن</button>
+            <button onclick="closeModal()" class="glass text-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl">إغلاق</button>
+          </div>
+        </div>
+      `);
+      $('btnSpinNow').onclick = () => {
+        const rewards = [10, 15, 25, 35, 50];
+        const win = rewards[Math.floor(Math.random() * rewards.length)];
+        $('spinResult').textContent = `+${win} نقطة!`;
+        state.points += win;
+        addTx('مكافأة لعبة النقاط', `+${win} PT`, 'in');
+        renderBalances(); renderTransactions();
+        showToast(`ربحت +${win} نقطة من اللعبة!`);
+      };
+    });
+
+    // Swap Controls
+    $('swapModeSell').addEventListener('click', () => {
+      state.swapMode = 'sell';
+      $('swapModeSell').className = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950';
+      $('swapModeBuy').className = 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400';
+      updateSwapPreview();
+    });
+
+    $('swapModeBuy').addEventListener('click', () => {
+      state.swapMode = 'buy';
+      $('swapModeBuy').className = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-indigo-500 text-white';
+      $('swapModeSell').className = 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400';
+      updateSwapPreview();
+    });
+
+    $('swapAmount').addEventListener('input', updateSwapPreview);
+
+    $('btnExecuteSwap').addEventListener('click', () => {
+      const val = parseFloat($('swapAmount').value) || 0;
+      if (val <= 0) return showToast('أدخل قيمة صحيحة', true);
+      if (state.swapMode === 'sell') {
+        if (val > state.points) return showToast('رصيد النقاط غير كافٍ', true);
+        const usdGain = val * POINT_RATE;
+        state.points -= Math.round(val);
+        state.usd += usdGain;
+        addTx('تحويل نقاط إلى دولار', `+$${usdGain.toFixed(2)}`, 'in');
+        showToast(`تم تحويل ${Math.round(val)} نقطة إلى $${usdGain.toFixed(2)}`);
+      } else {
+        if (val > state.usd) return showToast('رصيد الدولار غير كافٍ', true);
+        const ptsGain = Math.floor(val / POINT_RATE);
+        state.usd -= val;
+        state.points += ptsGain;
+        addTx('شراء نقاط بالدولار', `+${ptsGain} PT`, 'in');
+        showToast(`تم شراء ${ptsGain} نقطة بنجاح`);
+      }
+      renderBalances(); renderTransactions();
+    });
+
+    // Deposit / Withdraw Modals
+    function openCashModal(mode) {
+      const isDep = mode === 'deposit';
+      openModal(`
+        <div class="space-y-3">
+          <h3 class="text-sm font-extrabold text-white">${isDep ? 'إيداع فوري (تجريبي)' : 'سحب فوري (تجريبي)'}</h3>
+          <input id="cashAmount" type="number" min="1" value="25" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold" />
+          <div class="flex gap-2">
+            <button id="confirmCash" class="flex-1 ${isDep ? 'bg-emerald-500 text-slate-950' : 'bg-indigo-500 text-white'} text-xs font-bold py-2.5 rounded-xl">تأكيد</button>
+            <button onclick="closeModal()" class="glass text-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl">إلغاء</button>
+          </div>
+        </div>
+      `);
+      $('confirmCash').onclick = () => {
+        const amt = parseFloat($('cashAmount').value) || 0;
+        if (amt <= 0) return showToast('أدخل مبلغاً صحيحاً', true);
+        if (!isDep && amt > state.usd) return showToast('رصيد الدولار غير كافٍ', true);
+        state.usd += isDep ? amt : -amt;
+        addTx(isDep ? 'إيداع فوري' : 'سحب فوري', `${isDep ? '+' : '-'}$${amt.toFixed(2)}`, isDep ? 'in' : 'out');
+        renderBalances(); renderTransactions();
+        closeModal();
+        showToast(isDep ? `تم إيداع $${amt.toFixed(2)} بنجاح` : `تم سحب $${amt.toFixed(2)} بنجاح`);
+      };
+    }
+
+    $('btnDepositModal').addEventListener('click', () => openCashModal('deposit'));
+    $('btnWithdrawModal').addEventListener('click', () => openCashModal('withdraw'));
+
+    // Invest
+    $('btnStakeInvest').addEventListener('click', () => {
+      const amt = parseInt($('investAmount').value, 10) || 0;
+      if (amt < 10) return showToast('الحد الأدنى للاستثمار 10 نقاط', true);
+      if (amt > state.points) return showToast('رصيد النقاط غير كافٍ', true);
+      state.points -= amt;
+      state.invested += amt;
+      addTx('إيداع في المحفظة الاستثمارية', `-${amt} PT`, 'out');
+      renderBalances(); renderTransactions();
+      showToast(`تم استثمار ${amt} نقطة بنجاح`);
+    });
+
+    // Step Counter Controls
+    $('btnCounterToggle').addEventListener('click', () => {
+      if (state.counterRunning) {
+        clearInterval(state.counterInterval);
+        state.counterRunning = false;
+        $('counterToggleLabel').textContent = 'بدء العداد';
+      } else {
+        state.counterRunning = true;
+        $('counterToggleLabel').textContent = 'إيقاف مؤقت';
+        state.counterInterval = setInterval(() => {
+          state.sessionSeconds += 1;
+          state.steps += 4;
+          state.sessionSteps += 4;
+          renderCounter();
+        }, 1000);
+      }
+    });
+
+    $('btnAddStepsSim').addEventListener('click', () => {
+      state.steps += 100;
+      state.sessionSteps += 100;
+      renderCounter();
+      showToast('تم إضافة 100 خطوة (+1 نقطة)');
+    });
+
+    $('btnCounterReset').addEventListener('click', () => {
+      clearInterval(state.counterInterval);
+      state.counterRunning = false;
+      state.sessionSteps = 0;
+      state.sessionSeconds = 0;
+      $('counterToggleLabel').textContent = 'بدء العداد';
+      renderCounter();
+      showToast('تم تصفير الجلسة الحالية');
+    });
+
+    $('btnClaimStepPts').addEventListener('click', () => {
+      const earned = Math.floor(state.sessionSteps / 100);
+      if (earned <= 0) return showToast('امشِ 100 خطوة على الأقل للتحويل', true);
+      state.points += earned;
+      state.sessionSteps -= earned * 100;
+      addTx('تحويل نقاط عداد المشي', `+${earned} PT`, 'in');
+      renderBalances(); renderCounter(); renderTransactions();
+      showToast(`تم إضافة +${earned} نقطة إلى محفظتك!`);
+    });
+
+    // Copy Invite
+    $('btnCopyInvite').addEventListener('click', () => {
+      const text = 'https://point-app.example/invite/USER123';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      showToast('تم نسخ رابط الدعوة التجريبي');
+    });
+
+    // Chat Form
+    $('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const txt = $('chatInput').value.trim();
+      if (!txt) return;
+      state.messages.push({ from: 'me', text: txt });
+      $('chatInput').value = '';
+      renderMessages();
+      setTimeout(() => {
+        state.messages.push({ from: 'other', text: 'وصلت رسالتك! بالتوفيق في جمع النقاط اليوم.' });
+        renderMessages();
+      }, 700);
+    });
+
+    // Init
+    renderBalances();
+    renderTasks();
+    renderTransactions();
+    renderP2P();
+    renderFriends();
+    renderMessages();
+    renderCounter();
+    updateSwapPreview();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
