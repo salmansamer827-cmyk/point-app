@@ -79,18 +79,18 @@
     .wave-bar:nth-child(4) { animation-delay: 0.45s; }
 
     .glass {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(15, 23, 42, 0.34) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.14) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(11px) saturate(150%);
-      -webkit-backdrop-filter: blur(11px) saturate(150%);
+      backdrop-filter: blur(4px) saturate(135%);
+      -webkit-backdrop-filter: blur(4px) saturate(135%);
     }
     .glass-strong {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(2, 6, 23, 0.9) 100%);
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.24) 0%, rgba(2, 6, 23, 0.42) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(26px) saturate(180%);
-      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      backdrop-filter: blur(7px) saturate(140%);
+      -webkit-backdrop-filter: blur(7px) saturate(140%);
     }
     .earth-bg-img {
       position: absolute;
@@ -101,7 +101,7 @@
       object-position: center 65%;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.92;
+      opacity: 1;
       filter: contrast(1.06) saturate(1.12);
     }
     .earth-scrim {
@@ -109,7 +109,7 @@
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background: linear-gradient(180deg, rgba(2,6,23,0.42) 0%, rgba(2,6,23,0.18) 45%, rgba(2,6,23,0.52) 100%);
+      background: linear-gradient(180deg, rgba(2,6,23,0.28) 0%, rgba(2,6,23,0.08) 48%, rgba(2,6,23,0.34) 100%);
     }
     .ambient-orb {
       position: absolute;
@@ -130,14 +130,17 @@
       margin-bottom: 10px;
       border-radius: 20px;
       overflow: hidden;
-      background: linear-gradient(160deg, rgba(255,255,255,0.09) 0%, rgba(15,23,42,0.62) 100%);
+      background: linear-gradient(160deg, rgba(255,255,255,0.07) 0%, rgba(15,23,42,0.22) 100%);
       border: 1px solid rgba(255,255,255,0.14);
       box-shadow: 0 12px 28px -12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18);
-      backdrop-filter: blur(18px) saturate(155%);
+      backdrop-filter: blur(5px) saturate(135%);
       transition: transform 0.25s ease, border-color 0.25s ease;
     }
     .pin-card:hover { transform: translateY(-2px); border-color: rgba(52, 211, 153, 0.45); }
     .pin-heart.liked { color: #fb7185; transform: scale(1.15); }
+    .app-shell h1, .app-shell h2, .app-shell h3, .app-shell .text-white {
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
     .pin-save.saved { color: #fbbf24; }
     @keyframes popFloat {
       0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
@@ -193,7 +196,7 @@
     <div class="ambient-orb w-64 h-64 bg-indigo-500 top-64 -left-24"></div>
     <div class="ambient-orb w-52 h-52 bg-rose-500 bottom-36 -right-16"></div>
     <!-- Top Status Header -->
-    <header class="px-4 pt-4 pb-3 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/35 backdrop-blur-md shrink-0">
+    <header class="px-4 pt-4 pb-3 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/15 backdrop-blur-[4px] border-white/15 shrink-0">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
           <span class="font-extrabold text-slate-950 text-lg leading-none">P</span>
@@ -222,7 +225,7 @@
       <!-- ============ HOME VIEW ============ -->
       <section id="view-home" class="view-panel active space-y-4">
         <!-- Balance Hero Card -->
-        <div class="rounded-2xl p-4 bg-gradient-to-br from-indigo-600/55 via-slate-900/45 to-emerald-700/50 border border-white/20 backdrop-blur-md shadow-xl relative overflow-hidden">
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-indigo-500/20 via-slate-900/15 to-emerald-500/20 border border-white/25 backdrop-blur-[4px] shadow-xl relative overflow-hidden">
           <div class="absolute -left-8 -top-8 w-28 h-28 bg-emerald-400/20 rounded-full blur-2xl"></div>
           <div class="relative flex items-start justify-between">
             <div>
@@ -239,15 +242,15 @@
             </button>
           </div>
           <div class="grid grid-cols-3 gap-2 mt-4">
-            <button id="homeOpenSwap" class="bg-slate-950/50 hover:bg-slate-950/70 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
+            <button id="homeOpenSwap" class="bg-white/10 hover:bg-white/20 border border-white/20 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
               <i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-400"></i>
               <span>تحويل $</span>
             </button>
-            <button id="homeOpenP2P" class="bg-slate-950/50 hover:bg-slate-950/70 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
+            <button id="homeOpenP2P" class="bg-white/10 hover:bg-white/20 border border-white/20 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
               <i data-lucide="users" class="w-4 h-4 text-indigo-300"></i>
               <span>سوق P2P</span>
             </button>
-            <button data-nav="counter" class="bg-slate-950/50 hover:bg-slate-950/70 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
+            <button data-nav="counter" class="bg-white/10 hover:bg-white/20 border border-white/20 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
               <i data-lucide="footprints" class="w-4 h-4 text-amber-300"></i>
               <span>ابدأ المشي</span>
             </button>
@@ -264,14 +267,14 @@
             <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 font-semibold">تفاعلي</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
-            <div class="float-card rounded-2xl p-3 bg-gradient-to-br from-rose-500/20 to-orange-500/10 border border-rose-400/20 cursor-pointer" id="cardPantrestGame">
+            <div class="float-card rounded-2xl p-3 bg-gradient-to-br from-rose-500/12 to-orange-500/8 border border-white/20 backdrop-blur-[4px] cursor-pointer" id="cardPantrestGame">
               <div class="w-9 h-9 rounded-xl bg-rose-500/20 flex items-center justify-center mb-2 text-rose-300">
                 <i data-lucide="gamepad-2" class="w-5 h-5"></i>
               </div>
               <p class="text-xs font-bold text-white">مركز الألعاب (100 لعبة)</p>
               <p class="text-[11px] text-slate-300 mt-0.5">العب واجمع نقاط حقيقية الآن</p>
             </div>
-            <div class="float-card-delay rounded-2xl p-3 bg-gradient-to-br from-cyan-500/20 to-indigo-500/10 border border-cyan-400/20 cursor-pointer" id="cardPantrestInvest">
+            <div class="float-card-delay rounded-2xl p-3 bg-gradient-to-br from-cyan-500/12 to-indigo-500/8 border border-white/20 backdrop-blur-[4px] cursor-pointer" id="cardPantrestInvest">
               <div class="w-9 h-9 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-2 text-cyan-300">
                 <i data-lucide="trending-up" class="w-5 h-5"></i>
               </div>
@@ -391,7 +394,7 @@
         </div>
 
         <!-- Wallet Sub Tabs -->
-        <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-950/25 backdrop-blur-[4px] p-1 rounded-2xl border border-white/20">
           <button class="wallet-tab py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300" data-wtab="swap">تحويل / تداول</button>
           <button class="wallet-tab py-2 rounded-xl text-xs font-bold text-slate-400" data-wtab="p2p">سوق P2P</button>
           <button class="wallet-tab py-2 rounded-xl text-xs font-bold text-slate-400" data-wtab="invest">الاستثمار</button>
@@ -403,7 +406,7 @@
             <h3 class="text-sm font-bold text-white">بيع وشراء النقاط مقابل الدولار</h3>
             <span class="text-[11px] text-emerald-400 font-semibold">1 PT = $0.05</span>
           </div>
-          <div class="flex gap-2 bg-slate-950/60 p-1 rounded-xl">
+          <div class="flex gap-2 bg-white/10 border border-white/15 p-1 rounded-xl">
             <button id="swapModeSell" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">بيع نقاط → $</button>
             <button id="swapModeBuy" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400">شراء نقاط ← $</button>
           </div>
@@ -411,7 +414,7 @@
             <label class="text-[11px] text-slate-400 block mb-1" id="swapInputLabel">عدد النقاط المراد تحويلها</label>
             <input id="swapAmount" type="number" min="1" value="100" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-400" />
           </div>
-          <div class="flex items-center justify-between bg-slate-950/60 px-3 py-2.5 rounded-xl text-xs">
+          <div class="flex items-center justify-between bg-white/10 border border-white/15 px-3 py-2.5 rounded-xl text-xs">
             <span class="text-slate-400">ستحصل على:</span>
             <span id="swapPreview" class="font-extrabold text-emerald-300">$5.00</span>
           </div>
@@ -436,7 +439,7 @@
             </div>
             <i data-lucide="shield-check" class="w-6 h-6 text-emerald-400"></i>
           </div>
-          <div class="bg-slate-950/70 rounded-xl p-3 flex justify-between items-center">
+          <div class="bg-slate-950/25 rounded-xl p-3 flex justify-between items-center">
             <div>
               <p class="text-[11px] text-slate-400">المستثمر حالياً</p>
               <p class="text-lg font-extrabold text-indigo-300"><span id="investedPoints">300</span> PT</p>
@@ -485,15 +488,15 @@
           </div>
 
           <div class="grid grid-cols-3 gap-2 mb-5">
-            <div class="bg-slate-950/60 rounded-xl p-2.5">
+            <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
               <p class="text-[10px] text-slate-400">المسافة</p>
               <p id="distDisplay" class="text-sm font-bold text-white mt-0.5">0.94 كم</p>
             </div>
-            <div class="bg-slate-950/60 rounded-xl p-2.5">
+            <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
               <p class="text-[10px] text-slate-400">الوقت</p>
               <p id="timerDisplay" class="text-sm font-bold text-white mt-0.5">00:00</p>
             </div>
-            <div class="bg-slate-950/60 rounded-xl p-2.5">
+            <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
               <p class="text-[10px] text-slate-400">نقاط الجلسة</p>
               <p id="sessionPtsDisplay" class="text-sm font-bold text-emerald-400 mt-0.5">0</p>
             </div>
@@ -532,7 +535,7 @@
           </button>
         </div>
 
-        <div class="flex gap-2 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+        <div class="flex gap-2 bg-slate-950/25 backdrop-blur-[4px] p-1 rounded-2xl border border-white/20">
           <button class="friends-tab flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300" data-ftab="all">قائمة الأصدقاء</button>
           <button class="friends-tab flex-1 py-2 rounded-xl text-xs font-bold text-slate-400" data-ftab="rank">المتصدرون</button>
         </div>
@@ -542,7 +545,7 @@
 
       <!-- ============ CHAT & VOICE ROOMS VIEW ============ -->
       <section id="view-chat" class="view-panel space-y-4">
-        <div class="flex gap-2 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+        <div class="flex gap-2 bg-slate-950/25 backdrop-blur-[4px] p-1 rounded-2xl border border-white/20">
           <button class="chat-tab flex-1 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300" data-ctab="dm">الدردشات</button>
           <button class="chat-tab flex-1 py-2 rounded-xl text-xs font-bold text-slate-400" data-ctab="rooms">غرف صوتية</button>
         </div>
@@ -758,7 +761,7 @@
       const doneCount = state.tasks.filter(t => t.done).length;
       $('homeTasksCount').textContent = `${doneCount} / ${state.tasks.length} مكتملة`;
       $('homeTasksList').innerHTML = state.tasks.map(t => `
-        <div class="flex items-center justify-between bg-slate-950/60 rounded-xl px-3 py-2">
+        <div class="flex items-center justify-between bg-white/10 border border-white/15 rounded-xl px-3 py-2">
           <div class="flex items-center gap-2">
             <div class="w-5 h-5 rounded-full flex items-center justify-center ${t.done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-500'}">
               <i data-lucide="${t.done ? 'check' : 'circle'}" class="w-3.5 h-3.5"></i>
@@ -1147,7 +1150,7 @@
               <span class="text-emerald-400">النقرات: <span id="rgHits">0</span>/${targetHits}</span>
               <span class="text-amber-300">الوقت: <span id="rgTime">${timeLeft}</span>ث</span>
             </div>
-            <div class="relative h-32 bg-slate-950/70 rounded-2xl border border-slate-800 overflow-hidden" id="rgArea">
+            <div class="relative h-32 bg-slate-950/25 rounded-2xl border border-slate-800 overflow-hidden" id="rgArea">
               <button id="rgTarget" class="absolute text-3xl transition-all duration-100 select-none" style="top:40%;left:45%">${game.emoji}</button>
             </div>
             <button id="rgCloseBtn" class="w-full glass text-slate-300 text-xs font-bold py-2 rounded-xl">إغلاق</button>
@@ -1439,7 +1442,7 @@
       const renderCashModal = () => {
         const m = PAYMENT_METHODS[selectedMethod];
         const feeLine = isDep
-          ? `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-[11px] space-y-1">
+          ? `<div class="bg-slate-950/25 border border-slate-800 rounded-xl p-2.5 text-[11px] space-y-1">
                <p class="text-slate-400">حوّل المبلغ إلى حساب الاستلام التجريبي:</p>
                <div class="flex items-center justify-between gap-2">
                  <span class="font-mono font-bold text-emerald-300 truncate" dir="ltr">${m.addr}</span>
@@ -1477,7 +1480,7 @@
               <input id="cashRefInput" type="text" placeholder="${isDep ? 'مثال: TX984512' : m.hint}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400" />
             </div>
 
-            <div id="cashNetPreview" class="flex items-center justify-between bg-slate-950/70 rounded-xl px-3 py-2 text-xs">
+            <div id="cashNetPreview" class="flex items-center justify-between bg-slate-950/25 rounded-xl px-3 py-2 text-xs">
               <span class="text-slate-400">${isDep ? 'المبلغ المضاف لمحفظتك:' : 'الصافي المستلم بعد الرسوم:'}</span>
               <span id="cashNetVal" class="font-extrabold text-emerald-300">$25.00</span>
             </div>
