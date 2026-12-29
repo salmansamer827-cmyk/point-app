@@ -203,7 +203,7 @@
         </div>
         <div>
           <h1 class="text-sm font-extrabold tracking-tight text-white leading-tight">تطبيق بوينت</h1>
-          <p class="text-[11px] text-emerald-400 font-medium">1 نقطة = <span id="headerRate">$0.05</span></p>
+          <p class="text-[10px] text-emerald-400 font-medium num-font flex items-center gap-1">10M = <span id="headerRate">$500.00</span> <span id="usdDeltaBadge" class="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300">● 0.00%</span></p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -404,7 +404,25 @@
         <div id="wtab-swap" class="wtab-panel glass rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-white">بيع وشراء النقاط مقابل الدولار</h3>
-            <span class="text-[11px] text-emerald-400 font-semibold">1 PT = $0.05</span>
+            <span id="swapUnitRate" class="text-[10px] text-emerald-400 font-semibold num-font">1 PT = $0.000050</span>
+          </div>
+          <!-- Live USD Peg Control -->
+          <div class="bg-white/10 border border-white/15 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-white flex items-center gap-1">
+                <span>مؤشر ربط النقطة بالدولار</span>
+              </span>
+              <div class="flex items-center gap-1.5">
+                <span id="pegPctLabel" class="font-extrabold text-emerald-300 num-font">0.00%</span>
+                <button type="button" id="btnRefreshUsdLive" class="text-[9px] px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-bold hover:bg-emerald-500/30">تحديث مباشر</button>
+              </div>
+            </div>
+            <input id="usdMoveSlider" type="range" min="-15" max="15" step="0.5" value="0" class="w-full accent-emerald-400 cursor-pointer" />
+            <div class="flex justify-between text-[9px] text-slate-300 num-font">
+              <span>هبوط -15%</span>
+              <span id="peg10MValue" class="font-bold text-white">10M PT = $500.00</span>
+              <span>صعود +15%</span>
+            </div>
           </div>
           <div class="flex gap-2 bg-white/10 border border-white/15 p-1 rounded-xl">
             <button id="swapModeSell" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">بيع نقاط → $</button>
@@ -412,11 +430,11 @@
           </div>
           <div>
             <label class="text-[11px] text-slate-400 block mb-1" id="swapInputLabel">عدد النقاط المراد تحويلها</label>
-            <input id="swapAmount" type="number" min="1" value="100" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-400" />
+            <input id="swapAmount" type="number" min="1" value="100000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-400" />
           </div>
           <div class="flex items-center justify-between bg-white/10 border border-white/15 px-3 py-2.5 rounded-xl text-xs">
             <span class="text-slate-400">ستحصل على:</span>
-            <span id="swapPreview" class="font-extrabold text-emerald-300">$5.00</span>
+            <span id="swapPreview" class="font-extrabold text-emerald-300 num-font">$5.00</span>
           </div>
           <button id="btnExecuteSwap" class="w-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs py-2.5 rounded-xl transition">تنفيذ التحويل فوراً</button>
         </div>
@@ -671,7 +689,9 @@
   </div>
 
   <script>
-    const POINT_RATE = 0.05; // 1 Point = $0.05
+    const BASE_POINT_RATE = 500 / 10000000; // Base: $500 per 10,000,000 PT = $0.00005
+    let usdDeltaPct = 0; // Live % move of USD index (linked 1:1 with Point)
+    let POINT_RATE = BASE_POINT_RATE;
     const STEP_GOAL = 5000;
     const RING_CIRCUMFERENCE = 527.79;
 
@@ -698,9 +718,9 @@
         { id: 'tx3', title: 'استثمار في المحفظة', amount: '-300 PT', type: 'out', time: 'أمس 11:40' }
       ],
       p2pOffers: [
-        { id: 'p1', user: 'خالد المنصور', type: 'شراء منك', rate: 0.051, limit: '100 - 2,000 PT', rating: '99%' },
-        { id: 'p2', user: 'نور الهدى', type: 'بيع لك', rate: 0.049, limit: '200 - 1,500 PT', rating: '97%' },
-        { id: 'p3', user: 'يوسف كريم', type: 'شراء منك', rate: 0.050, limit: '50 - 5,000 PT', rating: '100%' }
+        { id: 'p1', user: 'خالد المنصور', type: 'شراء منك', rate: 0.000051, limit: '100K - 2M PT', rating: '99%' },
+        { id: 'p2', user: 'نور الهدى', type: 'بيع لك', rate: 0.000049, limit: '200K - 1.5M PT', rating: '97%' },
+        { id: 'p3', user: 'يوسف كريم', type: 'شراء منك', rate: 0.000050, limit: '50K - 10M PT', rating: '100%' }
       ],
       friends: [
         { id: 'f1', name: 'أحمد سالم', steps: 4820, pts: 2450, online: true },
@@ -752,7 +772,8 @@
 
     function renderBalances() {
       const fmtPts = state.points.toLocaleString('en-US');
-      const eqUsd = (state.points * POINT_RATE).toFixed(2);
+      const rawEq = state.points * POINT_RATE;
+      const eqUsd = rawEq >= 1 ? rawEq.toFixed(2) : rawEq.toFixed(5);
       $('headerPoints').textContent = fmtPts;
       $('homePoints').textContent = fmtPts;
       $('homeUsd').textContent = `$${eqUsd}`;
@@ -800,7 +821,7 @@
         <div class="glass rounded-2xl p-3 flex items-center justify-between">
           <div>
             <p class="text-xs font-bold text-white">${o.user} <span class="text-[10px] text-emerald-400 font-medium">(${o.rating})</span></p>
-            <p class="text-[11px] text-slate-400">${o.type} • $${o.rate.toFixed(3)} / PT</p>
+            <p class="text-[11px] text-slate-400">${o.type} • $${o.rate.toFixed(6)} / PT</p>
             <p class="text-[10px] text-slate-500 mt-0.5">الحد: ${o.limit}</p>
           </div>
           <button class="p2p-btn bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold px-3 py-2 rounded-xl transition" data-id="${o.id}">طلب</button>
@@ -851,7 +872,8 @@
       const val = parseFloat($('swapAmount').value) || 0;
       if (state.swapMode === 'sell') {
         $('swapInputLabel').textContent = 'عدد النقاط المراد بيعها';
-        $('swapPreview').textContent = `$${(val * POINT_RATE).toFixed(2)}`;
+        const usdOut = val * POINT_RATE;
+        $('swapPreview').textContent = `$${usdOut >= 1 ? usdOut.toFixed(2) : usdOut.toFixed(5)}`;
       } else {
         $('swapInputLabel').textContent = 'المبلغ بالدولار للشراء ($)';
         $('swapPreview').textContent = `${Math.floor(val / POINT_RATE).toLocaleString('en-US')} PT`;
@@ -949,7 +971,7 @@
         openModal(`
           <div class="space-y-3">
             <h3 class="text-sm font-extrabold text-white">طلب P2P مع ${offer.user}</h3>
-            <p class="text-xs text-slate-400">السعر: <strong class="text-emerald-300">$${offer.rate.toFixed(3)}</strong> لكل نقطة • مضمون عبر Escrow</p>
+            <p class="text-xs text-slate-400">السعر: <strong class="text-emerald-300">$${offer.rate.toFixed(6)}</strong> لكل نقطة • مضمون عبر Escrow</p>
             <input id="modalP2pQty" type="number" min="50" value="100" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold" />
             <div class="flex gap-2">
               <button id="confirmP2pOrder" class="flex-1 bg-emerald-500 text-slate-950 text-xs font-bold py-2.5 rounded-xl">تأكيد الطلب التجريبي</button>
@@ -1382,8 +1404,8 @@
         const usdGain = val * POINT_RATE;
         state.points -= Math.round(val);
         state.usd += usdGain;
-        addTx('تحويل نقاط إلى دولار', `+$${usdGain.toFixed(2)}`, 'in');
-        showToast(`تم تحويل ${Math.round(val)} نقطة إلى $${usdGain.toFixed(2)}`);
+        addTx('تحويل نقاط إلى دولار', `+$${usdGain >= 1 ? usdGain.toFixed(2) : usdGain.toFixed(5)}`, 'in');
+        showToast(`تم تحويل ${Math.round(val).toLocaleString('en-US')} نقطة إلى $${usdGain >= 1 ? usdGain.toFixed(2) : usdGain.toFixed(5)}`);
       } else {
         if (val > state.usd) return showToast('رصيد الدولار غير كافٍ', true);
         const ptsGain = Math.floor(val / POINT_RATE);
@@ -2016,7 +2038,89 @@
       requestAnimationFrame(draw);
     })();
 
+    // ============ LIVE USD-LINKED POINT RATE ENGINE ============
+    function applyUsdDelta(pct, sourceLabel = '') {
+      usdDeltaPct = Number(pct) || 0;
+      POINT_RATE = Math.max(0.000001, BASE_POINT_RATE * (1 + usdDeltaPct / 100));
+      const tenMVal = POINT_RATE * 10000000;
+      const isUp = usdDeltaPct >= 0;
+      const arrow = usdDeltaPct > 0 ? '▲' : usdDeltaPct < 0 ? '▼' : '●';
+      const sign = usdDeltaPct > 0 ? '+' : '';
+      const pctText = `${arrow} ${sign}${usdDeltaPct.toFixed(2)}%`;
+
+      if ($('headerRate')) $('headerRate').textContent = `$${tenMVal.toFixed(2)}`;
+      if ($('peg10MValue')) $('peg10MValue').textContent = `10M PT = $${tenMVal.toFixed(2)}`;
+      if ($('swapUnitRate')) $('swapUnitRate').textContent = `1 PT = $${POINT_RATE.toFixed(6)}`;
+
+      const badge = $('usdDeltaBadge');
+      if (badge) {
+        badge.textContent = pctText;
+        badge.className = `text-[9px] px-1.5 py-0.2 rounded-full ${
+          usdDeltaPct > 0 ? 'bg-emerald-500/25 text-emerald-300' :
+          usdDeltaPct < 0 ? 'bg-rose-500/25 text-rose-300' :
+          'bg-white/15 text-slate-200'
+        }`;
+      }
+      const pegLbl = $('pegPctLabel');
+      if (pegLbl) {
+        pegLbl.textContent = pctText;
+        pegLbl.className = `font-extrabold num-font ${
+          usdDeltaPct > 0 ? 'text-emerald-300' :
+          usdDeltaPct < 0 ? 'text-rose-300' :
+          'text-slate-200'
+        }`;
+      }
+      if ($('usdMoveSlider')) $('usdMoveSlider').value = Math.max(-15, Math.min(15, usdDeltaPct));
+
+      // Keep P2P rates linked dynamically to the live USD-pegged POINT_RATE
+      if (state.p2pOffers && state.p2pOffers.length === 3) {
+        state.p2pOffers[0].rate = POINT_RATE * 1.02;
+        state.p2pOffers[1].rate = POINT_RATE * 0.98;
+        state.p2pOffers[2].rate = POINT_RATE * 1.00;
+        renderP2P();
+      }
+      renderBalances();
+      updateSwapPreview();
+      if (sourceLabel) showToast(sourceLabel, !isUp && usdDeltaPct < 0);
+    }
+
+    async function fetchLiveUsdStrength() {
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (!res.ok) throw new Error('FX fetch failed');
+        const data = await res.json();
+        if (!data || !data.rates) throw new Error('No rates');
+        // Weighted simple USD basket vs EUR, GBP, JPY
+        const eur = data.rates.EUR || 0.92;
+        const gbp = data.rates.GBP || 0.79;
+        const jpy = data.rates.JPY || 150;
+        const basket = (eur * 0.5) + (gbp * 0.25) + ((jpy / 150) * 0.25);
+
+        let baseBasket = basket;
+        try {
+          const saved = parseFloat(localStorage.getItem('point_usd_base_basket') || '');
+          if (!isNaN(saved) && saved > 0) baseBasket = saved;
+          else localStorage.setItem('point_usd_base_basket', String(basket));
+        } catch (e) {}
+
+        const pct = ((basket - baseBasket) / baseBasket) * 100;
+        applyUsdDelta(pct, `تم ربط السعر بمؤشر الدولار المباشر (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`);
+      } catch (e) {
+        // Fallback: keep current linked slider value silently on offline/restricted previews
+      }
+    }
+
+    $('usdMoveSlider')?.addEventListener('input', (e) => {
+      applyUsdDelta(parseFloat(e.target.value));
+    });
+
+    $('btnRefreshUsdLive')?.addEventListener('click', () => {
+      fetchLiveUsdStrength();
+    });
+
     // Init
+    applyUsdDelta(0);
+    fetchLiveUsdStrength();
     renderPinterestBoard();
     renderBalances();
     renderTasks();
