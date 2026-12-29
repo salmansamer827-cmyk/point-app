@@ -251,8 +251,8 @@
               <span>سوق P2P</span>
             </button>
             <button data-nav="counter" class="bg-white/10 hover:bg-white/20 border border-white/20 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
-              <i data-lucide="footprints" class="w-4 h-4 text-amber-300"></i>
-              <span>ابدأ المشي</span>
+              <i data-lucide="timer" class="w-4 h-4 text-amber-300"></i>
+              <span>العداد 24س</span>
             </button>
           </div>
         </div>
@@ -304,14 +304,14 @@
               <p class="text-xs font-bold text-white truncate">غرفة تسعير النقاط اليوم</p>
               <p class="text-[11px] text-slate-400 mt-0.5">المضيف: أحمد سالم</p>
             </button>
-            <button class="live-room-trigger min-w-[205px] text-right glass rounded-2xl p-3 hover:border-emerald-400/40 transition" data-room="تحدي المشي المسائي" data-host="سارة علي" data-count="84">
+            <button class="live-room-trigger min-w-[205px] text-right glass rounded-2xl p-3 hover:border-emerald-400/40 transition" data-room="تحدي العداد اليومي" data-host="سارة علي" data-count="84">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold flex items-center gap-1">
                   <i data-lucide="mic" class="w-3 h-3"></i> صوتية
                 </span>
                 <span class="text-[10px] text-slate-400">84 مستمع</span>
               </div>
-              <p class="text-xs font-bold text-white truncate">تحدي المشي المسائي</p>
+              <p class="text-xs font-bold text-white truncate">تحدي العداد اليومي</p>
               <p class="text-[11px] text-slate-400 mt-0.5">المضيف: سارة علي</p>
             </button>
           </div>
@@ -462,17 +462,21 @@
         </div>
       </section>
 
-      <!-- ============ COUNTER VIEW (CENTER) ============ -->
+      <!-- ============ COUNTER VIEW (24H CYCLE + 10PM STOP) ============ -->
       <section id="view-counter" class="view-panel space-y-4 text-center">
         <div class="glass rounded-3xl p-5 relative overflow-hidden">
-          <p class="text-xs text-emerald-400 font-bold mb-1">العداد الرئيسي الاحترافي</p>
-          <p class="text-[11px] text-slate-400">كل 100 خطوة = <span class="text-white font-bold">1 نقطة</span> تُضاف لمحفظتك</p>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-slate-200" id="cycleStatusBadge">متوقف (يدوي)</span>
+            <span class="text-[10px] font-bold text-amber-300 num-font" id="liveClockDisplay">--:--:--</span>
+          </div>
+          <p class="text-sm text-emerald-400 font-extrabold mt-1">العداد الرئيسي — دورة 24 ساعة</p>
+          <p class="text-[11px] text-slate-300">يتوقف تلقائياً بعد 24 ساعة ويُعاد تشغيله يدوياً</p>
 
-          <!-- Circular SVG Ring -->
-          <div class="relative w-52 h-52 mx-auto my-5 flex items-center justify-center">
+          <!-- Circular SVG 24H Progress Ring -->
+          <div class="relative w-52 h-52 mx-auto my-4 flex items-center justify-center">
             <svg class="w-full h-full" viewBox="0 0 200 200">
-              <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="14" />
-              <circle id="stepRing" class="ring-progress" cx="100" cy="100" r="84" fill="none" stroke="url(#gradCounter)" stroke-width="14" stroke-linecap="round" stroke-dasharray="527.79" stroke-dashoffset="395" />
+              <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="14" />
+              <circle id="cycleRing" class="ring-progress" cx="100" cy="100" r="84" fill="none" stroke="url(#gradCounter)" stroke-width="14" stroke-linecap="round" stroke-dasharray="527.79" stroke-dashoffset="527.79" />
               <defs>
                 <linearGradient id="gradCounter" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="#10b981" />
@@ -481,45 +485,72 @@
               </defs>
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center">
-              <i data-lucide="footprints" class="w-6 h-6 text-emerald-400 mb-1"></i>
-              <span id="stepCountDisplay" class="text-4xl font-extrabold text-white tracking-tight">1,250</span>
-              <span class="text-[11px] text-slate-400 mt-0.5">من هدف 5,000 خطوة</span>
+              <i data-lucide="timer" class="w-6 h-6 text-emerald-400 mb-1"></i>
+              <span id="countdownDisplay" class="text-3xl font-extrabold text-white tracking-tight num-font" dir="ltr">24:00:00</span>
+              <span class="text-[11px] text-slate-300 mt-0.5" id="countdownSub">الوقت المتبقي للدورة</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 mb-5">
+          <div class="grid grid-cols-3 gap-2 mb-4">
             <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
-              <p class="text-[10px] text-slate-400">المسافة</p>
-              <p id="distDisplay" class="text-sm font-bold text-white mt-0.5">0.94 كم</p>
+              <p class="text-[10px] text-slate-300">المنقضي</p>
+              <p id="elapsedDisplay" class="text-xs font-bold text-white mt-0.5 num-font" dir="ltr">00:00:00</p>
             </div>
             <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
-              <p class="text-[10px] text-slate-400">الوقت</p>
-              <p id="timerDisplay" class="text-sm font-bold text-white mt-0.5">00:00</p>
+              <p class="text-[10px] text-slate-300">المدة الكاملة</p>
+              <p class="text-xs font-bold text-white mt-0.5 num-font">24 ساعة</p>
             </div>
             <div class="bg-white/10 border border-white/15 rounded-xl p-2.5">
-              <p class="text-[10px] text-slate-400">نقاط الجلسة</p>
-              <p id="sessionPtsDisplay" class="text-sm font-bold text-emerald-400 mt-0.5">0</p>
+              <p class="text-[10px] text-slate-300">نقاط الدورة</p>
+              <p id="sessionPtsDisplay" class="text-xs font-bold text-emerald-300 mt-0.5 num-font">0.00</p>
             </div>
           </div>
 
+          <!-- Manual Start 24H Button -->
           <div class="flex items-center justify-center gap-2.5">
-            <button id="btnCounterToggle" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-3 rounded-2xl flex items-center justify-center gap-1.5 transition">
+            <button id="btnCounterToggle" class="flex-1 bg-emerald-500/90 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-3 rounded-2xl flex items-center justify-center gap-1.5 transition shadow-lg">
               <i data-lucide="play" class="w-4 h-4"></i>
-              <span id="counterToggleLabel">بدء العداد</span>
+              <span id="counterToggleLabel">تشغيل العداد (24 ساعة)</span>
             </button>
-            <button id="btnAddStepsSim" class="glass hover:bg-slate-800 text-amber-300 font-bold text-xs px-4 py-3 rounded-2xl transition">+100 خطوة</button>
-            <button id="btnCounterReset" class="glass hover:bg-slate-800 text-slate-300 p-3 rounded-2xl transition" title="إعادة ضبط الجلسة">
+            <button id="btnCounterReset" class="glass hover:bg-white/15 text-slate-200 p-3 rounded-2xl transition" title="إعادة ضبط الدورة">
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
-        <button id="btnClaimStepPts" class="w-full glass hover:border-emerald-400/50 transition rounded-2xl p-3.5 flex items-center justify-between">
-          <div class="text-right">
-            <p class="text-xs font-bold text-white">تحويل نقاط الجلسة للمحفظة</p>
-            <p class="text-[11px] text-slate-400">اضغط لإضافة النقاط المكتسبة إلى رصيدك</p>
+        <!-- 10:00 PM STOP Button Window (visible strictly 22:00:00 - 22:00:59) -->
+        <div id="stopWindowCard" class="glass rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="bell-ring" class="w-4 h-4 text-rose-400"></i>
+              <span>زر STOP المسائي (10:00 م)</span>
+            </span>
+            <span class="text-[10px] font-bold text-amber-300 num-font" id="stopStatusLabel">يظهر لمدة دقيقة واحدة</span>
           </div>
-          <span class="bg-emerald-500/20 text-emerald-300 text-xs font-extrabold px-3 py-1.5 rounded-xl" id="claimablePtsBadge">+0 PT</span>
+
+          <!-- Hidden outside 22:00:00 - 22:00:59 unless user clicks preview -->
+          <div id="stopBtnContainer" class="hidden space-y-2">
+            <button id="btnStop10PM" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-rose-600 to-red-500 hover:from-rose-500 hover:to-red-400 text-white font-extrabold text-base tracking-wider shadow-lg shadow-rose-500/35 border border-rose-300/40 animate-pulse transition">
+              STOP (<span id="stopWindowSec">60</span>ث)
+            </button>
+            <p class="text-[11px] text-rose-200 font-semibold">اضغط STOP الآن قبل انتهاء الدقيقة (10:01 م)!</p>
+          </div>
+
+          <p id="stopHiddenInfo" class="text-[11px] text-slate-300">
+            يظهر زر <strong>STOP</strong> يومياً الساعة <strong>10:00 مساءً</strong> ويختفي تلقائياً الساعة <strong>10:01 مساءً</strong> إذا لم يتم الضغط عليه.
+          </p>
+
+          <button id="btnPreviewStop10PM" type="button" class="text-[10px] text-emerald-300 hover:text-emerald-200 underline font-semibold">
+            معاينة زر STOP (تجربة دقيقة الاختفاء)
+          </button>
+        </div>
+
+        <button id="btnClaimCyclePts" class="w-full glass hover:border-emerald-400/50 transition rounded-2xl p-3.5 flex items-center justify-between">
+          <div class="text-right">
+            <p class="text-xs font-bold text-white">تحويل نقاط الدورة للمحفظة</p>
+            <p class="text-[11px] text-slate-300">كل ساعة تشغيل تمنح 1 نقطة (حتى 24 PT للدورة)</p>
+          </div>
+          <span class="bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-extrabold px-3 py-1.5 rounded-xl num-font" id="claimablePtsBadge">+0 PT</span>
         </button>
       </section>
 
@@ -586,10 +617,10 @@
           </div>
           <div class="glass rounded-2xl p-3.5 flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-white">تحدي المشي المسائي</p>
+              <p class="text-xs font-bold text-white">تحدي العداد اليومي</p>
               <p class="text-[11px] text-slate-400">غرفة صوتية • 84 مستمع</p>
             </div>
-            <button class="live-room-trigger bg-indigo-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl" data-room="تحدي المشي المسائي" data-host="سارة علي" data-count="84">انضمام</button>
+            <button class="live-room-trigger bg-indigo-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl" data-room="تحدي العداد اليومي" data-host="سارة علي" data-count="84">انضمام</button>
           </div>
           <div class="glass rounded-2xl p-3.5 flex items-center justify-between">
             <div>
@@ -683,11 +714,11 @@
       friendsTab: 'all',
       tasks: [
         { id: 't1', title: 'افتح التطبيق يومياً', reward: 10, done: true },
-        { id: 't2', title: 'امشِ 1,500 خطوة اليوم', reward: 20, done: false },
+        { id: 't2', title: 'شغّل عداد 24 ساعة اليوم', reward: 20, done: false },
         { id: 't3', title: 'العب جولة في لعبة النقاط', reward: 15, done: false }
       ],
       transactions: [
-        { id: 'tx1', title: 'مكافأة المشي اليومي', amount: '+25 PT', type: 'in', time: 'اليوم 14:20' },
+        { id: 'tx1', title: 'مكافأة دورة العداد 24 ساعة', amount: '+25 PT', type: 'in', time: 'اليوم 14:20' },
         { id: 'tx2', title: 'إيداع فوري (تجريبي)', amount: '+$20.00', type: 'in', time: 'أمس 19:05' },
         { id: 'tx3', title: 'استثمار في المحفظة', amount: '-300 PT', type: 'out', time: 'أمس 11:40' }
       ],
@@ -703,8 +734,8 @@
         { id: 'f4', name: 'مريم حسن', steps: 1890, pts: 950, online: true }
       ],
       messages: [
-        { from: 'other', text: 'مرحباً! كم وصل عداد خطواتك اليوم؟' },
-        { from: 'me', text: 'وصلت 1,250 خطوة وأحضر لتحويلها لنقاط!' }
+        { from: 'other', text: 'مرحباً! هل شغّلت عداد الـ 24 ساعة اليوم؟' },
+        { from: 'me', text: 'نعم، العداد يعمل الآن وانتظر زر STOP الساعة 10 مساءً!' }
       ]
     };
 
@@ -816,7 +847,7 @@
             }
             <div>
               <p class="text-xs font-bold text-white">${f.name}</p>
-              <p class="text-[11px] text-slate-400">${f.steps.toLocaleString('en-US')} خطوة • ${f.pts.toLocaleString('en-US')} PT</p>
+              <p class="text-[11px] text-slate-400">${f.pts.toLocaleString('en-US')} PT • ${f.online ? "العداد يعمل" : "متوقف"}</p>
             </div>
           </div>
           <button class="send-gift-friend text-[11px] bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1.5 rounded-xl font-bold flex items-center gap-1 transition" data-name="${f.name}">
@@ -839,18 +870,7 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function renderCounter() {
-      $('stepCountDisplay').textContent = state.steps.toLocaleString('en-US');
-      const pct = Math.min(state.steps / STEP_GOAL, 1);
-      $('stepRing').style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - pct)).toFixed(2);
-      $('distDisplay').textContent = `${(state.steps * 0.00075).toFixed(2)} كم`;
-      const mins = Math.floor(state.sessionSeconds / 60).toString().padStart(2, '0');
-      const secs = (state.sessionSeconds % 60).toString().padStart(2, '0');
-      $('timerDisplay').textContent = `${mins}:${secs}`;
-      const sessionPts = Math.floor(state.sessionSteps / 100);
-      $('sessionPtsDisplay').textContent = sessionPts;
-      $('claimablePtsBadge').textContent = `+${sessionPts} PT`;
-    }
+    function renderCounter() { if (typeof update24hUI === 'function') update24hUI(); }
 
     function updateSwapPreview() {
       const val = parseFloat($('swapAmount').value) || 0;
@@ -1562,50 +1582,206 @@
       showToast(`تم استثمار ${amt} نقطة بنجاح`);
     });
 
-    // Step Counter Controls
-    $('btnCounterToggle').addEventListener('click', () => {
-      if (state.counterRunning) {
-        clearInterval(state.counterInterval);
-        state.counterRunning = false;
-        $('counterToggleLabel').textContent = 'بدء العداد';
-      } else {
-        state.counterRunning = true;
-        $('counterToggleLabel').textContent = 'إيقاف مؤقت';
-        state.counterInterval = setInterval(() => {
-          state.sessionSeconds += 1;
-          state.steps += 4;
-          state.sessionSteps += 4;
-          renderCounter();
-        }, 1000);
+    // ============ 24-HOUR MANUAL CYCLE COUNTER & 10:00 PM STOP WINDOW ============
+    const CYCLE_MS = 24 * 60 * 60 * 1000; // 24 hours
+    const CYCLE_KEY = 'point_app_24h_cycle_v1';
+
+    let cycleState = {
+      running: false,
+      startTime: null,
+      endTime: null,
+      claimedWholePts: 0,
+      lastStopClaimDate: null,
+      previewStopUntil: 0
+    };
+
+    try {
+      const savedCycle = JSON.parse(localStorage.getItem(CYCLE_KEY) || 'null');
+      if (savedCycle && typeof savedCycle === 'object') {
+        cycleState = { ...cycleState, ...savedCycle, previewStopUntil: 0 };
       }
+    } catch (e) {}
+
+    function saveCycleState() {
+      try {
+        localStorage.setItem(CYCLE_KEY, JSON.stringify({
+          running: cycleState.running,
+          startTime: cycleState.startTime,
+          endTime: cycleState.endTime,
+          claimedWholePts: cycleState.claimedWholePts,
+          lastStopClaimDate: cycleState.lastStopClaimDate
+        }));
+      } catch (e) {}
+    }
+
+    function fmtHMS(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(total / 3600).toString().padStart(2, '0');
+      const m = Math.floor((total % 3600) / 60).toString().padStart(2, '0');
+      const s = (total % 60).toString().padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function getCycleEarnedFloat(now) {
+      if (!cycleState.startTime) return 0;
+      const effectiveEnd = cycleState.running ? Math.min(now, cycleState.endTime) : (cycleState.endTime || now);
+      const elapsed = Math.max(0, Math.min(CYCLE_MS, effectiveEnd - cycleState.startTime));
+      return elapsed / (3600 * 1000); // 1 point per hour = 24 PT per 24h cycle
+    }
+
+    function update24hUI() {
+      const nowDate = new Date();
+      const now = nowDate.getTime();
+      const todayKey = `${nowDate.getFullYear()}-${nowDate.getMonth()+1}-${nowDate.getDate()}`;
+
+      // Live local clock
+      if ($('liveClockDisplay')) {
+        $('liveClockDisplay').textContent = nowDate.toLocaleTimeString('en-GB', { hour12: false });
+      }
+
+      // Auto-stop after 24 hours
+      if (cycleState.running && cycleState.endTime && now >= cycleState.endTime) {
+        cycleState.running = false;
+        saveCycleState();
+        showToast('اكتملت دورة الـ 24 ساعة وتوقف العداد تلقائياً — يمكنك تشغيله يدوياً مجدداً');
+      }
+
+      let remaining = CYCLE_MS;
+      let elapsed = 0;
+      if (cycleState.startTime && cycleState.endTime) {
+        if (cycleState.running) {
+          remaining = Math.max(0, cycleState.endTime - now);
+          elapsed = Math.min(CYCLE_MS, Math.max(0, now - cycleState.startTime));
+        } else if (now >= cycleState.endTime) {
+          remaining = 0;
+          elapsed = CYCLE_MS;
+        }
+      }
+
+      if ($('countdownDisplay')) $('countdownDisplay').textContent = fmtHMS(remaining);
+      if ($('elapsedDisplay')) $('elapsedDisplay').textContent = fmtHMS(elapsed);
+
+      const pct = Math.min(1, elapsed / CYCLE_MS);
+      if ($('cycleRing')) $('cycleRing').style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - pct)).toFixed(2);
+
+      const badge = $('cycleStatusBadge');
+      const toggleLabel = $('counterToggleLabel');
+      const toggleBtn = $('btnCounterToggle');
+      if (cycleState.running) {
+        if (badge) { badge.textContent = 'يعمل الآن (24 ساعة)'; badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'; }
+        if (toggleLabel) toggleLabel.textContent = 'العداد يعمل — يتوقف بعد 24س';
+        if (toggleBtn) toggleBtn.disabled = true;
+        if (toggleBtn) toggleBtn.classList.add('opacity-70');
+        if ($('countdownSub')) $('countdownSub').textContent = 'الوقت المتبقي للتوقف التلقائي';
+      } else {
+        const finished = cycleState.endTime && now >= cycleState.endTime;
+        if (badge) {
+          badge.textContent = finished ? 'انتهت 24 ساعة (متوقف)' : 'متوقف (تشغيل يدوي)';
+          badge.className = 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-slate-200';
+        }
+        if (toggleLabel) toggleLabel.textContent = 'تشغيل العداد (24 ساعة)';
+        if (toggleBtn) { toggleBtn.disabled = false; toggleBtn.classList.remove('opacity-70'); }
+        if ($('countdownSub')) $('countdownSub').textContent = finished ? 'اضغط تشغيل لبدء دورة جديدة' : 'جاهز للتشغيل اليدوي';
+      }
+
+      const earnedFloat = getCycleEarnedFloat(now);
+      const claimable = Math.max(0, Math.floor(earnedFloat) - cycleState.claimedWholePts);
+      if ($('sessionPtsDisplay')) $('sessionPtsDisplay').textContent = earnedFloat.toFixed(2);
+      if ($('claimablePtsBadge')) $('claimablePtsBadge').textContent = `+${claimable} PT`;
+
+      // STOP Button Window: strictly 22:00:00 -> 22:00:59 (10:00 PM for 1 minute) OR active preview
+      const hrs = nowDate.getHours();
+      const mins = nowDate.getMinutes();
+      const secs = nowDate.getSeconds();
+      const inRealWindow = (hrs === 22 && mins === 0 && cycleState.lastStopClaimDate !== todayKey);
+      const inPreview = (cycleState.previewStopUntil > now);
+      const showStop = inRealWindow || inPreview;
+
+      const btnWrap = $('stopBtnContainer');
+      const hiddenInfo = $('stopHiddenInfo');
+      const statusLbl = $('stopStatusLabel');
+      const secSpan = $('stopWindowSec');
+
+      if (showStop) {
+        if (btnWrap) btnWrap.classList.remove('hidden');
+        if (hiddenInfo) hiddenInfo.classList.add('hidden');
+        const leftSec = inRealWindow ? (60 - secs) : Math.ceil((cycleState.previewStopUntil - now) / 1000);
+        if (secSpan) secSpan.textContent = Math.max(1, leftSec);
+        if (statusLbl) { statusLbl.textContent = 'متاح الآن لمدة دقيقة!'; statusLbl.className = 'text-[10px] font-bold text-rose-300 num-font'; }
+      } else {
+        if (btnWrap) btnWrap.classList.add('hidden');
+        if (hiddenInfo) hiddenInfo.classList.remove('hidden');
+        if (statusLbl) {
+          if (cycleState.lastStopClaimDate === todayKey) {
+            statusLbl.textContent = 'تم الضغط اليوم ✓';
+            statusLbl.className = 'text-[10px] font-bold text-emerald-300';
+          } else {
+            statusLbl.textContent = 'موعده: 10:00 م (دقيقة واحدة)';
+            statusLbl.className = 'text-[10px] font-bold text-amber-300 num-font';
+          }
+        }
+      }
+    }
+
+    $('btnCounterToggle')?.addEventListener('click', () => {
+      if (cycleState.running) return;
+      const now = Date.now();
+      cycleState.running = true;
+      cycleState.startTime = now;
+      cycleState.endTime = now + CYCLE_MS;
+      cycleState.claimedWholePts = 0;
+      saveCycleState();
+      update24hUI();
+      showToast('تم تشغيل العداد يدوياً — سيستمر لمدة 24 ساعة ويتوقف تلقائياً');
     });
 
-    $('btnAddStepsSim').addEventListener('click', () => {
-      state.steps += 100;
-      state.sessionSteps += 100;
-      renderCounter();
-      showToast('تم إضافة 100 خطوة (+1 نقطة)');
+    $('btnCounterReset')?.addEventListener('click', () => {
+      cycleState.running = false;
+      cycleState.startTime = null;
+      cycleState.endTime = null;
+      cycleState.claimedWholePts = 0;
+      saveCycleState();
+      update24hUI();
+      showToast('تم تصفير العداد — اضغط تشغيل لبدء دورة 24 ساعة');
     });
 
-    $('btnCounterReset').addEventListener('click', () => {
-      clearInterval(state.counterInterval);
-      state.counterRunning = false;
-      state.sessionSteps = 0;
-      state.sessionSeconds = 0;
-      $('counterToggleLabel').textContent = 'بدء العداد';
-      renderCounter();
-      showToast('تم تصفير الجلسة الحالية');
+    $('btnClaimCyclePts')?.addEventListener('click', () => {
+      const earnedWhole = Math.floor(getCycleEarnedFloat(Date.now()));
+      const claimable = Math.max(0, earnedWhole - cycleState.claimedWholePts);
+      if (claimable <= 0) return showToast('تحتاج ساعة تشغيل كاملة على الأقل لجمع +1 نقطة', true);
+      cycleState.claimedWholePts += claimable;
+      state.points += claimable;
+      saveCycleState();
+      addTx('تحويل نقاط عداد الـ 24 ساعة', `+${claimable} PT`, 'in');
+      renderBalances(); renderTransactions(); update24hUI();
+      showToast(`تم إضافة +${claimable} نقطة إلى محفظتك!`);
     });
 
-    $('btnClaimStepPts').addEventListener('click', () => {
-      const earned = Math.floor(state.sessionSteps / 100);
-      if (earned <= 0) return showToast('امشِ 100 خطوة على الأقل للتحويل', true);
-      state.points += earned;
-      state.sessionSteps -= earned * 100;
-      addTx('تحويل نقاط عداد المشي', `+${earned} PT`, 'in');
-      renderBalances(); renderCounter(); renderTransactions();
-      showToast(`تم إضافة +${earned} نقطة إلى محفظتك!`);
+    $('btnStop10PM')?.addEventListener('click', () => {
+      const nowDate = new Date();
+      const todayKey = `${nowDate.getFullYear()}-${nowDate.getMonth()+1}-${nowDate.getDate()}`;
+      const isPreviewOnly = !(nowDate.getHours() === 22 && nowDate.getMinutes() === 0);
+      cycleState.previewStopUntil = 0;
+      if (!isPreviewOnly) {
+        cycleState.lastStopClaimDate = todayKey;
+      }
+      state.points += 10;
+      cycleState.running = false;
+      saveCycleState();
+      addTx('تأكيد زر STOP الساعة 10:00 م', '+10 PT', 'in');
+      renderBalances(); renderTransactions(); update24hUI();
+      showToast('تم الضغط على STOP في الوقت المحدد! (+10 PT)');
     });
+
+    $('btnPreviewStop10PM')?.addEventListener('click', () => {
+      cycleState.previewStopUntil = Date.now() + 60 * 1000;
+      update24hUI();
+      showToast('معاينة زر STOP: سيختفي تلقائياً بعد 60 ثانية');
+    });
+
+    // Tick every second for accurate 24h countdown & 10:00 PM STOP window
+    setInterval(update24hUI, 1000);
+    update24hUI();
 
     // Copy Invite
     $('btnCopyInvite').addEventListener('click', () => {
@@ -1632,14 +1808,14 @@
       $('chatInput').value = '';
       renderMessages();
       setTimeout(() => {
-        state.messages.push({ from: 'other', text: 'وصلت رسالتك! بالتوفيق في جمع النقاط اليوم.' });
+        state.messages.push({ from: 'other', text: 'وصلت رسالتك! بالتوفيق في دورة العداد اليوم!' });
         renderMessages();
       }, 700);
     });
 
     // ============ POINT INTERACTIVE BOARD ============
     const PINS = [
-      { id: 'pin1', title: 'تحدي 5,000 خطوة اليوم', sub: 'اربح +50 نقطة عند إتمام الهدف', tag: 'لياقة', grad: 'from-emerald-500/35 to-teal-900/60', h: 'h-24', icon: '👟', action: () => switchNav('counter'), likes: 142 },
+      { id: 'pin1', title: 'دورة العداد 24 ساعة', sub: 'يُشغَّل يدوياً ويستمر 24 ساعة', tag: 'العداد', grad: 'from-emerald-500/35 to-teal-900/60', h: 'h-24', icon: '⏱️', action: () => switchNav('counter'), likes: 142 },
       { id: 'pin2', title: 'بطولة الألعاب الـ 100', sub: 'سرعة • ذاكرة • ذكاء • حظ', tag: 'ألعاب', grad: 'from-rose-500/35 to-purple-900/60', h: 'h-32', icon: '🎮', action: () => { switchNav('games'); renderGamesGrid(); }, likes: 289 },
       { id: 'pin3', title: 'سوق P2P المضمون', sub: 'بيع وشراء النقاط مقابل الدولار', tag: 'تداول', grad: 'from-indigo-500/35 to-slate-900/70', h: 'h-28', icon: '💎', action: () => { switchNav('wallet'); document.querySelector('[data-wtab="p2p"]').click(); }, likes: 96 },
       { id: 'pin4', title: 'غرفة تسعير النقاط مباشرة', sub: 'انضم للنقاش الصوتي الآن', tag: 'بث مباشر', grad: 'from-amber-500/35 to-rose-900/60', h: 'h-20', icon: '🎙️', action: () => switchNav('chat'), likes: 174 },
