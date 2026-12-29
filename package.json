@@ -1,0 +1,27 @@
+{
+  "name": "point-app",
+  "version": "1.0.0",
+  "description": "نموذج أولي تفاعلي (HTML/JS) لتطبيق **بوينت (Point)** باللغة العربية (RTL).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/salmansamer827-cmyk/point-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/salmansamer827-cmyk/point-app/issues"
+  },
+  "homepage": "https://github.com/salmansamer827-cmyk/point-app#readme",
+  "dependencies": {
+    "@capacitor-community/admob": "^9.1.2",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  }
+}
