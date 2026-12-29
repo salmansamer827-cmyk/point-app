@@ -1090,6 +1090,66 @@
       setTimeout(() => { state.messages.push({ from: 'other', text: 'وصلت رسالتك! بالتوفيق في الألعاب اليوم.' }); renderMessages(); }, 600);
     });
 
+    // ============ REAL GOOGLE ADMOB CAPACITOR BRIDGE ============
+    const ADMOB_CONFIG = {
+      testing: false,
+      appId:      'ca-app-pub-3630944683415075~7434291249',
+      bannerId:   'ca-app-pub-3630944683415075/3185723342',
+      rewardedId: 'ca-app-pub-3630944683415075/6003458373'
+    };
+
+    function getAdMobPlugin() {
+      return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob
+        ? window.Capacitor.Plugins.AdMob
+        : null;
+    }
+
+    async function initAdMobBridge() {
+      const AdMob = getAdMobPlugin();
+      if (!AdMob) return;
+      try {
+        await AdMob.initialize({
+          requestTrackingAuthorization: false,
+          initializeForTesting: ADMOB_CONFIG.testing
+        });
+        await AdMob.showBanner({
+          adId: ADMOB_CONFIG.bannerId,
+          adSize: 'ADAPTIVE_BANNER',
+          position: 'BOTTOM_CENTER',
+          margin: 78,
+          isTesting: ADMOB_CONFIG.testing
+        });
+      } catch (e) {
+        console.warn('AdMob init error:', e);
+      }
+    }
+
+    async function showAdMobRewarded(onDone) {
+      const AdMob = getAdMobPlugin();
+      if (!AdMob) { if (onDone) onDone(); return; }
+      try {
+        await AdMob.prepareRewardVideoAd({
+          adId: ADMOB_CONFIG.rewardedId,
+          isTesting: ADMOB_CONFIG.testing
+        });
+        await AdMob.showRewardVideoAd();
+      } catch (e) {
+        console.warn('AdMob rewarded error:', e);
+      } finally {
+        if (onDone) onDone();
+      }
+    }
+
+    // Trigger Rewarded Ad when winning a real game
+    const _origWinRealGame = winRealGame;
+    winRealGame = function(name, reward) {
+      _origWinRealGame(name, reward);
+      showAdMobRewarded(() => {});
+    };
+
+    // Init AdMob on Android APK load
+    initAdMobBridge();
+
     renderBalances(); renderTasks(); renderRewards(); renderTx(); renderFriends(); renderMessages(); renderCounter();
     lucide.createIcons();
   </script>
