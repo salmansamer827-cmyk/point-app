@@ -512,29 +512,11 @@
           </div>
         </div>
 
-        <!-- Circular STOP Button (visible strictly 22:00:00 - 22:00:59) -->
-        <div id="stopWindowCard" class="glass rounded-2xl p-4 flex flex-col items-center gap-2.5">
-          <div class="w-full flex items-center justify-between text-xs">
-            <span class="font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="bell-ring" class="w-4 h-4 text-rose-400"></i>
-              <span>STOP</span>
-            </span>
-            <span class="text-[10px] font-bold text-amber-300 num-font" id="stopStatusLabel">10:00 م</span>
-          </div>
-
-          <div id="stopBtnContainer" class="hidden flex flex-col items-center gap-2 py-1">
-            <button id="btnStop10PM" type="button" class="w-24 h-24 rounded-full bg-gradient-to-br from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-extrabold text-base tracking-wider shadow-[0_0_28px_rgba(244,63,94,0.6)] border-4 border-rose-200/60 flex flex-col items-center justify-center animate-pulse active:scale-95 transition">
-              <span>STOP</span>
-              <span class="text-[11px] font-bold text-rose-100 num-font mt-0.5"><span id="stopWindowSec">60</span>ث</span>
-            </button>
-          </div>
-
-          <p id="stopHiddenInfo" class="text-[11px] text-slate-300">
-            يظهر زر <strong>STOP</strong> الساعة <strong>10:00 م</strong> ويختفي الساعة <strong>10:01 م</strong>.
-          </p>
-
-          <button id="btnPreviewStop10PM" type="button" class="text-[10px] text-emerald-300 hover:text-emerald-200 underline font-semibold">
-            معاينة زر STOP
+        <!-- Circular STOP Button (hidden completely except strictly 22:00:00 - 22:00:59) -->
+        <div id="stopWindowCard" class="hidden flex flex-col items-center py-2">
+          <button id="btnStop10PM" type="button" class="w-28 h-28 rounded-full bg-gradient-to-br from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-extrabold text-lg tracking-wider shadow-[0_0_32px_rgba(244,63,94,0.75)] border-4 border-rose-200/70 flex flex-col items-center justify-center animate-pulse active:scale-95 transition">
+            <span>STOP</span>
+            <span class="text-xs font-bold text-rose-100 num-font mt-0.5"><span id="stopWindowSec">60</span>ث</span>
           </button>
         </div>
 
@@ -1682,37 +1664,19 @@
       if ($('sessionPtsDisplay')) $('sessionPtsDisplay').textContent = earnedFloat.toFixed(2);
       if ($('claimablePtsBadge')) $('claimablePtsBadge').textContent = `+${claimable} PT`;
 
-      // STOP Button Window: strictly 22:00:00 -> 22:00:59 (10:00 PM for 1 minute) OR active preview
+      // STOP Button Window: strictly 22:00:00 -> 22:00:59 (10:00 PM to 10:01 PM only)
       const hrs = nowDate.getHours();
       const mins = nowDate.getMinutes();
       const secs = nowDate.getSeconds();
       const inRealWindow = (hrs === 22 && mins === 0 && cycleState.lastStopClaimDate !== todayKey);
-      const inPreview = (cycleState.previewStopUntil > now);
-      const showStop = inRealWindow || inPreview;
 
-      const btnWrap = $('stopBtnContainer');
-      const hiddenInfo = $('stopHiddenInfo');
-      const statusLbl = $('stopStatusLabel');
+      const stopCard = $('stopWindowCard');
       const secSpan = $('stopWindowSec');
-
-      if (showStop) {
-        if (btnWrap) btnWrap.classList.remove('hidden');
-        if (hiddenInfo) hiddenInfo.classList.add('hidden');
-        const leftSec = inRealWindow ? (60 - secs) : Math.ceil((cycleState.previewStopUntil - now) / 1000);
-        if (secSpan) secSpan.textContent = Math.max(1, leftSec);
-        if (statusLbl) { statusLbl.textContent = 'متاح الآن لمدة دقيقة!'; statusLbl.className = 'text-[10px] font-bold text-rose-300 num-font'; }
+      if (inRealWindow) {
+        if (stopCard) stopCard.classList.remove('hidden');
+        if (secSpan) secSpan.textContent = Math.max(1, 60 - secs);
       } else {
-        if (btnWrap) btnWrap.classList.add('hidden');
-        if (hiddenInfo) hiddenInfo.classList.remove('hidden');
-        if (statusLbl) {
-          if (cycleState.lastStopClaimDate === todayKey) {
-            statusLbl.textContent = 'تم الضغط اليوم ✓';
-            statusLbl.className = 'text-[10px] font-bold text-emerald-300';
-          } else {
-            statusLbl.textContent = '10:00 م';
-            statusLbl.className = 'text-[10px] font-bold text-amber-300 num-font';
-          }
-        }
+        if (stopCard) stopCard.classList.add('hidden');
       }
     }
 
@@ -1752,24 +1716,15 @@
 
     $('btnStop10PM')?.addEventListener('click', () => {
       const nowDate = new Date();
+      if (!(nowDate.getHours() === 22 && nowDate.getMinutes() === 0)) return;
       const todayKey = `${nowDate.getFullYear()}-${nowDate.getMonth()+1}-${nowDate.getDate()}`;
-      const isPreviewOnly = !(nowDate.getHours() === 22 && nowDate.getMinutes() === 0);
-      cycleState.previewStopUntil = 0;
-      if (!isPreviewOnly) {
-        cycleState.lastStopClaimDate = todayKey;
-      }
+      cycleState.lastStopClaimDate = todayKey;
       state.points += 10;
       cycleState.running = false;
       saveCycleState();
-      addTx('تأكيد زر STOP الساعة 10:00 م', '+10 PT', 'in');
+      addTx('تأكيد زر STOP', '+10 PT', 'in');
       renderBalances(); renderTransactions(); update24hUI();
-      showToast('تم الضغط على STOP في الوقت المحدد! (+10 PT)');
-    });
-
-    $('btnPreviewStop10PM')?.addEventListener('click', () => {
-      cycleState.previewStopUntil = Date.now() + 60 * 1000;
-      update24hUI();
-      showToast('معاينة زر STOP: سيختفي تلقائياً بعد 60 ثانية');
+      showToast('تم الضغط على STOP بنجاح (+10 PT)');
     });
 
     // Tick every second for accurate 24h countdown & 10:00 PM STOP window
