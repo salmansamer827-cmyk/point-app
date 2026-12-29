@@ -244,11 +244,11 @@
           <div class="grid grid-cols-3 gap-2 mt-4">
             <button id="homeOpenSwap" class="bg-white/10 hover:bg-white/20 border border-white/20 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
               <i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-400"></i>
-              <span>القيمة</span>
+              <span>تحويل $</span>
             </button>
             <button id="homeOpenP2P" class="bg-white/10 hover:bg-white/20 border border-white/20 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
               <i data-lucide="users" class="w-4 h-4 text-indigo-300"></i>
-              <span>المكافآت</span>
+              <span>سوق P2P</span>
             </button>
             <button data-nav="counter" class="bg-white/10 hover:bg-white/20 border border-white/20 transition rounded-xl py-2 text-[11px] font-bold flex flex-col items-center gap-1">
               <i data-lucide="timer" class="w-4 h-4 text-amber-300"></i>
@@ -278,8 +278,8 @@
               <div class="w-9 h-9 rounded-xl bg-cyan-500/20 flex items-center justify-center mb-2 text-cyan-300">
                 <i data-lucide="trending-up" class="w-5 h-5"></i>
               </div>
-              <p class="text-xs font-bold text-white">متجر المكافآت والقسائم</p>
-              <p class="text-[11px] text-slate-300 mt-0.5">استبدل نقاطك ببطاقات وخصومات</p>
+              <p class="text-xs font-bold text-white">المحفظة الاستثمارية</p>
+              <p class="text-[11px] text-slate-300 mt-0.5">عائد تقديري متجدد على النقاط</p>
             </div>
           </div>
         </div>
@@ -345,7 +345,7 @@
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
 
               <!-- Interactive Hotspot Pins -->
-              <button type="button" class="hotspot-pin absolute top-[22%] left-[31%] px-2 py-0.5 rounded-full bg-amber-400/90 text-slate-950 text-[10px] font-extrabold shadow-lg" data-hot="p2p">المكافآت</button>
+              <button type="button" class="hotspot-pin absolute top-[22%] left-[31%] px-2 py-0.5 rounded-full bg-amber-400/90 text-slate-950 text-[10px] font-extrabold shadow-lg" data-hot="p2p">سوق P2P</button>
               <button type="button" class="hotspot-pin absolute top-[20%] right-[19%] px-2 py-0.5 rounded-full bg-emerald-400/90 text-slate-950 text-[10px] font-extrabold shadow-lg" data-hot="games">100 لعبة</button>
               <button type="button" class="hotspot-pin absolute bottom-[22%] left-[27%] px-2 py-0.5 rounded-full bg-white/90 text-slate-950 text-[10px] font-extrabold shadow-lg" data-hot="wallet">المحفظة</button>
               <button type="button" class="hotspot-pin absolute bottom-[17%] right-[25%] px-2 py-0.5 rounded-full bg-indigo-400/95 text-white text-[10px] font-extrabold shadow-lg" data-hot="counter">العداد</button>
@@ -385,10 +385,10 @@
           </div>
           <div class="grid grid-cols-2 gap-2 mt-4">
             <button id="btnDepositModal" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="arrow-down-left" class="w-4 h-4"></i> شحن عبر شريك مرخّص
+              <i data-lucide="arrow-down-left" class="w-4 h-4"></i> إيداع فوري
             </button>
             <button id="btnWithdrawModal" class="glass hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="arrow-up-right" class="w-4 h-4"></i> طلب قسيمة / مكافأة
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i> سحب فوري
             </button>
           </div>
         </div>
@@ -396,14 +396,14 @@
         <!-- Wallet Sub Tabs -->
         <div class="grid grid-cols-3 gap-1.5 bg-slate-950/25 backdrop-blur-[4px] p-1 rounded-2xl border border-white/20">
           <button class="wallet-tab py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300" data-wtab="swap">تحويل / تداول</button>
-          <button class="wallet-tab py-2 rounded-xl text-xs font-bold text-slate-400" data-wtab="p2p">المكافآت</button>
-          <button class="wallet-tab py-2 rounded-xl text-xs font-bold text-slate-400" data-wtab="invest">الشروط</button>
+          <button class="wallet-tab py-2 rounded-xl text-xs font-bold text-slate-400" data-wtab="p2p">سوق P2P</button>
+          <button class="wallet-tab py-2 rounded-xl text-xs font-bold text-slate-400" data-wtab="invest">الاستثمار</button>
         </div>
 
         <!-- Swap Panel -->
         <div id="wtab-swap" class="wtab-panel glass rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">حاسبة قيمة نقاط الولاء</h3>
+            <h3 class="text-sm font-bold text-white">بيع وشراء النقاط مقابل الدولار</h3>
             <span id="swapUnitRate" class="text-[10px] text-emerald-400 font-semibold num-font">1 PT = $0.000050</span>
           </div>
           <!-- Live USD Peg Control -->
@@ -425,8 +425,8 @@
             </div>
           </div>
           <div class="flex gap-2 bg-white/10 border border-white/15 p-1 rounded-xl">
-            <button id="swapModeSell" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">نقاط → قيمة</button>
-            <button id="swapModeBuy" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400">قيمة → نقاط</button>
+            <button id="swapModeSell" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">بيع نقاط → $</button>
+            <button id="swapModeBuy" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-400">شراء نقاط ← $</button>
           </div>
           <div>
             <label class="text-[11px] text-slate-400 block mb-1" id="swapInputLabel">عدد النقاط المراد تحويلها</label>
@@ -436,36 +436,41 @@
             <span class="text-slate-400">ستحصل على:</span>
             <span id="swapPreview" class="font-extrabold text-emerald-300 num-font">$5.00</span>
           </div>
-          <button id="btnExecuteSwap" class="w-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs py-2.5 rounded-xl transition">تأكيد الاستبدال التقديري</button>
+          <button id="btnExecuteSwap" class="w-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs py-2.5 rounded-xl transition">تنفيذ التحويل فوراً</button>
         </div>
 
-        <!-- Closed-Loop Rewards & Vouchers Store -->
+        <!-- P2P Panel -->
         <div id="wtab-p2p" class="wtab-panel hidden space-y-2.5">
           <div class="flex items-center justify-between px-1">
-            <p class="text-xs text-white font-bold">متجر المكافآت والقسائم (Closed-Loop)</p>
-            <span class="text-[10px] text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-2 py-0.5 rounded-full">آمن وقانوني</span>
+            <p class="text-xs text-slate-300 font-semibold">عروض P2P المضمونة (Escrow)</p>
+            <span class="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">فوري</span>
           </div>
-          <div id="rewardsStoreList" class="space-y-2"></div>
-          <div id="p2pList" class="hidden"></div>
+          <div id="p2pList" class="space-y-2"></div>
         </div>
 
-        <!-- Legal Terms & Closed-Loop Loyalty Disclosure -->
-        <div id="wtab-invest" class="wtab-panel hidden glass rounded-2xl p-4 space-y-3 text-right">
+        <!-- Investment Panel -->
+        <div id="wtab-invest" class="wtab-panel hidden glass rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-sm font-extrabold text-white">الشروط والأحكام (برنامج ولاء قانوني)</h3>
-              <p class="text-[11px] text-emerald-300">إطار نقاط مكافآت مغلق (Closed-Loop)</p>
+              <h3 class="text-sm font-bold text-white">المحفظة الاستثمارية</h3>
+              <p class="text-[11px] text-slate-400">استثمر نقاطك واحصل على عائد دوري</p>
             </div>
             <i data-lucide="shield-check" class="w-6 h-6 text-emerald-400"></i>
           </div>
-          <ul class="space-y-2 text-[11px] text-slate-200 leading-relaxed list-disc pr-4">
-            <li>نقاط تطبيق <strong>بوينت</strong> هي <strong>نقاط ولاء ومكافآت ترويجية</strong> وليست عملة رقمية أو وديعة بنكية أو استثماراً مالياً.</li>
-            <li>القيمة التقديرية (<strong>10M PT = $500</strong> مرتبطة بمؤشر الدولار) تُستخدم لحساب قيمة القسائم والهدايا داخل المتجر فقط.</li>
-            <li>لا يتضمن التطبيق وعوداً بعوائد استثمارية مضمونة أو أرباحاً ثابتة من إيداعات المستخدمين.</li>
-            <li>تُموَّل المكافآت من إيرادات الإعلانات والرعايات والشراكات التجارية الفعلية.</li>
-            <li>أي مدفوعات مالية حقيقية مستقبلاً ستتم حصراً عبر <strong>مزوّد دفع إلكتروني مرخّص</strong> وبعد استيفاء متطلبات التحقق (KYC).</li>
-          </ul>
-          <button type="button" id="btnAckLegalTerms" class="w-full bg-emerald-500/85 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl transition">اطّلعت وأوافق على الشروط</button>
+          <div class="bg-slate-950/25 rounded-xl p-3 flex justify-between items-center">
+            <div>
+              <p class="text-[11px] text-slate-400">المستثمر حالياً</p>
+              <p class="text-lg font-extrabold text-indigo-300"><span id="investedPoints">300</span> PT</p>
+            </div>
+            <div class="text-left">
+              <p class="text-[11px] text-slate-400">عائد شهري تقديري (تجريبي)</p>
+              <p class="text-sm font-bold text-emerald-400">+<span id="investYield">15</span> PT</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input id="investAmount" type="number" min="10" value="100" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-indigo-400" />
+            <button id="btnStakeInvest" class="bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs px-4 py-2 rounded-xl transition">إيداع للاستثمار</button>
+          </div>
         </div>
 
         <!-- Transactions History -->
@@ -612,10 +617,10 @@
           </div>
           <div class="glass rounded-2xl p-3.5 flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-white">أفضل عروض المتاجر الشريكة</p>
+              <p class="text-xs font-bold text-white">نقاش صفقات P2P الآمنة</p>
               <p class="text-[11px] text-slate-400">غرفة صوتية • 46 مستمع</p>
             </div>
-            <button class="live-room-trigger bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl" data-room="أفضل عروض المتاجر الشريكة" data-host="عمر خالد" data-count="46">انضمام</button>
+            <button class="live-room-trigger bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl" data-room="نقاش صفقات P2P الآمنة" data-host="عمر خالد" data-count="46">انضمام</button>
           </div>
         </div>
       </section>
@@ -709,7 +714,7 @@
       ],
       transactions: [
         { id: 'tx1', title: 'مكافأة العداد', amount: '+25 PT', type: 'in', time: 'اليوم 14:20' },
-        { id: 'tx2', title: 'شحن عبر شريك مرخّص (تجريبي)', amount: '+$20.00', type: 'in', time: 'أمس 19:05' },
+        { id: 'tx2', title: 'إيداع فوري (تجريبي)', amount: '+$20.00', type: 'in', time: 'أمس 19:05' },
         { id: 'tx3', title: 'استثمار في المحفظة', amount: '-300 PT', type: 'out', time: 'أمس 11:40' }
       ],
       p2pOffers: [
@@ -1782,10 +1787,10 @@
     const PINS = [
       { id: 'pin1', title: 'العداد الرئيسي', sub: 'اضغط لبدء العداد وجمع النقاط', tag: 'العداد', grad: 'from-emerald-500/35 to-teal-900/60', h: 'h-24', icon: '⏱️', action: () => switchNav('counter'), likes: 142 },
       { id: 'pin2', title: 'بطولة الألعاب الـ 100', sub: 'سرعة • ذاكرة • ذكاء • حظ', tag: 'ألعاب', grad: 'from-rose-500/35 to-purple-900/60', h: 'h-32', icon: '🎮', action: () => { switchNav('games'); renderGamesGrid(); }, likes: 289 },
-      { id: 'pin3', title: 'متجر القسائم والهدايا', sub: 'استبدل نقاطك بقيمة حقيقية', tag: 'مكافآت', grad: 'from-indigo-500/35 to-slate-900/70', h: 'h-28', icon: '💎', action: () => { switchNav('wallet'); document.querySelector('[data-wtab="p2p"]').click(); }, likes: 96 },
+      { id: 'pin3', title: 'سوق P2P المضمون', sub: 'بيع وشراء النقاط مقابل الدولار', tag: 'تداول', grad: 'from-indigo-500/35 to-slate-900/70', h: 'h-28', icon: '💎', action: () => { switchNav('wallet'); document.querySelector('[data-wtab="p2p"]').click(); }, likes: 96 },
       { id: 'pin4', title: 'غرفة تسعير النقاط مباشرة', sub: 'انضم للنقاش الصوتي الآن', tag: 'بث مباشر', grad: 'from-amber-500/35 to-rose-900/60', h: 'h-20', icon: '🎙️', action: () => switchNav('chat'), likes: 174 },
-      { id: 'pin5', title: 'شروط الاستخدام والأمان', sub: 'نظام نقاط ولاء مغلق وقانوني', tag: 'قانوني', grad: 'from-cyan-500/35 to-indigo-900/70', h: 'h-24', icon: '📈', action: () => { switchNav('wallet'); document.querySelector('[data-wtab="invest"]').click(); }, likes: 121 },
-      { id: 'pin6', title: 'شحن رصيد وباقات', sub: 'عبر شركاء معتمدين وموثقين', tag: 'محفظة', grad: 'from-emerald-400/30 to-indigo-950/70', h: 'h-28', icon: '💳', action: () => openCashModal('deposit'), likes: 215 }
+      { id: 'pin5', title: 'عائد المحفظة الاستثمارية', sub: 'استثمر نقاطك وتابع أرباحك', tag: 'استثمار', grad: 'from-cyan-500/35 to-indigo-900/70', h: 'h-24', icon: '📈', action: () => { switchNav('wallet'); document.querySelector('[data-wtab="invest"]').click(); }, likes: 121 },
+      { id: 'pin6', title: 'إيداع وسحب فوري', sub: 'زين كاش • كي كارد • USDT', tag: 'محفظة', grad: 'from-emerald-400/30 to-indigo-950/70', h: 'h-28', icon: '💳', action: () => openCashModal('deposit'), likes: 215 }
     ];
     state.likedPins = new Set();
     state.savedPins = new Set();
@@ -2112,66 +2117,6 @@
     $('btnRefreshUsdLive')?.addEventListener('click', () => {
       fetchLiveUsdStrength();
     });
-
-    // ============ CLOSED-LOOP REWARDS & VOUCHERS STORE ============
-    const REWARDS_CATALOG = [
-      { id: 'rw1', icon: '👑', title: 'شارة VIP للغرف الصوتية (7 أيام)', cost: 200, desc: 'تمييز حسابك داخل الغرف الصوتية والبث المباشر' },
-      { id: 'rw2', icon: '🎁', title: 'صندوق هدايا تفاعلي', cost: 400, desc: 'هدايا رقمية قابلة للإرسال للأصدقاء' },
-      { id: 'rw3', icon: '🏷️', title: 'كوبون خصم 15% لدى الشركاء', cost: 20000, desc: 'صالح للاستخدام في المتاجر والمقاهي الشريكة' },
-      { id: 'rw4', icon: '📱', title: 'بطاقة رصيد اتصالات / إنترنت ($5)', cost: 100000, desc: 'رمز شحن رقمي عبر الموزعين المعتمدين' },
-      { id: 'rw5', icon: '💳', title: 'بطاقة هدية رقمية ($10)', cost: 200000, desc: 'قسيمة شراء رقمية معتمدة' }
-    ];
-
-    function renderRewardsStore() {
-      const box = $('rewardsStoreList');
-      if (!box) return;
-      box.innerHTML = REWARDS_CATALOG.map(r => `
-        <div class="glass rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="flex items-start gap-2.5 min-w-0">
-            <span class="text-2xl shrink-0">${r.icon}</span>
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-white truncate">${r.title}</p>
-              <p class="text-[10px] text-slate-300 mt-0.5">${r.desc}</p>
-              <p class="text-[10px] font-bold text-emerald-300 num-font mt-0.5">${r.cost.toLocaleString('en-US')} PT</p>
-            </div>
-          </div>
-          <button type="button" class="redeem-rw-btn shrink-0 bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/35 text-emerald-200 text-xs font-bold px-3 py-2 rounded-xl transition" data-rid="${r.id}">استبدال</button>
-        </div>
-      `).join('');
-    }
-
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.redeem-rw-btn');
-      if (!btn) return;
-      const rw = REWARDS_CATALOG.find(x => x.id === btn.dataset.rid);
-      if (!rw) return;
-      if (state.points < rw.cost) {
-        showToast(`تحتاج ${rw.cost.toLocaleString('en-US')} نقطة لاستبدال هذه المكافأة`, true);
-        return;
-      }
-      state.points -= rw.cost;
-      const code = 'PT-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-      addTx(`استبدال: ${rw.title}`, `-${rw.cost.toLocaleString('en-US')} PT`, 'out');
-      renderBalances(); renderTransactions();
-      openModal(`
-        <div class="text-center space-y-3">
-          <span class="text-4xl">${rw.icon}</span>
-          <h3 class="text-sm font-extrabold text-white">تم إصدار قسيمتك بنجاح!</h3>
-          <p class="text-xs text-slate-300">${rw.title}</p>
-          <div class="bg-slate-950/80 border border-emerald-400/40 rounded-xl py-2.5 px-3 font-mono text-sm font-extrabold text-emerald-300 tracking-widest" dir="ltr">${code}</div>
-          <p class="text-[10px] text-slate-400">رمز تجريبي ضمن برنامج نقاط الولاء المغلق (Closed-Loop).</p>
-          <button type="button" id="closeRwModal" class="w-full bg-emerald-500 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">تم</button>
-        </div>
-      `);
-      $('closeRwModal').onclick = closeModal;
-    });
-
-    $('btnAckLegalTerms')?.addEventListener('click', () => {
-      try { localStorage.setItem('point_terms_accepted', '1'); } catch (e) {}
-      showToast('تم تأكيد موافقتك على شروط برنامج الولاء');
-    });
-
-    renderRewardsStore();
 
     // Init
     applyUsdDelta(0);
