@@ -142,15 +142,15 @@
             <button data-nav="games" class="text-[11px] text-emerald-400 font-bold">عرض الكل</button>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" class="gm-embed-btn bg-slate-950/60 hover:bg-slate-900 border border-amber-400/20 rounded-xl p-2.5 text-right transition" data-gm-title="لودو ليجند" data-gm-url="https://html5.gamemonetize.co/jubi7s8v0430vl7hkxhtqsyqnlaa7loq/">
-              <span class="text-xl">🎲</span>
-              <p class="text-xs font-bold text-white mt-1">لودو ليجند</p>
-              <p class="text-[10px] text-amber-300 font-bold">مباشر</p>
+            <button type="button" class="adfree-game-btn bg-slate-950/60 hover:bg-slate-900 border border-amber-400/20 rounded-xl p-2.5 text-right transition" data-afgame="g2048">
+              <span class="text-xl">🧩</span>
+              <p class="text-xs font-bold text-white mt-1">2048 الذهبية Pro</p>
+              <p class="text-[10px] text-emerald-300 font-bold">+35 PT • فورية</p>
             </button>
-            <button type="button" class="gm-embed-btn bg-slate-950/60 hover:bg-slate-900 border border-emerald-400/20 rounded-xl p-2.5 text-right transition" data-gm-title="الشطرنج الاحترافي" data-gm-url="https://html5.gamemonetize.co/0j27h8fp1no93ybdnpp61khjmpgubcqb/">
-              <span class="text-xl">♟️</span>
-              <p class="text-xs font-bold text-white mt-1">الشطرنج</p>
-              <p class="text-[10px] text-emerald-300 font-bold">أونلاين</p>
+            <button type="button" class="adfree-game-btn bg-slate-950/60 hover:bg-slate-900 border border-emerald-400/20 rounded-xl p-2.5 text-right transition" data-afgame="connect4">
+              <span class="text-xl">🔴</span>
+              <p class="text-xs font-bold text-white mt-1">أربع في صف Pro</p>
+              <p class="text-[10px] text-emerald-300 font-bold">+30 PT • فورية</p>
             </button>
           </div>
         </div>
@@ -165,6 +165,18 @@
             <span class="text-[11px] text-emerald-400 font-semibold" id="homeTasksCount">1 / 3 مكتملة</span>
           </div>
           <div class="space-y-2" id="homeTasksList"></div>
+        </div>
+
+        <!-- 7-Day Daily Streak Habit Engine -->
+        <div class="glass rounded-2xl p-3.5 space-y-2.5 border border-amber-400/20">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-white">🔥 سلسلة الدخول اليومية (7 أيام)</p>
+              <p id="streakSubtitle" class="text-[10px] text-slate-400 mt-0.5">حافظ على عادتك اليومية لمضاعفة النقاط</p>
+            </div>
+            <button type="button" id="btnClaimStreak" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0 transition">استلم</button>
+          </div>
+          <div id="streakDaysRow" class="grid grid-cols-7 gap-1 text-center"></div>
         </div>
 
         <!-- Quick Legal Summary Card -->
@@ -184,140 +196,91 @@
 
       <!-- ============ REAL GAMES HUB ============ -->
       <section id="view-games" class="view-panel space-y-3.5">
-        <div class="rounded-2xl p-4 bg-gradient-to-br from-slate-900 via-indigo-950/90 to-slate-900 border border-amber-400/20 flex items-center justify-between gap-3">
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-slate-900 via-emerald-950/80 to-slate-900 border border-emerald-400/25 flex items-center justify-between gap-3">
           <div>
-            <p class="text-[11px] text-amber-300 font-bold">مركز ألعاب بوينت</p>
-            <h2 class="text-lg font-extrabold text-white mt-0.5">ألعاب أونلاين مميزة</h2>
-            <p class="text-[11px] text-slate-300 mt-0.5">العب مباشرة بدون تثبيت أو نوافذ مزعجة</p>
+            <p class="text-[11px] text-emerald-300 font-bold">مركز ألعاب بوينت</p>
+            <h2 class="text-lg font-extrabold text-white mt-0.5">6 ألعاب فورية Pro</h2>
+            <p class="text-[11px] text-slate-300 mt-0.5">بدون إعلانات متكررة • بدون شاشة سوداء</p>
           </div>
           <button data-nav="home" class="glass px-3.5 py-2 rounded-xl text-xs font-bold text-white shrink-0">رجوع</button>
         </div>
 
-        <!-- Smooth category pills -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
-          <button type="button" class="gm-filter active px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 shrink-0 transition" data-gcat="all">الكل (8)</button>
-          <button type="button" class="gm-filter px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-900/90 text-slate-300 border border-slate-700/80 shrink-0 transition" data-gcat="online">أونلاين (5)</button>
-          <button type="button" class="gm-filter px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-900/90 text-slate-300 border border-slate-700/80 shrink-0 transition" data-gcat="adfree">بدون إعلانات داخلية (3)</button>
-        </div>
-
-        <!-- Balanced Featured + 2x2 Grid -->
-        <div id="gmGamesGrid" class="grid grid-cols-2 gap-3">
-          <!-- Featured Top Card: Ludo Legend -->
-          <button type="button" class="gm-embed-btn gm-card col-span-2 rounded-2xl p-4 text-right bg-gradient-to-l from-amber-500/15 via-slate-900/95 to-slate-950 border border-amber-400/35 hover:border-amber-300/70 transition flex items-center justify-between gap-3 active:scale-[0.98]" data-gcat="online" data-gm-title="لودو ليجند" data-gm-url="https://html5.gamemonetize.co/jubi7s8v0430vl7hkxhtqsyqnlaa7loq/">
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Featured: 2048 Golden Pro -->
+          <button type="button" class="adfree-game-btn col-span-2 rounded-2xl p-4 text-right bg-gradient-to-l from-amber-500/15 via-slate-900/95 to-slate-950 border border-amber-400/35 hover:border-amber-300/70 transition flex items-center justify-between gap-3 active:scale-[0.98]" data-afgame="g2048">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shrink-0">
-                <svg class="w-8 h-8 text-slate-950" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" opacity="0.2"/><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="8.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="8.5" cy="15.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/></svg>
-              </div>
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shrink-0 text-slate-950 text-base font-black">2048</div>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5 mb-0.5">
-                  <span class="text-[9px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold">الأكثر لعباً</span>
-                </div>
-                <p class="text-sm font-extrabold text-white truncate">لودو ليجند</p>
-                <p class="text-[11px] text-slate-300 truncate">Ludo Legend • متوافقة مع الهاتف</p>
+                <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">الأكثر متعة • +35 PT</span>
+                <p class="text-sm font-extrabold text-white truncate mt-0.5">2048 الذهبية Pro</p>
+                <p class="text-[11px] text-slate-300 truncate">ادمج الأرقام بالسحب • تعمل فوراً بدون نت</p>
               </div>
             </div>
             <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0">العب</span>
           </button>
 
-          <!-- Ludo SuperStar -->
-          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-pink-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="online" data-gm-title="لودو سوبر ستار" data-gm-url="https://html5.gamemonetize.co/sx0irq55rju26xc0wp63lxig457oxq9f/">
+          <!-- Connect 4 Pro -->
+          <button type="button" class="adfree-game-btn glass rounded-2xl p-3.5 text-right hover:border-violet-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-afgame="connect4">
             <div class="flex items-center justify-between">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center shadow">
-                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
-              </div>
-              <span class="text-[9px] px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 font-bold">2–4 لاعبين</span>
-            </div>
-            <div>
-              <p class="text-xs font-extrabold text-white">لودو سوبر ستار</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">تحدّي الأصدقاء</p>
-            </div>
-          </button>
-
-          <!-- Master Chess -->
-          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-emerald-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="online" data-gm-title="الشطرنج الاحترافي" data-gm-url="https://html5.gamemonetize.co/0j27h8fp1no93ybdnpp61khjmpgubcqb/">
-            <div class="flex items-center justify-between">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow">
-                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M9 17h6l1-7H8l1 7z"/><path d="M10 10V6l2-2 2 2v4"/><path d="M6 21h12"/></svg>
-              </div>
-              <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">أونلاين</span>
-            </div>
-            <div>
-              <p class="text-xs font-extrabold text-white">الشطرنج</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">منافسة مباشرة</p>
-            </div>
-          </button>
-
-          <!-- Backgammonia -->
-          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-cyan-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="online" data-gm-title="طاولي أونلاين" data-gm-url="https://html5.gamemonetize.games/rg00fk5s40g0kstrnynctsm1mkowdm14/">
-            <div class="flex items-center justify-between">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-600 flex items-center justify-center shadow">
-                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><path d="M6 4l1.5 6L9 4M15 4l1.5 6L18 4M6 20l1.5-6L9 20M15 20l1.5-6L18 20"/></svg>
-              </div>
-              <span class="text-[9px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">مباشر</span>
-            </div>
-            <div>
-              <p class="text-xs font-extrabold text-white">طاولي أونلاين</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">Backgammonia</p>
-            </div>
-          </button>
-
-          <!-- Domino Online (fixed crisp SVG icon instead of missing glyph box!) -->
-          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-indigo-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="online" data-gm-title="دومينة أونلاين" data-gm-url="https://html5.gamemonetize.co/hmdb0w09pcrsuwnltadawpdwdc05eg3v/">
-            <div class="flex items-center justify-between">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow">
-                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="6" y1="12" x2="18" y2="12"/><circle cx="10" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="14" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1.3" fill="currentColor" stroke="none"/></svg>
-              </div>
-              <span class="text-[9px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold">مباشر</span>
-            </div>
-            <div>
-              <p class="text-xs font-extrabold text-white">دومينة أونلاين</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">لعبة سريعة</p>
-            </div>
-          </button>
-          <!-- Divider label for ad-free built-in games -->
-          <div class="gm-card col-span-2 flex items-center justify-between pt-2 px-1" data-gcat="adfree">
-            <p class="text-xs font-extrabold text-emerald-300">⚡ ألعاب بدون إعلانات داخلية (سريعة وتعمل بدون إنترنت)</p>
-            <span class="text-[10px] text-slate-400 font-bold">نقاط فورية</span>
-          </div>
-
-          <!-- XO Smart -->
-          <button type="button" class="adfree-game-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-indigo-400/60 transition flex flex-col justify-between gap-2.5 border border-emerald-500/20 active:scale-[0.98]" data-gcat="adfree" data-afgame="tictactoe">
-            <div class="flex items-center justify-between">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow text-white text-lg font-black">X/O</div>
-              <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">+20 PT</span>
-            </div>
-            <div>
-              <p class="text-xs font-extrabold text-white">إكس أو الذكية</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">ذكاء اصطناعي • 3 مستويات</p>
-            </div>
-          </button>
-
-          <!-- Coin Catcher -->
-          <button type="button" class="adfree-game-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-amber-400/60 transition flex flex-col justify-between gap-2.5 border border-emerald-500/20 active:scale-[0.98]" data-gcat="adfree" data-afgame="catcher">
-            <div class="flex items-center justify-between">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center shadow text-slate-950 text-lg font-black">🪙</div>
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center shadow text-white text-base font-black">4●</div>
               <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">+30 PT</span>
             </div>
             <div>
-              <p class="text-xs font-extrabold text-white">صائد العملات</p>
-              <p class="text-[10px] text-slate-400 mt-0.5">تحكم باللمس • جواهر وكومبو</p>
+              <p class="text-xs font-extrabold text-white">أربع في صف Pro</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">تحدّي ذكاء اصطناعي</p>
             </div>
           </button>
 
-          <!-- Space Dodge -->
-          <button type="button" class="adfree-game-btn gm-card col-span-2 glass rounded-2xl p-3.5 text-right hover:border-rose-400/60 transition flex items-center justify-between gap-3 border border-emerald-500/20 active:scale-[0.98]" data-gcat="adfree" data-afgame="dodge">
+          <!-- XO Smart Pro -->
+          <button type="button" class="adfree-game-btn glass rounded-2xl p-3.5 text-right hover:border-indigo-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-afgame="tictactoe">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow text-white text-sm font-black">X/O</div>
+              <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">+35 PT</span>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-white">إكس أو الذكية Pro</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">3 مستويات ذكاء</p>
+            </div>
+          </button>
+
+          <!-- Coin Catcher Pro -->
+          <button type="button" class="adfree-game-btn glass rounded-2xl p-3.5 text-right hover:border-amber-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-afgame="catcher">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center shadow text-lg">🪙</div>
+              <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">+30 PT</span>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-white">صائد العملات Pro</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">جواهر وكومبو ولمس</p>
+            </div>
+          </button>
+
+          <!-- Space Dodge Pro -->
+          <button type="button" class="adfree-game-btn glass rounded-2xl p-3.5 text-right hover:border-rose-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-afgame="dodge">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500 to-orange-600 flex items-center justify-center shadow text-lg">🚀</div>
+              <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">+30 PT</span>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-white">تفادي الكويكبات Pro</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">دروع ونجوم متحركة</p>
+            </div>
+          </button>
+
+          <!-- Memory Match Pro -->
+          <button type="button" class="adfree-game-btn col-span-2 glass rounded-2xl p-3.5 text-right hover:border-cyan-400/60 transition flex items-center justify-between gap-3 border border-slate-700/70 active:scale-[0.98]" data-afgame="memory">
             <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500 to-orange-600 flex items-center justify-center shadow text-white text-lg">🚀</div>
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center shadow text-lg">🃏</div>
               <div>
-                <p class="text-xs font-extrabold text-white">تفادي الكويكبات</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">تحكم باللمس • دروع ونجوم متحركة</p>
+                <p class="text-xs font-extrabold text-white">تحدي الذاكرة Pro</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">طابق الأزواج بسرعة • تحكم سلس بدون إعلانات</p>
               </div>
             </div>
-            <span class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold shrink-0">+30 PT</span>
+            <span class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold shrink-0">+25 PT</span>
           </button>
         </div>
 
-        <p class="text-[10px] text-slate-400 text-center px-2 leading-relaxed">تُفتح الألعاب بملء الشاشة وباتصال مباشر مع تقليل الإعلانات داخل التطبيق لأقل حد ممكن.</p>
+        <p class="text-[10px] text-emerald-300/90 text-center px-2 leading-relaxed">تمت إزالة إعلانات GameMonetize المتكررة — جميع الألعاب الـ 6 تعمل فوراً داخل التطبيق وبنقاط حقيقية.</p>
       </section>
 
       <!-- ============ WALLET (REWARDS STORE & TERMS ONLY) ============ -->
@@ -328,9 +291,10 @@
           <p class="text-[11px] text-slate-300 mt-1">استبدل نقاطك بقسائم وهدايا ومزايا داخل التطبيق</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
-          <button class="wallet-tab py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300" data-wtab="rewards">متجر المكافآت</button>
-          <button class="wallet-tab py-2 rounded-xl text-xs font-bold text-slate-400" data-wtab="terms">الشروط والأحكام</button>
+        <div class="grid grid-cols-3 gap-1 bg-slate-900/90 p-1 rounded-2xl border border-slate-800">
+          <button class="wallet-tab py-2 rounded-xl text-[11px] font-bold bg-emerald-500/20 text-emerald-300" data-wtab="rewards">المكافآت</button>
+          <button class="wallet-tab py-2 rounded-xl text-[11px] font-bold text-slate-400" data-wtab="sustain">الاستدامة</button>
+          <button class="wallet-tab py-2 rounded-xl text-[11px] font-bold text-slate-400" data-wtab="terms">الشروط</button>
         </div>
 
         <!-- Rewards Store -->
@@ -340,6 +304,56 @@
             <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">Closed-Loop</span>
           </div>
           <div id="rewardsStoreList" class="space-y-2"></div>
+          <div id="myVouchersBox" class="hidden pt-2 space-y-2">
+            <p class="text-[11px] font-extrabold text-amber-300 px-1">🎫 قسائمي الصادرة</p>
+            <div id="myVouchersList" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Financial Sustainability & Independent Revenue Engine -->
+        <div id="wtab-sustain" class="wtab-panel hidden space-y-3 text-right">
+          <div class="glass rounded-2xl p-3.5 space-y-2 border border-emerald-500/25">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold text-white">💡 مصادر الإيرادات المستقلة والمستدامة</h3>
+              <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">تمويل ذاتي</span>
+            </div>
+            <p class="text-[10px] text-slate-300 leading-relaxed">لا يعتمد التطبيق على الإحالة وحدها؛ بل يموّل سقف المكافآت من 4 مصادر إيرادات حقيقية لضمان الاستمرارية طويلة المدى:</p>
+            <div class="grid grid-cols-2 gap-2 text-[10px]">
+              <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800"><p class="font-bold text-amber-300">1. إعلانات AdMob</p><p class="text-slate-400 mt-0.5">بانر + فيديو اختياري</p></div>
+              <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800"><p class="font-bold text-cyan-300">2. رعايات الشركاء</p><p class="text-slate-400 mt-0.5">كوبونات وإعلانات محلية</p></div>
+              <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800"><p class="font-bold text-emerald-300">3. المزايا الرقمية</p><p class="text-slate-400 mt-0.5">شارات VIP وثيمات</p></div>
+              <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800"><p class="font-bold text-violet-300">4. باقات اختيارية</p><p class="text-slate-400 mt-0.5">وضع بدون إعلانات</p></div>
+            </div>
+            <button type="button" id="btnOptionalRewardAd" class="w-full mt-1 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold py-2.5 rounded-xl transition">🎬 شاهد إعلاناً اختيارياً لدعم الصندوق (+15 PT)</button>
+          </div>
+
+          <!-- Interactive Budget Guard Calculator -->
+          <div class="glass rounded-2xl p-3.5 space-y-2.5 border border-slate-700/80">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold text-white">📊 حاسبة التوازن المالي (سقف المكافآت)</h3>
+              <span id="susStatusBadge" class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">مستدام</span>
+            </div>
+            <div class="space-y-2 text-[11px]">
+              <label class="block">
+                <div class="flex justify-between text-slate-300 mb-1"><span>المستخدمون النشطون يومياً</span><span id="susUsersVal" class="font-bold text-white">1,000</span></div>
+                <input id="susUsers" type="range" min="100" max="20000" step="100" value="1000" class="w-full accent-amber-400" />
+              </label>
+              <label class="block">
+                <div class="flex justify-between text-slate-300 mb-1"><span>متوسط الإيراد / مستخدم شهرياً</span><span id="susArpuVal" class="font-bold text-white">$0.25</span></div>
+                <input id="susArpu" type="range" min="0.05" max="2.00" step="0.05" value="0.25" class="w-full accent-cyan-400" />
+              </label>
+              <label class="block">
+                <div class="flex justify-between text-slate-300 mb-1"><span>نسبة صندوق المكافآت من الإيراد</span><span id="susRatioVal" class="font-bold text-emerald-300">25%</span></div>
+                <input id="susRatio" type="range" min="5" max="85" step="5" value="25" class="w-full accent-emerald-400" />
+              </label>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center pt-1">
+              <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800"><p class="text-[9px] text-slate-400">الإيراد الشهري</p><p id="susTotalRev" class="text-xs font-extrabold text-white mt-0.5">$250</p></div>
+              <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800"><p class="text-[9px] text-slate-400">سقف المكافآت</p><p id="susPoolCap" class="text-xs font-extrabold text-amber-300 mt-0.5">$62.5</p></div>
+              <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800"><p class="text-[9px] text-slate-400">صافي التشغيل</p><p id="susNetProfit" class="text-xs font-extrabold text-emerald-300 mt-0.5">$187.5</p></div>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-relaxed">القاعدة الآمنة: إبقاء سقف المكافآت ≤ 35% من صافي الإيرادات الفعلية، وعدم صرف أي التزامات غير مغطاة.</p>
+          </div>
         </div>
 
         <!-- Legal Terms -->
@@ -410,14 +424,25 @@
 
       <!-- ============ FRIENDS ============ -->
       <section id="view-friends" class="view-panel space-y-4">
-        <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold text-white">دعوة الأصدقاء</p>
-            <p class="text-[11px] text-slate-400">اكسب +25 نقطة عن كل صديق ينضم</p>
+        <div class="glass rounded-2xl p-3.5 space-y-2.5 border border-indigo-400/25">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-white">🚀 برنامج الإحالة والنمو الذكي</p>
+              <p class="text-[10px] text-slate-300 mt-0.5">اكسب +25 نقطة لكل صديق فعّال (سقف يومي آمن: <span id="refDailyCount" class="font-bold text-amber-300">0</span>/5)</p>
+            </div>
+            <span class="text-[9px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-bold shrink-0">سقف آمن</span>
           </div>
-          <button id="btnCopyInvite" class="bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1 transition">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ
-          </button>
+          <div class="bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400">كودك:</span>
+            <span id="myRefCode" class="text-xs font-black text-amber-300 tracking-wider" dir="ltr">PT-0000</span>
+            <button type="button" id="btnCopyInvite" class="bg-indigo-500 hover:bg-indigo-400 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+              <i data-lucide="copy" class="w-3 h-3"></i> نسخ
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnShareInvite" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold py-2 rounded-xl transition">مشاركة عبر التطبيقات</button>
+            <button type="button" id="btnDemoAddRef" class="glass text-indigo-200 text-[11px] font-bold py-2 rounded-xl transition">تأكيد إحالة (+25 PT)</button>
+          </div>
         </div>
         <div id="friendsList" class="space-y-2.5"></div>
       </section>
@@ -501,10 +526,11 @@
       ],
       transactions: [],
       rewards: [
-        { id: 'rw1', icon: '👑', title: 'شارة VIP للغرف الصوتية (7 أيام)', cost: 200, desc: 'تمييز حسابك داخل الغرف الصوتية' },
+        { id: 'rw1', icon: '👑', title: 'شارة VIP للغرف الصوتية (7 أيام)', cost: 200, desc: 'تمييز حسابك واسمك داخل الغرف والدردشة' },
         { id: 'rw2', icon: '🎁', title: 'صندوق هدايا تفاعلي', cost: 400, desc: 'هدايا رقمية للأصدقاء داخل الدردشة' },
-        { id: 'rw3', icon: '🏷️', title: 'كوبون خصم 15% لدى الشركاء', cost: 800, desc: 'صالح للاستخدام في المتاجر الشريكة' },
-        { id: 'rw4', icon: '📱', title: 'بطاقة رصيد اتصالات / إنترنت', cost: 1500, desc: 'رمز شحن رقمي عبر الموزعين المعتمدين' }
+        { id: 'rw3', icon: '🏷️', title: 'كوبون خصم 15% لدى الشركاء', cost: 800, desc: 'صالح في المتاجر والصفحات الشريكة' },
+        { id: 'rw4', icon: '📶', title: 'كارت رصيد اتصالات (آسياسيل / زين / كورك)', cost: 1500, desc: 'اختر شبكتك عند الاستبدال • يُصرف من أرباح الإعلانات', carrier: true },
+        { id: 'rw5', icon: '🎮', title: 'بطاقة Google Play / ألعاب رقمية', cost: 2500, desc: 'رمز رقمي عبر الموزعين المعتمدين' }
       ],
       friends: [
         { name: 'أحمد سالم', pts: 2450, online: true },
@@ -594,20 +620,50 @@
       `).join('');
     }
 
-    function renderRewards() {
-      $('rewardsStoreList').innerHTML = state.rewards.map(r => `
-        <div class="glass rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="flex items-start gap-2.5 min-w-0">
-            <span class="text-2xl shrink-0">${r.icon}</span>
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-white truncate">${r.title}</p>
-              <p class="text-[10px] text-slate-300 mt-0.5">${r.desc}</p>
-              <p class="text-[10px] font-bold text-emerald-300 mt-0.5">${r.cost.toLocaleString('en-US')} PT</p>
-            </div>
+    let savedVouchers = [];
+    try { savedVouchers = JSON.parse(localStorage.getItem('point_v3_vouchers') || '[]'); } catch (_) {}
+    const saveVouchers = () => { try { localStorage.setItem('point_v3_vouchers', JSON.stringify(savedVouchers.slice(0, 20))); } catch (_) {} };
+
+    function renderVouchers() {
+      const box = $('myVouchersBox');
+      const list = $('myVouchersList');
+      if (!box || !list) return;
+      if (!savedVouchers.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      list.innerHTML = savedVouchers.map(v => `
+        <div class="glass rounded-xl p-2.5 flex items-center justify-between gap-2 border border-amber-400/20">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold text-white truncate">${v.title}</p>
+            <p class="text-[10px] font-mono text-amber-300" dir="ltr">${v.code}</p>
           </div>
-          <button type="button" class="redeem-rw-btn shrink-0 bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/35 text-emerald-200 text-xs font-bold px-3 py-2 rounded-xl" data-rid="${r.id}">استبدال</button>
+          <button type="button" class="copy-voucher-btn bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg shrink-0" data-code="${v.code}">نسخ</button>
         </div>
       `).join('');
+    }
+
+    function renderRewards() {
+      $('rewardsStoreList').innerHTML = state.rewards.map(r => {
+        const pct = Math.min(100, Math.round((state.points / r.cost) * 100));
+        const ready = state.points >= r.cost;
+        return `
+        <div class="glass rounded-2xl p-3 space-y-2 border ${ready ? 'border-emerald-400/50' : 'border-slate-700/70'}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-900/90 border border-slate-700 flex items-center justify-center text-xl shrink-0">${r.icon}</div>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-white truncate">${r.title}</p>
+                <p class="text-[10px] text-slate-300 mt-0.5">${r.desc}</p>
+              </div>
+            </div>
+            <button type="button" class="redeem-rw-btn shrink-0 ${ready ? 'bg-emerald-500 text-slate-950 font-extrabold' : 'bg-slate-800/90 text-slate-300 border border-slate-700 font-bold'} text-[11px] px-3 py-2 rounded-xl transition active:scale-95" data-rid="${r.id}">${ready ? 'استبدال' : r.cost.toLocaleString('en-US') + ' PT'}</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full ${ready ? 'bg-emerald-400' : 'bg-amber-400'} transition-all duration-300" style="width:${pct}%"></div></div>
+            <span class="text-[9px] font-bold ${ready ? 'text-emerald-300' : 'text-slate-400'} shrink-0">${ready ? 'جاهزة ✓' : pct + '%'}</span>
+          </div>
+        </div>`;
+      }).join('');
+      renderVouchers();
     }
 
     function renderTx() {
@@ -703,25 +759,74 @@
         return;
       }
 
+      const cvBtn = e.target.closest('.copy-voucher-btn');
+      if (cvBtn) {
+        try { navigator.clipboard.writeText(cvBtn.dataset.code); } catch (_) {}
+        showToast('تم نسخ كود القسيمة: ' + cvBtn.dataset.code);
+        return;
+      }
+
       const rwBtn = e.target.closest('.redeem-rw-btn');
       if (rwBtn) {
         const rw = state.rewards.find(x => x.id === rwBtn.dataset.rid);
         if (!rw) return;
-        if (state.points < rw.cost) return showToast(`تحتاج ${rw.cost} نقطة لاستبدال هذه المكافأة`, true);
-        state.points -= rw.cost;
-        const code = 'PT-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-        addTx(`استبدال: ${rw.title}`, `-${rw.cost} PT`, 'out');
-        renderBalances(); renderTx();
+        if (state.points < rw.cost) {
+          const need = rw.cost - state.points;
+          return showToast(`ينقصك ${need.toLocaleString('en-US')} نقطة لاستبدال هذه المكافأة`, true);
+        }
+        const carrierHtml = rw.carrier ? `
+          <div class="text-right space-y-1">
+            <p class="text-[11px] font-bold text-slate-300">اختر شبكة الاتصالات:</p>
+            <select id="rwCarrier" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="آسياسيل (Asiacell)">آسياسيل (Asiacell)</option>
+              <option value="زين العراق (Zain IQ)">زين العراق (Zain IQ)</option>
+              <option value="كورك (Korek)">كورك (Korek)</option>
+            </select>
+          </div>` : '';
         openModal(`
           <div class="text-center space-y-3">
             <span class="text-4xl">${rw.icon}</span>
-            <h3 class="text-sm font-extrabold text-white">تم إصدار قسيمتك!</h3>
+            <h3 class="text-sm font-extrabold text-white">تأكيد استبدال المكافأة</h3>
             <p class="text-xs text-slate-300">${rw.title}</p>
-            <div class="bg-slate-950 border border-emerald-400/40 rounded-xl py-2.5 font-mono text-sm font-extrabold text-emerald-300 tracking-widest" dir="ltr">${code}</div>
-            <button type="button" id="closeRwBtn" class="w-full bg-emerald-500 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">تم</button>
+            ${carrierHtml}
+            <div class="glass rounded-xl p-2.5 flex items-center justify-between text-xs">
+              <span class="text-slate-400">التكلفة: <b class="text-amber-300">${rw.cost.toLocaleString('en-US')} PT</b></span>
+              <span class="text-slate-400">المتبقي: <b class="text-emerald-300">${(state.points - rw.cost).toLocaleString('en-US')} PT</b></span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="cancelRwBtn" class="flex-1 glass text-slate-300 font-bold text-xs py-2.5 rounded-xl">إلغاء</button>
+              <button type="button" id="confirmRwBtn" class="flex-1 bg-emerald-500 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">تأكيد</button>
+            </div>
           </div>
         `);
-        $('closeRwBtn').onclick = closeModal;
+        $('cancelRwBtn').onclick = closeModal;
+        $('confirmRwBtn').onclick = () => {
+          const pickedCarrier = $('rwCarrier') ? $('rwCarrier').value : '';
+          const fullTitle = pickedCarrier ? `${rw.title} — ${pickedCarrier}` : rw.title;
+          state.points -= rw.cost;
+          const code = 'PT-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+          savedVouchers.unshift({ title: fullTitle, code, time: 'اليوم' });
+          saveVouchers();
+          addTx(`استبدال: ${fullTitle}`, `-${rw.cost} PT`, 'out');
+          saveState(); renderBalances(); renderTx(); renderRewards();
+          openModal(`
+            <div class="text-center space-y-3">
+              <span class="text-4xl">🎫</span>
+              <h3 class="text-sm font-extrabold text-white">تم إصدار طلب القسيمة بنجاح!</h3>
+              <p class="text-xs text-slate-300">${fullTitle}</p>
+              <div class="bg-slate-950 border border-emerald-400/40 rounded-xl py-2.5 font-mono text-sm font-extrabold text-emerald-300 tracking-widest" dir="ltr">${code}</div>
+              <div class="flex gap-2">
+                <button type="button" id="copyNewRwBtn" class="flex-1 glass text-amber-300 font-bold text-xs py-2.5 rounded-xl">نسخ الكود</button>
+                <button type="button" id="closeRwBtn" class="flex-1 bg-emerald-500 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">تم</button>
+              </div>
+            </div>
+          `);
+          $('copyNewRwBtn').onclick = () => {
+            try { navigator.clipboard.writeText(code); } catch (_) {}
+            showToast('تم نسخ الكود: ' + code);
+          };
+          $('closeRwBtn').onclick = closeModal;
+        };
         return;
       }
 
@@ -1106,78 +1211,6 @@
 
     renderVoiceRooms();
 
-  
-    // ============ GAMEMONETIZE SMOOTH LAUNCHER & FILTER ============
-    document.addEventListener('click', (e) => {
-      const fbtn = e.target.closest('.gm-filter');
-      if (fbtn) {
-        const cat = fbtn.dataset.gcat;
-        document.querySelectorAll('.gm-filter').forEach(b => {
-          const active = b.dataset.gcat === cat;
-          b.className = `gm-filter px-3.5 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition ${active ? 'bg-amber-400 text-slate-950' : 'bg-slate-900/90 text-slate-300 border border-slate-700/80'}`;
-        });
-        document.querySelectorAll('#gmGamesGrid .gm-card').forEach(card => {
-          const show = cat === 'all' || card.dataset.gcat === cat;
-          card.classList.toggle('hidden', !show);
-        });
-        return;
-      }
-
-      const btn = e.target.closest('.gm-embed-btn');
-      if (!btn) return;
-      const title = btn.dataset.gmTitle || 'لعبة أونلاين';
-      const url = btn.dataset.gmUrl;
-
-      // Remove existing fullscreen player if any
-      const prev = document.getElementById('gmFullscreenPlayer');
-      if (prev) prev.remove();
-
-      // Hide AdMob bottom banner while inside fullscreen game so it never blocks controls
-      const AdMob = (typeof getAdMobPlugin === 'function') ? getAdMobPlugin() : null;
-      if (AdMob && AdMob.hideBanner) { try { AdMob.hideBanner(); } catch (_) {} }
-
-      const overlay = document.createElement('div');
-      overlay.id = 'gmFullscreenPlayer';
-      overlay.className = 'fixed inset-0 z-[9999] bg-slate-950 flex flex-col w-screen h-[100dvh]';
-      overlay.innerHTML = `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-950 border-b border-slate-800 shrink-0">
-          <button type="button" id="closeGmBtn" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 px-3 py-1.5 rounded-xl text-xs font-extrabold">← خروج</button>
-          <h3 class="text-xs font-extrabold text-white truncate">${title}</h3>
-          <a href="${url}" target="_blank" rel="noopener" class="glass px-2.5 py-1.5 rounded-xl text-[10px] font-bold text-amber-300 shrink-0">المتصفح</a>
-        </div>
-        <div class="relative flex-1 w-full bg-slate-950">
-          <div id="gmLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-slate-950 z-10 transition-opacity duration-300">
-            <div class="w-9 h-9 rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></div>
-            <p class="text-xs text-slate-300 font-bold">جارٍ فتح اللعبة بملء الشاشة...</p>
-          </div>
-          <iframe id="gmIframe" src="${url}" title="${title}" class="w-full h-full border-0 block" allow="autoplay; fullscreen; gamepad" allowfullscreen scrolling="no"></iframe>
-        </div>
-      `;
-      document.body.appendChild(overlay);
-
-      const frame = document.getElementById('gmIframe');
-      const loader = document.getElementById('gmLoader');
-      const hideLoader = () => {
-        if (loader) { loader.style.opacity = '0'; setTimeout(() => loader.remove(), 260); }
-      };
-      frame.onload = hideLoader;
-      setTimeout(hideLoader, 4500);
-
-      document.getElementById('closeGmBtn').onclick = () => {
-        overlay.remove();
-        if (AdMob && AdMob.showBanner && typeof ADMOB_CONFIG !== 'undefined') {
-          try {
-            AdMob.showBanner({
-              adId: ADMOB_CONFIG.bannerId,
-              adSize: 'ADAPTIVE_BANNER',
-              position: 'BOTTOM_CENTER',
-              margin: 72,
-              isTesting: ADMOB_CONFIG.testing
-            });
-          } catch (_) {}
-        }
-      };
-    });
   
     // ============ PRO AD-FREE ARCADE ENGINE (60FPS + AUDIO + TOUCH DRAG) ============
     let afSoundOn = true;
@@ -1621,6 +1654,222 @@
           rafId = requestAnimationFrame(loop);
         };
         rafId = requestAnimationFrame(loop);
+
+      } else if (type === 'g2048') {
+        let grid = Array(16).fill(0), score = 0, won = false;
+        const addTile = () => {
+          const empty = grid.map((v, i) => v ? -1 : i).filter(x => x >= 0);
+          if (!empty.length) return;
+          grid[empty[Math.floor(Math.random()*empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+        };
+        const slideRow = (r) => {
+          let arr = r.filter(Boolean);
+          for (let i = 0; i < arr.length - 1; i++) {
+            if (arr[i] === arr[i+1]) { arr[i] *= 2; score += arr[i]; arr.splice(i+1, 1); afBeep(580, 0.06, 'triangle'); }
+          }
+          while (arr.length < 4) arr.push(0);
+          return arr;
+        };
+        const move = (dir) => {
+          const prev = grid.join(',');
+          for (let i = 0; i < 4; i++) {
+            if (dir === 'left' || dir === 'right') {
+              let row = grid.slice(i*4, i*4+4);
+              if (dir === 'right') row.reverse();
+              row = slideRow(row);
+              if (dir === 'right') row.reverse();
+              for (let c = 0; c < 4; c++) grid[i*4+c] = row[c];
+            } else {
+              let col = [grid[i], grid[4+i], grid[8+i], grid[12+i]];
+              if (dir === 'down') col.reverse();
+              col = slideRow(col);
+              if (dir === 'down') col.reverse();
+              for (let r = 0; r < 4; r++) grid[r*4+i] = col[r];
+            }
+          }
+          if (grid.join(',') !== prev) {
+            addTile();
+            if (!won && grid.some(x => x >= 256)) {
+              won = true;
+              afSetBest('2048', score);
+              render2048();
+              return setTimeout(() => { winRealGame('2048 الذهبية Pro', 35); }, 500);
+            }
+            afSetBest('2048', score);
+            render2048();
+          }
+        };
+        const tileCls = (v) => ({
+          0: 'bg-slate-900/70 text-transparent',
+          2: 'bg-slate-700 text-white',
+          4: 'bg-slate-600 text-amber-100',
+          8: 'bg-amber-600 text-white',
+          16: 'bg-orange-500 text-white',
+          32: 'bg-rose-500 text-white',
+          64: 'bg-red-500 text-white',
+          128: 'bg-amber-400 text-slate-950',
+          256: 'bg-yellow-300 text-slate-950 shadow-lg shadow-amber-400/40'
+        }[v] || 'bg-emerald-400 text-slate-950');
+
+        addTile(); addTile();
+        const render2048 = () => {
+          openModal(`
+            <div class="text-center space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-white">2048 الذهبية Pro</h3>
+                <span class="text-[11px] font-bold text-amber-300">النقاط: ${score} • أفضل: ${afGetBest('2048')}</span>
+              </div>
+              <p class="text-[10px] text-slate-400">صل إلى الرقم 256 لتربح +35 PT • اسحب أو استخدم الأسهم</p>
+              <div id="g2048Board" class="grid grid-cols-4 gap-1.5 max-w-[260px] mx-auto p-2 rounded-2xl bg-slate-950 border border-amber-400/30 touch-none" dir="ltr">
+                ${grid.map(v => `<div class="h-14 rounded-xl flex items-center justify-center text-base font-black transition ${tileCls(v)}">${v || ''}</div>`).join('')}
+              </div>
+              <div class="flex gap-1.5 justify-center">
+                <button type="button" class="g2-btn glass px-4 py-2 rounded-xl text-sm font-bold text-white" data-d="left">◀</button>
+                <button type="button" class="g2-btn glass px-4 py-2 rounded-xl text-sm font-bold text-white" data-d="up">▲</button>
+                <button type="button" class="g2-btn glass px-4 py-2 rounded-xl text-sm font-bold text-white" data-d="down">▼</button>
+                <button type="button" class="g2-btn glass px-4 py-2 rounded-xl text-sm font-bold text-white" data-d="right">▶</button>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="g2Restart" class="flex-1 bg-amber-500/20 text-amber-300 text-xs font-bold py-2 rounded-xl">إعادة</button>
+                <button type="button" id="closeAfGame" class="flex-1 glass text-slate-300 text-xs font-bold py-2 rounded-xl">إغلاق</button>
+              </div>
+            </div>
+          `);
+          $('closeAfGame').onclick = closeModal;
+          $('g2Restart').onclick = () => { grid = Array(16).fill(0); score = 0; won = false; addTile(); addTile(); render2048(); };
+          document.querySelectorAll('.g2-btn').forEach(b => b.onclick = () => move(b.dataset.d));
+          const b = $('g2048Board');
+          let sx = 0, sy = 0;
+          b.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+          b.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - sx;
+            const dy = e.changedTouches[0].clientY - sy;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+            if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+            else move(dy > 0 ? 'down' : 'up');
+          }, { passive: true });
+        };
+        render2048();
+
+      } else if (type === 'memory') {
+        const icons = ['👑','💎','🚀','🎯','⚡','🌟','🎲','🔥'];
+        let cards = icons.concat(icons).sort(() => Math.random() - 0.5).map((ic, i) => ({ i, ic, open: false, done: false }));
+        let flipped = [], moves = 0, lock = false;
+        const renderMem = () => {
+          const matched = cards.filter(c => c.done).length / 2;
+          openModal(`
+            <div class="text-center space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-white">🃏 تحدي الذاكرة Pro</h3>
+                <span class="text-[11px] font-bold text-cyan-300">حركات: ${moves} • ${matched}/8</span>
+              </div>
+              <div class="grid grid-cols-4 gap-2 max-w-[260px] mx-auto" dir="ltr">
+                ${cards.map(c => `<button type="button" class="mem-card h-14 rounded-xl text-2xl font-bold border transition active:scale-95 ${c.done ? 'bg-emerald-500/20 border-emerald-400/60' : c.open ? 'bg-slate-800 border-amber-400' : 'glass border-slate-700 text-amber-300'}" data-i="${c.i}">${(c.open || c.done) ? c.ic : '?'}</button>`).join('')}
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="memRestart" class="flex-1 bg-cyan-500/20 text-cyan-300 text-xs font-bold py-2 rounded-xl">خلط جديد</button>
+                <button type="button" id="closeAfGame" class="flex-1 glass text-slate-300 text-xs font-bold py-2 rounded-xl">إغلاق</button>
+              </div>
+            </div>
+          `);
+          $('closeAfGame').onclick = closeModal;
+          $('memRestart').onclick = () => launchAdFreeGame('memory');
+          document.querySelectorAll('.mem-card').forEach(btn => {
+            btn.onclick = () => {
+              if (lock) return;
+              const c = cards[Number(btn.dataset.i)];
+              if (c.open || c.done) return;
+              c.open = true; afBeep(540, 0.05, 'triangle');
+              flipped.push(c);
+              renderMem();
+              if (flipped.length === 2) {
+                moves++; lock = true;
+                const [a, b] = flipped;
+                if (a.ic === b.ic) {
+                  a.done = b.done = true; flipped = []; lock = false;
+                  afBeep(820, 0.12, 'triangle');
+                  renderMem();
+                  if (cards.every(x => x.done)) {
+                    setTimeout(() => { closeModal(); winRealGame('تحدي الذاكرة Pro', 25); }, 450);
+                  }
+                } else {
+                  setTimeout(() => { a.open = b.open = false; flipped = []; lock = false; renderMem(); }, 550);
+                }
+              }
+            };
+          });
+        };
+        renderMem();
+
+      } else if (type === 'connect4') {
+        const R = 6, C = 7;
+        let board = Array.from({ length: R }, () => Array(C).fill(''));
+        let turn = 'p', busy = false;
+        const dropRow = (c) => { for (let r = R - 1; r >= 0; r--) if (!board[r][c]) return r; return -1; };
+        const checkWin = (p) => {
+          const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+          for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+            if (board[r][c] !== p) continue;
+            for (const [dr, dc] of dirs) {
+              let ok = true;
+              for (let k = 1; k < 4; k++) {
+                const nr = r + dr*k, nc = c + dc*k;
+                if (nr < 0 || nr >= R || nc < 0 || nc >= C || board[nr][nc] !== p) { ok = false; break; }
+              }
+              if (ok) return true;
+            }
+          }
+          return false;
+        };
+        const aiCol = () => {
+          const valid = [];
+          for (let c = 0; c < C; c++) if (dropRow(c) >= 0) valid.push(c);
+          if (!valid.length) return -1;
+          for (const c of valid) { const r = dropRow(c); board[r][c] = 'a'; const w = checkWin('a'); board[r][c] = ''; if (w) return c; }
+          for (const c of valid) { const r = dropRow(c); board[r][c] = 'p'; const w = checkWin('p'); board[r][c] = ''; if (w) return c; }
+          return valid.includes(3) && Math.random() < 0.5 ? 3 : valid[Math.floor(Math.random()*valid.length)];
+        };
+        const renderC4 = (msg = 'اضغط على أي عمود لإسقاط قطعتك الصفراء') => {
+          openModal(`
+            <div class="text-center space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-white">أربع في صف Pro</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">+30 PT</span>
+              </div>
+              <p class="text-[11px] font-bold text-amber-300">${msg}</p>
+              <div class="grid grid-cols-7 gap-1 p-2 rounded-2xl bg-indigo-950 border border-indigo-400/30 max-w-[294px] mx-auto" dir="ltr">
+                ${board.map((row, r) => row.map((v, c) => `
+                  <button type="button" class="c4-cell w-9 h-9 rounded-full transition border ${v==='p' ? 'bg-amber-400 border-amber-200 shadow-inner' : v==='a' ? 'bg-rose-500 border-rose-300' : 'bg-slate-950/90 border-slate-800 hover:border-amber-400/60'}" data-c="${c}"></button>
+                `).join('')).join('')}
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="c4Restart" class="flex-1 bg-violet-500/25 text-violet-200 text-xs font-bold py-2 rounded-xl">جولة جديدة</button>
+                <button type="button" id="closeAfGame" class="flex-1 glass text-slate-300 text-xs font-bold py-2 rounded-xl">إغلاق</button>
+              </div>
+            </div>
+          `);
+          $('closeAfGame').onclick = closeModal;
+          $('c4Restart').onclick = () => launchAdFreeGame('connect4');
+          document.querySelectorAll('.c4-cell').forEach(btn => {
+            btn.onclick = () => {
+              if (busy || turn !== 'p') return;
+              const c = Number(btn.dataset.c);
+              const r = dropRow(c);
+              if (r < 0) return;
+              board[r][c] = 'p'; afBeep(520, 0.06, 'triangle');
+              if (checkWin('p')) { afBeep(880, 0.2, 'triangle'); renderC4('مبروك! فزت بـ 4 في صف 🎉'); return setTimeout(() => { closeModal(); winRealGame('أربع في صف Pro', 30); }, 650); }
+              turn = 'a'; busy = true; renderC4('دور الهاتف...');
+              setTimeout(() => {
+                const ac = aiCol();
+                if (ac < 0) { busy = false; return renderC4('تعادل! ابدأ جولة جديدة'); }
+                board[dropRow(ac)][ac] = 'a'; afBeep(360, 0.06, 'sine');
+                if (checkWin('a')) { busy = false; afBeep(180, 0.2, 'sawtooth', 0.07); return renderC4('فاز الهاتف — حاول مجدداً!'); }
+                turn = 'p'; busy = false; renderC4('دورك الآن!');
+              }, 380);
+            };
+          });
+        };
+        renderC4();
       }
     }
 
@@ -1628,6 +1877,141 @@
       const af = e.target.closest('.adfree-game-btn');
       if (af) launchAdFreeGame(af.dataset.afgame);
     });
+
+  
+
+  
+    // ============ GROWTH (REFERRAL + DAILY STREAK) & SUSTAINABILITY ENGINE ============
+    const STREAK_REWARDS = [10, 15, 20, 25, 30, 40, 60];
+    const MAX_DAILY_REFERRALS = 5;
+    let growthState = {
+      refCode: 'PT-' + Math.floor(1000 + Math.random() * 9000),
+      streakDay: 0,
+      streakLastDay: '',
+      refDay: todayKey,
+      refCountToday: 0
+    };
+    try {
+      const sg = JSON.parse(localStorage.getItem('point_v3_growth') || 'null');
+      if (sg && sg.refCode) {
+        growthState = Object.assign(growthState, sg);
+        if (growthState.refDay !== todayKey) { growthState.refDay = todayKey; growthState.refCountToday = 0; }
+      }
+    } catch (_) {}
+    const saveGrowth = () => {
+      try { localStorage.setItem('point_v3_growth', JSON.stringify(growthState)); } catch (_) {}
+    };
+
+    function renderStreak() {
+      const row = $('streakDaysRow');
+      const btn = $('btnClaimStreak');
+      const sub = $('streakSubtitle');
+      if (!row || !btn) return;
+      const claimedToday = growthState.streakLastDay === todayKey;
+      const activeDay = claimedToday ? growthState.streakDay : Math.min(7, growthState.streakDay + 1);
+      row.innerHTML = STREAK_REWARDS.map((pts, i) => {
+        const d = i + 1;
+        const done = d <= growthState.streakDay;
+        const next = !claimedToday && d === activeDay;
+        return `<div class="rounded-xl py-1.5 px-0.5 border text-[9px] font-bold ${done ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : next ? 'bg-amber-400/20 border-amber-400 text-amber-200' : 'bg-slate-950/60 border-slate-800 text-slate-500'}">
+          <div>ي${d}</div>
+          <div class="mt-0.5">+${pts}</div>
+        </div>`;
+      }).join('');
+      btn.textContent = claimedToday ? 'تم ✓' : `+${STREAK_REWARDS[Math.max(0, activeDay - 1)]} PT`;
+      btn.disabled = claimedToday;
+      btn.style.opacity = claimedToday ? '0.55' : '1';
+      if (sub) sub.textContent = claimedToday
+        ? `ممتاز! سلسلتك الحالية: ${growthState.streakDay} يوم متتالي`
+        : `اليوم ${activeDay} من 7 — التزام يومي بدون انقطاع`;
+    }
+
+    if ($('btnClaimStreak')) {
+      $('btnClaimStreak').addEventListener('click', () => {
+        if (growthState.streakLastDay === todayKey) return showToast('استلمت مكافأة السلسلة لهذا اليوم!');
+        const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        if (growthState.streakLastDay === yest && growthState.streakDay < 7) growthState.streakDay++;
+        else growthState.streakDay = 1;
+        growthState.streakLastDay = todayKey;
+        const reward = STREAK_REWARDS[growthState.streakDay - 1] || 10;
+        state.points += reward;
+        addTx(`سلسلة يومية (اليوم ${growthState.streakDay})`, `+${reward} PT`, 'in');
+        saveGrowth(); saveState(); renderBalances(); renderTx(); renderStreak();
+        showToast(`رائع! +${reward} PT من سلسلتك اليومية 🔥`);
+      });
+    }
+
+    function renderReferralUI() {
+      if ($('myRefCode')) $('myRefCode').textContent = growthState.refCode;
+      if ($('refDailyCount')) $('refDailyCount').textContent = String(growthState.refCountToday);
+    }
+    if ($('btnShareInvite')) {
+      $('btnShareInvite').addEventListener('click', async () => {
+        const text = `انضم معي إلى تطبيق بوينت (Point App) واستخدم كود الدعوة ${growthState.refCode}: https://salmansamer827-cmyk.github.io/point-app/`;
+        if (navigator.share) {
+          try { await navigator.share({ title: 'Point App', text }); return; } catch (_) {}
+        }
+        try { await navigator.clipboard.writeText(text); } catch (_) {}
+        showToast('تم نسخ رابط الدعوة لمشاركته!');
+      });
+    }
+    if ($('btnDemoAddRef')) {
+      $('btnDemoAddRef').addEventListener('click', () => {
+        if (growthState.refCountToday >= MAX_DAILY_REFERRALS) {
+          return showToast('تم بلوغ السقف اليومي الآمن للإحالات (5/5) لحماية ميزانية التطبيق', true);
+        }
+        growthState.refCountToday++;
+        state.points += 25;
+        addTx(`إحالة صديق (${growthState.refCountToday}/5 اليوم)`, '+25 PT', 'in');
+        saveGrowth(); saveState(); renderBalances(); renderTx(); renderReferralUI();
+        showToast('تم تسجيل الإحالة وإضافة +25 PT!');
+      });
+    }
+
+    function updateSustainabilityCalc() {
+      if (!$('susUsers')) return;
+      const users = Number($('susUsers').value) || 0;
+      const arpu = Number($('susArpu').value) || 0;
+      const ratio = Number($('susRatio').value) || 25;
+      const totalRev = users * arpu;
+      const poolCap = totalRev * (ratio / 100);
+      const net = totalRev - poolCap;
+      $('susUsersVal').textContent = users.toLocaleString('en-US');
+      $('susArpuVal').textContent = '$' + arpu.toFixed(2);
+      $('susRatioVal').textContent = ratio + '%';
+      $('susTotalRev').textContent = '$' + totalRev.toFixed(1).replace(/\.0$/, '');
+      $('susPoolCap').textContent = '$' + poolCap.toFixed(1).replace(/\.0$/, '');
+      $('susNetProfit').textContent = '$' + net.toFixed(1).replace(/\.0$/, '');
+      const badge = $('susStatusBadge');
+      if (ratio <= 35) {
+        badge.textContent = 'مستدام ✅';
+        badge.className = 'text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold';
+      } else if (ratio <= 60) {
+        badge.textContent = 'متوسط ⚠️';
+        badge.className = 'text-[9px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold';
+      } else {
+        badge.textContent = 'خطر مالي ⛔';
+        badge.className = 'text-[9px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold';
+      }
+    }
+    ['susUsers', 'susArpu', 'susRatio'].forEach(id => {
+      if ($(id)) $(id).addEventListener('input', updateSustainabilityCalc);
+    });
+
+    if ($('btnOptionalRewardAd')) {
+      $('btnOptionalRewardAd').addEventListener('click', () => {
+        showAdMobRewarded(() => {
+          state.points += 15;
+          addTx('إعلان دعم اختياري', '+15 PT', 'in');
+          saveState(); renderBalances(); renderTx();
+          showToast('شكراً لدعمك! حصلت على +15 PT');
+        });
+      });
+    }
+
+    renderStreak();
+    renderReferralUI();
+    updateSustainabilityCalc();
 
   </script>
 </body>
