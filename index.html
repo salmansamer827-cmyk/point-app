@@ -37,7 +37,7 @@
         overflow: hidden;
       }
     }
-    .scroll-area { flex: 1; overflow-y: auto; padding-bottom: 92px; scrollbar-width: none; }
+    .scroll-area { flex: 1; overflow-y: auto; padding-bottom: 165px; scrollbar-width: none; }
     .scroll-area::-webkit-scrollbar { display: none; }
     .glass {
       background: rgba(30, 41, 59, 0.58);
@@ -939,7 +939,7 @@
           adId: ADMOB_CONFIG.bannerId,
           adSize: 'ADAPTIVE_BANNER',
           position: 'BOTTOM_CENTER',
-          margin: 72,
+          margin: 82,
           isTesting: ADMOB_CONFIG.testing
         });
       } catch (e) {
@@ -1027,12 +1027,24 @@
       if (activeAudioCtx) { try { activeAudioCtx.close(); } catch (_) {} activeAudioCtx = null; }
     }
 
+    function parseYouTubeId(url) {
+      if (!url) return null;
+      const m = String(url).trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
     function openVoiceRoom(roomId) {
       const room = voiceRooms.find(r => r.id === roomId) || voiceRooms[0];
       if (!room) return;
+      if (!Array.isArray(room.songs)) room.songs = [];
+      if (!Array.isArray(room.videos)) room.videos = [];
+
       let mySeat = -1;
       let micOn = false;
       let handRaised = false;
+      let activeTab = 'mics';
+      let currentSong = null;
+      let currentVideo = null;
       const logs = [`دخلت إلى «${room.title}»`];
 
       const seats = Array.from({ length: room.seatsCount }, (_, idx) => {
@@ -1047,41 +1059,45 @@
         if (box) box.innerHTML = logs.map(l => `<p class="text-[10px] text-slate-300 leading-tight">• ${l}</p>`).join('');
       }
 
+      const ROOM_GAMES = [
+        { id: 'g2048', name: '2048 الذهبية Pro', icon: '🧩', reward: '+35 PT' },
+        { id: 'connect4', name: 'أربع في صف Pro', icon: '🔴', reward: '+30 PT' },
+        { id: 'tictactoe', name: 'إكس أو الذكية Pro', icon: '❌', reward: '+10–35 PT' },
+        { id: 'catcher', name: 'صائد العملات Pro', icon: '🪙', reward: '+30 PT' },
+        { id: 'dodge', name: 'تفادي الكويكبات Pro', icon: '🚀', reward: '+30 PT' },
+        { id: 'memory', name: 'تحدي الذاكرة Pro', icon: '🧠', reward: '+25 PT' }
+      ];
+
       function renderRoomModal() {
-        const seatHtml = seats.map((s, idx) => {
-          if (s) {
-            const speaking = (s.isMe && micOn) || (!s.isMe && idx === 0);
+        const tabBtn = (id, label) =>
+          `<button type="button" class="vr-tab py-1.5 rounded-xl text-[11px] font-extrabold transition ${activeTab === id ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'text-slate-400 border border-transparent'}" data-vrtab="${id}">${label}</button>`;
+
+        let bodyHtml = '';
+
+        if (activeTab === 'mics') {
+          const seatHtml = seats.map((s, idx) => {
+            if (s) {
+              const speaking = (s.isMe && micOn) || (!s.isMe && idx === 0);
+              return `
+                <button type="button" class="vr-seat glass rounded-2xl p-2 flex flex-col items-center gap-1 border ${s.isMe ? 'border-amber-400/80 bg-amber-500/10' : (speaking ? 'border-emerald-400/60' : 'border-slate-700/70')}" data-seat="${idx}">
+                  <div class="relative w-11 h-11 rounded-full ${s.isHost ? 'bg-amber-500/20 text-amber-300' : (s.isMe ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-200')} flex items-center justify-center text-lg font-bold">
+                    ${s.isHost ? '👑' : (s.isMe ? '🎙️' : '🧑')}
+                    ${speaking ? '<span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-950 animate-pulse"></span>' : ''}
+                  </div>
+                  <span class="text-[10px] font-bold text-white truncate max-w-[68px]">${s.name}</span>
+                  <span class="text-[9px] text-slate-400">${s.isHost ? 'مضيف' : (s.isMe ? (micOn ? 'يتحدث' : 'مكتوم') : 'مايك ' + (idx + 1))}</span>
+                </button>`;
+            }
             return `
-              <button type="button" class="vr-seat glass rounded-2xl p-2 flex flex-col items-center gap-1 border ${s.isMe ? 'border-amber-400/80 bg-amber-500/10' : (speaking ? 'border-emerald-400/60' : 'border-slate-700/70')}" data-seat="${idx}">
-                <div class="relative w-11 h-11 rounded-full ${s.isHost ? 'bg-amber-500/20 text-amber-300' : (s.isMe ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-200')} flex items-center justify-center text-lg font-bold">
-                  ${s.isHost ? '👑' : (s.isMe ? '🎙️' : '🧑')}
-                  ${speaking ? '<span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-950 animate-pulse"></span>' : ''}
-                </div>
-                <span class="text-[10px] font-bold text-white truncate max-w-[68px]">${s.name}</span>
-                <span class="text-[9px] text-slate-400">${s.isHost ? 'مضيف' : (s.isMe ? (micOn ? 'يتحدث' : 'مكتوم') : 'مايك ' + (idx + 1))}</span>
+              <button type="button" class="vr-seat rounded-2xl p-2 flex flex-col items-center justify-center gap-1 border border-dashed border-slate-700 hover:border-emerald-400/60 bg-slate-900/40 min-h-[82px]" data-seat="${idx}">
+                <span class="text-slate-400 text-base">🎙️</span>
+                <span class="text-[10px] font-bold text-slate-400">مايك ${idx + 1}</span>
+                <span class="text-[9px] text-emerald-300">اصعد</span>
               </button>`;
-          }
-          return `
-            <button type="button" class="vr-seat rounded-2xl p-2 flex flex-col items-center justify-center gap-1 border border-dashed border-slate-700 hover:border-emerald-400/60 bg-slate-900/40 min-h-[82px]" data-seat="${idx}">
-              <span class="text-slate-400 text-base">🎙️</span>
-              <span class="text-[10px] font-bold text-slate-400">مايك ${idx + 1}</span>
-              <span class="text-[9px] text-emerald-300">اصعد</span>
-            </button>`;
-        }).join('');
+          }).join('');
 
-        openModal(`
-          <div class="space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="inline-flex items-center gap-1.5 bg-rose-500/20 text-rose-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-1">مباشر • ${room.listeners + (mySeat >= 0 ? 1 : 0)} مستمع</div>
-                <h3 class="text-sm font-extrabold text-white">${room.title}</h3>
-                <p class="text-[10px] text-slate-400">${room.topic}</p>
-              </div>
-              <button type="button" id="closeRoomBtn" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold px-3 py-1.5 rounded-xl">مغادرة</button>
-            </div>
-
+          bodyHtml = `
             <div class="grid grid-cols-3 gap-2">${seatHtml}</div>
-
             <div class="glass rounded-xl p-2 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] text-slate-400">مستوى الصوت:</span>
@@ -1089,94 +1105,304 @@
               </div>
               <span class="text-[10px] font-bold ${micOn ? 'text-emerald-300' : 'text-slate-400'}">${mySeat >= 0 ? (micOn ? 'المايك مفتوح' : 'المايك مكتوم') : 'مستمع'}</span>
             </div>
-
             <div id="vrLogs" class="glass rounded-xl p-2 space-y-1 max-h-20 overflow-y-auto">
               ${logs.map(l => `<p class="text-[10px] text-slate-300 leading-tight">• ${l}</p>`).join('')}
             </div>
-
             <div class="grid grid-cols-3 gap-2">
               <button type="button" id="vrMicBtn" class="py-2.5 rounded-xl text-[11px] font-extrabold ${micOn ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-white border border-slate-700'}">${micOn ? '🎙️ كتم' : '🔇 فتح المايك'}</button>
               <button type="button" id="vrHandBtn" class="py-2.5 rounded-xl text-[11px] font-extrabold ${handRaised ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-300 border border-slate-700'}">✋ ${handRaised ? 'تم الرفع' : 'رفع اليد'}</button>
               <button type="button" id="vrReactBtn" class="py-2.5 rounded-xl text-[11px] font-extrabold bg-slate-800 text-pink-300 border border-slate-700">🔥 تفاعل</button>
             </div>
+          `;
+        } else if (activeTab === 'games') {
+          bodyHtml = `
+            <div class="space-y-2">
+              <p class="text-[10px] text-slate-400 text-center">اختر لعبة لفتحها فوراً داخل الغرفة وكسب نقاط <b class="text-emerald-300">PT</b> (بدون إعلانات):</p>
+              <div class="grid grid-cols-2 gap-2">
+                ${ROOM_GAMES.map(g => `
+                  <button type="button" class="vr-launch-game glass rounded-2xl p-3 text-right border border-slate-700/80 hover:border-amber-400/60 transition active:scale-[0.98]" data-game="${g.id}">
+                    <div class="text-xl mb-1">${g.icon}</div>
+                    <p class="text-[11px] font-extrabold text-white">${g.name}</p>
+                    <p class="text-[9px] text-emerald-300 font-bold mt-0.5">${g.reward} • فورية</p>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (activeTab === 'music') {
+          const songRows = room.songs.length
+            ? room.songs.map((s, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-slate-950/70 rounded-xl px-2.5 py-2 border border-slate-800">
+                  <button type="button" class="vr-play-song text-right flex-1 min-w-0" data-idx="${idx}">
+                    <p class="text-[11px] font-bold text-white truncate">🎵 ${s.title}</p>
+                    <p class="text-[9px] text-slate-400 truncate">${s.isLocal ? 'ملف من جهازك' : 'رابط مباشر'}</p>
+                  </button>
+                  <button type="button" class="vr-del-song text-[10px] text-rose-400 font-bold px-2 py-1" data-idx="${idx}">حذف</button>
+                </div>
+              `).join('')
+            : `<p class="text-[10px] text-slate-400 text-center py-2">لا توجد أغاني مضافة في هذه الغرفة بعد.</p>`;
+
+          bodyHtml = `
+            <div class="space-y-2.5">
+              ${currentSong ? `
+                <div class="glass rounded-2xl p-2.5 border border-emerald-400/40 space-y-1.5">
+                  <p class="text-[11px] font-extrabold text-emerald-300 truncate">▶️ يعمل الآن: ${currentSong.title}</p>
+                  <audio controls autoplay class="w-full h-9" src="${currentSong.url}"></audio>
+                </div>
+              ` : ''}
+              <div class="glass rounded-2xl p-2.5 space-y-2">
+                <input id="vrSongTitle" type="text" placeholder="اسم الأغنية أو المقطع" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] text-white focus:outline-none focus:border-amber-400" />
+                <input id="vrSongUrl" type="url" placeholder="رابط صوت مباشر (.mp3 / .m4a)" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] text-white focus:outline-none focus:border-amber-400" />
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="vrAddSongUrl" class="bg-amber-400 text-slate-950 font-extrabold text-[11px] py-2 rounded-xl">+ إضافة رابط</button>
+                  <label class="cursor-pointer bg-slate-800 border border-slate-700 text-emerald-300 font-extrabold text-[11px] py-2 rounded-xl text-center">
+                    📁 من جهازي
+                    <input id="vrSongFile" type="file" accept="audio/*" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div class="space-y-1.5 max-h-36 overflow-y-auto">${songRows}</div>
+            </div>
+          `;
+        } else if (activeTab === 'video') {
+          const vidRows = room.videos.length
+            ? room.videos.map((v, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-slate-950/70 rounded-xl px-2.5 py-2 border border-slate-800">
+                  <button type="button" class="vr-play-vid text-right flex-1 min-w-0" data-idx="${idx}">
+                    <p class="text-[11px] font-bold text-white truncate">${v.ytId ? '📺' : '🎬'} ${v.title}</p>
+                    <p class="text-[9px] text-slate-400 truncate">${v.ytId ? 'فيديو / أغنية فيديو YouTube' : (v.isLocal ? 'فيديو من جهازك' : 'رابط فيديو مباشر')}</p>
+                  </button>
+                  <button type="button" class="vr-del-vid text-[10px] text-rose-400 font-bold px-2 py-1" data-idx="${idx}">حذف</button>
+                </div>
+              `).join('')
+            : `<p class="text-[10px] text-slate-400 text-center py-2">أضف رابط فيديو يوتيوب أو أغنية فيديو أو اختر فيديو من جهازك.</p>`;
+
+          let playerHtml = '';
+          if (currentVideo) {
+            if (currentVideo.ytId) {
+              playerHtml = `
+                <div class="glass rounded-2xl p-2 border border-rose-500/40 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-[11px] font-extrabold text-white truncate">▶️ ${currentVideo.title}</p>
+                    <a href="https://www.youtube.com/watch?v=${currentVideo.ytId}" target="_blank" rel="noopener" class="text-[9px] text-amber-300 font-bold shrink-0">فتح في YouTube</a>
+                  </div>
+                  <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
+                    <iframe class="w-full h-full" src="https://www.youtube.com/embed/${currentVideo.ytId}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                  </div>
+                </div>`;
+            } else {
+              playerHtml = `
+                <div class="glass rounded-2xl p-2 border border-cyan-500/40 space-y-1.5">
+                  <p class="text-[11px] font-extrabold text-white truncate">▶️ ${currentVideo.title}</p>
+                  <video controls autoplay playsinline class="w-full rounded-xl bg-black max-h-48" src="${currentVideo.url}"></video>
+                </div>`;
+            }
+          }
+
+          bodyHtml = `
+            <div class="space-y-2.5">
+              ${playerHtml}
+              <div class="glass rounded-2xl p-2.5 space-y-2">
+                <input id="vrVidTitle" type="text" placeholder="عنوان الفيديو أو أغنية الفيديو" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] text-white focus:outline-none focus:border-cyan-400" />
+                <input id="vrVidUrl" type="url" placeholder="رابط YouTube أو رابط فيديو مباشر (.mp4)" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-[11px] text-white focus:outline-none focus:border-cyan-400" />
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="vrAddVidUrl" class="bg-cyan-400 text-slate-950 font-extrabold text-[11px] py-2 rounded-xl">+ تشغيل وإضافة</button>
+                  <label class="cursor-pointer bg-slate-800 border border-slate-700 text-pink-300 font-extrabold text-[11px] py-2 rounded-xl text-center">
+                    🎬 فيديو من جهازي
+                    <input id="vrVidFile" type="file" accept="video/*" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div class="space-y-1.5 max-h-32 overflow-y-auto">${vidRows}</div>
+            </div>
+          `;
+        }
+
+        openModal(`
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="inline-flex items-center gap-1.5 bg-rose-500/20 text-rose-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-1">مباشر • ${room.listeners + (mySeat >= 0 ? 1 : 0)} مستمع</div>
+                <h3 class="text-sm font-extrabold text-white truncate">${room.title}</h3>
+                <p class="text-[10px] text-slate-400 truncate">${room.topic}</p>
+              </div>
+              <button type="button" id="closeRoomBtn" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold px-3 py-1.5 rounded-xl shrink-0">مغادرة</button>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1 bg-slate-950/80 p-1 rounded-2xl border border-slate-800">
+              ${tabBtn('mics', '🎙️ مايك')}
+              ${tabBtn('games', '🎮 ألعاب')}
+              ${tabBtn('music', '🎵 أغاني')}
+              ${tabBtn('video', '📺 فيديو')}
+            </div>
+
+            ${bodyHtml}
           </div>
         `);
 
         $('closeRoomBtn').onclick = () => { stopLocalMic(); closeModal(); };
 
-        document.querySelectorAll('.vr-seat').forEach(btn => {
+        document.querySelectorAll('.vr-tab').forEach(btn => {
           btn.onclick = () => {
-            const idx = Number(btn.dataset.seat);
-            if (seats[idx] && seats[idx].isMe) {
-              seats[idx] = null; mySeat = -1; micOn = false; stopLocalMic();
-              addLog('نزلت من المايك');
-              renderRoomModal();
-            } else if (!seats[idx]) {
-              if (mySeat >= 0) seats[mySeat] = null;
-              seats[idx] = { name: 'أنت', isHost: false, isMe: true };
-              mySeat = idx;
-              addLog(`صعدت على مايك ${idx + 1}`);
-              renderRoomModal();
-            } else {
-              showToast(`هذا المايك مشغول بواسطة ${seats[idx].name}`);
-            }
+            activeTab = btn.dataset.vrtab;
+            renderRoomModal();
           };
         });
 
-        $('vrMicBtn').onclick = async () => {
-          if (mySeat < 0) {
-            const emptyIdx = seats.findIndex(s => !s);
-            if (emptyIdx < 0) return showToast('كل المايكات مشغولة حالياً');
-            seats[emptyIdx] = { name: 'أنت', isHost: false, isMe: true };
-            mySeat = emptyIdx;
-            addLog(`صعدت على مايك ${emptyIdx + 1}`);
-          }
-          if (micOn) {
-            micOn = false; stopLocalMic();
-            addLog('قمت بكتم المايك');
-            renderRoomModal();
-            return;
-          }
-          micOn = true;
-          addLog('تم فتح المايك');
-          renderRoomModal();
-          try {
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-              activeMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-              const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              activeAudioCtx = new AudioCtx();
-              const src = activeAudioCtx.createMediaStreamSource(activeMicStream);
-              const analyser = activeAudioCtx.createAnalyser();
-              analyser.fftSize = 256;
-              src.connect(analyser);
-              const data = new Uint8Array(analyser.frequencyBinCount);
-              const tick = () => {
-                if (!micOn) return;
-                analyser.getByteFrequencyData(data);
-                const avg = data.reduce((a, b) => a + b, 0) / data.length;
-                const bar = $('vrLevelBar');
-                if (bar) bar.style.width = Math.min(100, Math.round(avg * 2.2)) + '%';
-                activeMeterId = requestAnimationFrame(tick);
-              };
-              tick();
+        if (activeTab === 'mics') {
+          document.querySelectorAll('.vr-seat').forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.seat);
+              if (seats[idx] && seats[idx].isMe) {
+                seats[idx] = null; mySeat = -1; micOn = false; stopLocalMic();
+                addLog('نزلت من المايك');
+                renderRoomModal();
+              } else if (!seats[idx]) {
+                if (mySeat >= 0) seats[mySeat] = null;
+                seats[idx] = { name: 'أنت', isHost: false, isMe: true };
+                mySeat = idx;
+                addLog(`صعدت على مايك ${idx + 1}`);
+                renderRoomModal();
+              } else {
+                showToast(`هذا المايك مشغول بواسطة ${seats[idx].name}`);
+              }
+            };
+          });
+
+          $('vrMicBtn').onclick = async () => {
+            if (mySeat < 0) {
+              const emptyIdx = seats.findIndex(s => !s);
+              if (emptyIdx < 0) return showToast('كل المايكات مشغولة حالياً');
+              seats[emptyIdx] = { name: 'أنت', isHost: false, isMe: true };
+              mySeat = emptyIdx;
+              addLog(`صعدت على مايك ${emptyIdx + 1}`);
             }
-          } catch (_) {
-            showToast('تعذّر الوصول للمايك الحقيقي — يعمل الآن بوضع المعاينة');
-          }
-        };
+            if (micOn) {
+              micOn = false; stopLocalMic();
+              addLog('قمت بكتم المايك');
+              renderRoomModal();
+              return;
+            }
+            micOn = true;
+            addLog('تم فتح المايك');
+            renderRoomModal();
+            try {
+              if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                activeMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                activeAudioCtx = new AudioCtx();
+                const src = activeAudioCtx.createMediaStreamSource(activeMicStream);
+                const analyser = activeAudioCtx.createAnalyser();
+                analyser.fftSize = 256;
+                src.connect(analyser);
+                const data = new Uint8Array(analyser.frequencyBinCount);
+                const tick = () => {
+                  if (!micOn) return;
+                  analyser.getByteFrequencyData(data);
+                  const avg = data.reduce((a, b) => a + b, 0) / data.length;
+                  const bar = $('vrLevelBar');
+                  if (bar) bar.style.width = Math.min(100, Math.round(avg * 2.2)) + '%';
+                  activeMeterId = requestAnimationFrame(tick);
+                };
+                tick();
+              }
+            } catch (_) {
+              showToast('تعذّر الوصول للمايك الحقيقي — يعمل الآن بوضع المعاينة');
+            }
+          };
 
-        $('vrHandBtn').onclick = () => {
-          handRaised = !handRaised;
-          addLog(handRaised ? 'رفعت يدك لطلب الكلمة' : 'أنزلت يدك');
-          renderRoomModal();
-        };
+          $('vrHandBtn').onclick = () => {
+            handRaised = !handRaised;
+            addLog(handRaised ? 'رفعت يدك لطلب الكلمة' : 'أنزلت يدك');
+            renderRoomModal();
+          };
 
-        $('vrReactBtn').onclick = () => {
-          const emojis = ['🔥', '👏', '❤️', '👑', '🎉'];
-          const pick = emojis[Math.floor(Math.random() * emojis.length)];
-          addLog(`أرسلت تفاعل ${pick}`);
-          showToast(`تم إرسال ${pick}`);
-        };
+          $('vrReactBtn').onclick = () => {
+            const emojis = ['🔥', '👏', '❤️', '👑', '🎉'];
+            const pick = emojis[Math.floor(Math.random() * emojis.length)];
+            addLog(`أرسلت تفاعل ${pick}`);
+            showToast(`تم إرسال ${pick}`);
+          };
+        } else if (activeTab === 'games') {
+          document.querySelectorAll('.vr-launch-game').forEach(btn => {
+            btn.onclick = () => {
+              const gId = btn.dataset.game;
+              stopLocalMic();
+              launchAdFreeGame(gId);
+            };
+          });
+        } else if (activeTab === 'music') {
+          $('vrAddSongUrl').onclick = () => {
+            const url = ($('vrSongUrl').value || '').trim();
+            if (!url) return showToast('أدخل رابط الأغنية أولاً', true);
+            const title = ($('vrSongTitle').value || '').trim() || 'أغنية مضافة';
+            const item = { title, url, isLocal: false };
+            room.songs.unshift(item);
+            currentSong = item;
+            saveVoiceRooms();
+            addLog(`أضفت أغنية: ${title}`);
+            renderRoomModal();
+          };
+          $('vrSongFile').onchange = (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const title = ($('vrSongTitle').value || '').trim() || file.name.replace(/\.[^.]+$/, '');
+            const item = { title, url, isLocal: true };
+            room.songs.unshift(item);
+            currentSong = item;
+            addLog(`تشغيل أغنية من جهازك: ${title}`);
+            renderRoomModal();
+          };
+          document.querySelectorAll('.vr-play-song').forEach(btn => {
+            btn.onclick = () => { currentSong = room.songs[Number(btn.dataset.idx)]; renderRoomModal(); };
+          });
+          document.querySelectorAll('.vr-del-song').forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.idx);
+              if (currentSong === room.songs[idx]) currentSong = null;
+              room.songs.splice(idx, 1);
+              saveVoiceRooms();
+              renderRoomModal();
+            };
+          });
+        } else if (activeTab === 'video') {
+          $('vrAddVidUrl').onclick = () => {
+            const url = ($('vrVidUrl').value || '').trim();
+            if (!url) return showToast('أدخل رابط يوتيوب أو فيديو مباشر', true);
+            const ytId = parseYouTubeId(url);
+            const title = ($('vrVidTitle').value || '').trim() || (ytId ? 'فيديو يوتيوب' : 'فيديو مباشر');
+            const item = { title, url, ytId: ytId || null, isLocal: false };
+            room.videos.unshift(item);
+            currentVideo = item;
+            saveVoiceRooms();
+            addLog(`تشغيل فيديو: ${title}`);
+            renderRoomModal();
+          };
+          $('vrVidFile').onchange = (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const title = ($('vrVidTitle').value || '').trim() || file.name.replace(/\.[^.]+$/, '');
+            const item = { title, url, ytId: null, isLocal: true };
+            room.videos.unshift(item);
+            currentVideo = item;
+            addLog(`تشغيل فيديو من جهازك: ${title}`);
+            renderRoomModal();
+          };
+          document.querySelectorAll('.vr-play-vid').forEach(btn => {
+            btn.onclick = () => { currentVideo = room.videos[Number(btn.dataset.idx)]; renderRoomModal(); };
+          });
+          document.querySelectorAll('.vr-del-vid').forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.idx);
+              if (currentVideo === room.videos[idx]) currentVideo = null;
+              room.videos.splice(idx, 1);
+              saveVoiceRooms();
+              renderRoomModal();
+            };
+          });
+        }
       }
 
       renderRoomModal();
