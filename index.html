@@ -566,7 +566,7 @@
       }
     } catch (e) {}
 
-    const saveState = () => {
+    let saveState = () => {
       try {
         localStorage.setItem('point_v3_state', JSON.stringify({
           points: Math.max(0, Math.floor(state.points)),
@@ -630,7 +630,7 @@
 
     let savedVouchers = [];
     try { savedVouchers = JSON.parse(localStorage.getItem('point_v3_vouchers') || '[]'); } catch (_) {}
-    const saveVouchers = () => { try { localStorage.setItem('point_v3_vouchers', JSON.stringify(savedVouchers.slice(0, 20))); } catch (_) {} };
+    let saveVouchers = () => { try { localStorage.setItem('point_v3_vouchers', JSON.stringify(savedVouchers.slice(0, 20))); } catch (_) {} };
 
     function renderVouchers() {
       const box = $('myVouchersBox');
