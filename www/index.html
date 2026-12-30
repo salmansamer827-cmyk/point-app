@@ -91,7 +91,7 @@
         </button>
         <div class="glass px-2.5 py-1.5 rounded-xl text-xs font-bold text-emerald-300 flex items-center gap-1">
           <i data-lucide="coins" class="w-3.5 h-3.5"></i>
-          <span id="headerPoints">1,250</span>
+          <span id="headerPoints">0</span>
         </div>
       </div>
     </header>
@@ -106,7 +106,7 @@
             <div>
               <p class="text-xs text-slate-200/80">رصيد نقاطك المتاح</p>
               <div class="flex items-baseline gap-2 mt-1">
-                <span id="homePoints" class="text-3xl font-extrabold text-white">1,250</span>
+                <span id="homePoints" class="text-3xl font-extrabold text-white">0</span>
                 <span class="text-xs text-emerald-300 font-bold">نقطة</span>
               </div>
               <p class="text-[11px] text-slate-200 mt-1">قابلة للاستبدال بقسائم ومكافآت داخل المتجر</p>
@@ -195,16 +195,15 @@
 
         <!-- Smooth category pills -->
         <div class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar">
-          <button type="button" class="gm-filter active px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 shrink-0 transition" data-gcat="all">الكل (5)</button>
-          <button type="button" class="gm-filter px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-900/90 text-slate-300 border border-slate-700/80 shrink-0 transition" data-gcat="ludo">اللودو</button>
-          <button type="button" class="gm-filter px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-900/90 text-slate-300 border border-slate-700/80 shrink-0 transition" data-gcat="chess">الشطرنج</button>
-          <button type="button" class="gm-filter px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-900/90 text-slate-300 border border-slate-700/80 shrink-0 transition" data-gcat="board">الطاولي والدومينة</button>
+          <button type="button" class="gm-filter active px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 shrink-0 transition" data-gcat="all">الكل (8)</button>
+          <button type="button" class="gm-filter px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-900/90 text-slate-300 border border-slate-700/80 shrink-0 transition" data-gcat="online">أونلاين (5)</button>
+          <button type="button" class="gm-filter px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-900/90 text-slate-300 border border-slate-700/80 shrink-0 transition" data-gcat="adfree">بدون إعلانات داخلية (3)</button>
         </div>
 
         <!-- Balanced Featured + 2x2 Grid -->
         <div id="gmGamesGrid" class="grid grid-cols-2 gap-3">
           <!-- Featured Top Card: Ludo Legend -->
-          <button type="button" class="gm-embed-btn gm-card col-span-2 rounded-2xl p-4 text-right bg-gradient-to-l from-amber-500/15 via-slate-900/95 to-slate-950 border border-amber-400/35 hover:border-amber-300/70 transition flex items-center justify-between gap-3 active:scale-[0.98]" data-gcat="ludo" data-gm-title="لودو ليجند" data-gm-url="https://html5.gamemonetize.co/jubi7s8v0430vl7hkxhtqsyqnlaa7loq/">
+          <button type="button" class="gm-embed-btn gm-card col-span-2 rounded-2xl p-4 text-right bg-gradient-to-l from-amber-500/15 via-slate-900/95 to-slate-950 border border-amber-400/35 hover:border-amber-300/70 transition flex items-center justify-between gap-3 active:scale-[0.98]" data-gcat="online" data-gm-title="لودو ليجند" data-gm-url="https://html5.gamemonetize.co/jubi7s8v0430vl7hkxhtqsyqnlaa7loq/">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shrink-0">
                 <svg class="w-8 h-8 text-slate-950" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" opacity="0.2"/><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="8.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="8.5" cy="15.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/></svg>
@@ -221,7 +220,7 @@
           </button>
 
           <!-- Ludo SuperStar -->
-          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-pink-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="ludo" data-gm-title="لودو سوبر ستار" data-gm-url="https://html5.gamemonetize.co/sx0irq55rju26xc0wp63lxig457oxq9f/">
+          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-pink-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="online" data-gm-title="لودو سوبر ستار" data-gm-url="https://html5.gamemonetize.co/sx0irq55rju26xc0wp63lxig457oxq9f/">
             <div class="flex items-center justify-between">
               <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center shadow">
                 <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
@@ -235,7 +234,7 @@
           </button>
 
           <!-- Master Chess -->
-          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-emerald-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="chess" data-gm-title="الشطرنج الاحترافي" data-gm-url="https://html5.gamemonetize.co/0j27h8fp1no93ybdnpp61khjmpgubcqb/">
+          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-emerald-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="online" data-gm-title="الشطرنج الاحترافي" data-gm-url="https://html5.gamemonetize.co/0j27h8fp1no93ybdnpp61khjmpgubcqb/">
             <div class="flex items-center justify-between">
               <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow">
                 <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M9 17h6l1-7H8l1 7z"/><path d="M10 10V6l2-2 2 2v4"/><path d="M6 21h12"/></svg>
@@ -249,7 +248,7 @@
           </button>
 
           <!-- Backgammonia -->
-          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-cyan-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="board" data-gm-title="طاولي أونلاين" data-gm-url="https://html5.gamemonetize.games/rg00fk5s40g0kstrnynctsm1mkowdm14/">
+          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-cyan-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="online" data-gm-title="طاولي أونلاين" data-gm-url="https://html5.gamemonetize.games/rg00fk5s40g0kstrnynctsm1mkowdm14/">
             <div class="flex items-center justify-between">
               <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-600 flex items-center justify-center shadow">
                 <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><path d="M6 4l1.5 6L9 4M15 4l1.5 6L18 4M6 20l1.5-6L9 20M15 20l1.5-6L18 20"/></svg>
@@ -263,7 +262,7 @@
           </button>
 
           <!-- Domino Online (fixed crisp SVG icon instead of missing glyph box!) -->
-          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-indigo-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="board" data-gm-title="دومينة أونلاين" data-gm-url="https://html5.gamemonetize.co/hmdb0w09pcrsuwnltadawpdwdc05eg3v/">
+          <button type="button" class="gm-embed-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-indigo-400/60 transition flex flex-col justify-between gap-2.5 border border-slate-700/70 active:scale-[0.98]" data-gcat="online" data-gm-title="دومينة أونلاين" data-gm-url="https://html5.gamemonetize.co/hmdb0w09pcrsuwnltadawpdwdc05eg3v/">
             <div class="flex items-center justify-between">
               <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow">
                 <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="6" y1="12" x2="18" y2="12"/><circle cx="10" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="14" cy="7" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r="1.3" fill="currentColor" stroke="none"/></svg>
@@ -275,6 +274,47 @@
               <p class="text-[10px] text-slate-400 mt-0.5">لعبة سريعة</p>
             </div>
           </button>
+          <!-- Divider label for ad-free built-in games -->
+          <div class="gm-card col-span-2 flex items-center justify-between pt-2 px-1" data-gcat="adfree">
+            <p class="text-xs font-extrabold text-emerald-300">⚡ ألعاب بدون إعلانات داخلية (سريعة وتعمل بدون إنترنت)</p>
+            <span class="text-[10px] text-slate-400 font-bold">نقاط فورية</span>
+          </div>
+
+          <!-- XO Smart -->
+          <button type="button" class="adfree-game-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-indigo-400/60 transition flex flex-col justify-between gap-2.5 border border-emerald-500/20 active:scale-[0.98]" data-gcat="adfree" data-afgame="tictactoe">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow text-white text-lg font-black">X/O</div>
+              <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">+20 PT</span>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-white">إكس أو الذكية</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">ذكاء اصطناعي • 3 مستويات</p>
+            </div>
+          </button>
+
+          <!-- Coin Catcher -->
+          <button type="button" class="adfree-game-btn gm-card glass rounded-2xl p-3.5 text-right hover:border-amber-400/60 transition flex flex-col justify-between gap-2.5 border border-emerald-500/20 active:scale-[0.98]" data-gcat="adfree" data-afgame="catcher">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center shadow text-slate-950 text-lg font-black">🪙</div>
+              <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">+30 PT</span>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-white">صائد العملات</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">تحكم باللمس • جواهر وكومبو</p>
+            </div>
+          </button>
+
+          <!-- Space Dodge -->
+          <button type="button" class="adfree-game-btn gm-card col-span-2 glass rounded-2xl p-3.5 text-right hover:border-rose-400/60 transition flex items-center justify-between gap-3 border border-emerald-500/20 active:scale-[0.98]" data-gcat="adfree" data-afgame="dodge">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-500 to-orange-600 flex items-center justify-center shadow text-white text-lg">🚀</div>
+              <div>
+                <p class="text-xs font-extrabold text-white">تفادي الكويكبات</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">تحكم باللمس • دروع ونجوم متحركة</p>
+              </div>
+            </div>
+            <span class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold shrink-0">+30 PT</span>
+          </button>
         </div>
 
         <p class="text-[10px] text-slate-400 text-center px-2 leading-relaxed">تُفتح الألعاب بملء الشاشة وباتصال مباشر مع تقليل الإعلانات داخل التطبيق لأقل حد ممكن.</p>
@@ -284,7 +324,7 @@
       <section id="view-wallet" class="view-panel space-y-4">
         <div class="rounded-2xl p-4 bg-gradient-to-br from-emerald-900/75 to-slate-900 border border-emerald-500/20">
           <p class="text-xs text-slate-300">محفظة نقاط الولاء</p>
-          <p class="text-3xl font-extrabold text-white mt-0.5"><span id="walletPoints">1,250</span> <span class="text-xs text-emerald-300">PT</span></p>
+          <p class="text-3xl font-extrabold text-white mt-0.5"><span id="walletPoints">0</span> <span class="text-xs text-emerald-300">PT</span></p>
           <p class="text-[11px] text-slate-300 mt-1">استبدل نقاطك بقسائم وهدايا ومزايا داخل التطبيق</p>
         </div>
 
@@ -449,19 +489,17 @@
   <script>
     const RING_CIRC = 527.79;
     const state = {
-      points: 1250,
+      points: 0,
       giftClaimed: false,
       seconds: 0,
       running: false,
       timerId: null,
       tasks: [
-        { id: 't1', title: 'افتح التطبيق يومياً', reward: 10, done: true },
+        { id: 't1', title: 'افتح التطبيق يومياً', reward: 10, done: false },
         { id: 't2', title: 'فز في إحدى الألعاب الحقيقية', reward: 20, done: false },
         { id: 't3', title: 'استكشف متجر المكافآت', reward: 15, done: false }
       ],
-      transactions: [
-        { id: 'tx1', title: 'مكافأة الترحيب', amount: '+50 PT', type: 'in', time: 'اليوم' }
-      ],
+      transactions: [],
       rewards: [
         { id: 'rw1', icon: '👑', title: 'شارة VIP للغرف الصوتية (7 أيام)', cost: 200, desc: 'تمييز حسابك داخل الغرف الصوتية' },
         { id: 'rw2', icon: '🎁', title: 'صندوق هدايا تفاعلي', cost: 400, desc: 'هدايا رقمية للأصدقاء داخل الدردشة' },
@@ -479,17 +517,30 @@
       ]
     };
 
+    const todayKey = new Date().toISOString().slice(0, 10);
     try {
-      const saved = JSON.parse(localStorage.getItem('point_v2_state') || 'null');
+      const saved = JSON.parse(localStorage.getItem('point_v3_state') || 'null');
       if (saved && typeof saved.points === 'number') {
-        state.points = saved.points;
-        if (Array.isArray(saved.transactions) && saved.transactions.length) state.transactions = saved.transactions;
+        state.points = Math.max(0, Math.floor(saved.points));
+        if (Array.isArray(saved.transactions)) state.transactions = saved.transactions;
+        if (saved.lastDay === todayKey) {
+          state.giftClaimed = Boolean(saved.giftClaimed);
+          if (Array.isArray(saved.doneTasks)) {
+            state.tasks.forEach(t => { if (saved.doneTasks.includes(t.id)) t.done = true; });
+          }
+        }
       }
     } catch (e) {}
 
     const saveState = () => {
       try {
-        localStorage.setItem('point_v2_state', JSON.stringify({ points: state.points, transactions: state.transactions.slice(0, 15) }));
+        localStorage.setItem('point_v3_state', JSON.stringify({
+          points: Math.max(0, Math.floor(state.points)),
+          transactions: state.transactions.slice(0, 20),
+          lastDay: todayKey,
+          giftClaimed: state.giftClaimed,
+          doneTasks: state.tasks.filter(t => t.done).map(t => t.id)
+        }));
       } catch (e) {}
     };
 
@@ -634,7 +685,7 @@
         if (task && !task.done) {
           task.done = true; state.points += task.reward;
           addTx(`مهمة: ${task.title}`, `+${task.reward} PT`, 'in');
-          renderBalances(); renderTasks(); renderTx();
+          saveState(); renderBalances(); renderTasks(); renderTx();
           showToast(`تم إضافة +${task.reward} نقطة لمحفظتك`);
         }
         return;
@@ -706,7 +757,7 @@
       if (state.giftClaimed) return showToast('لقد استلمت هديتك اليومية بالفعل!');
       state.giftClaimed = true; state.points += 30;
       addTx('هدية يومية', '+30 PT', 'in');
-      renderBalances(); renderTx();
+      saveState(); renderBalances(); renderTx();
       showToast('مبروك! حصلت على +30 نقطة');
     });
 
@@ -799,10 +850,10 @@
     }
 
     // Trigger Rewarded Ad when winning a real game
+    // Ad-free built-in games award points immediately with ZERO automatic ad popups
     const _origWinRealGame = winRealGame;
     winRealGame = function(name, reward) {
       _origWinRealGame(name, reward);
-      showAdMobRewarded(() => {});
     };
 
     // Init AdMob on Android APK load
@@ -1127,6 +1178,457 @@
         }
       };
     });
+  
+    // ============ PRO AD-FREE ARCADE ENGINE (60FPS + AUDIO + TOUCH DRAG) ============
+    let afSoundOn = true;
+    let _afCtx = null;
+    function afBeep(freq = 520, dur = 0.08, type = 'sine', vol = 0.09) {
+      if (!afSoundOn) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!_afCtx) _afCtx = new AC();
+        if (_afCtx.state === 'suspended') _afCtx.resume();
+        const o = _afCtx.createOscillator();
+        const g = _afCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, _afCtx.currentTime);
+        g.gain.setValueAtTime(vol, _afCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, _afCtx.currentTime + dur);
+        o.connect(g); g.connect(_afCtx.destination);
+        o.start(); o.stop(_afCtx.currentTime + dur);
+      } catch (_) {}
+    }
+    function afGetBest(key) {
+      try { return Number(localStorage.getItem('point_best_' + key) || 0); } catch (_) { return 0; }
+    }
+    function afSetBest(key, val) {
+      try {
+        const cur = afGetBest(key);
+        if (val > cur) { localStorage.setItem('point_best_' + key, String(val)); return val; }
+        return cur;
+      } catch (_) { return val; }
+    }
+
+    function launchAdFreeGame(type) {
+      if (type === 'tictactoe') {
+        let board = Array(9).fill('');
+        let diff = 'med'; // easy, med, pro
+        let scores = { w: 0, d: 0, l: 0 };
+        let winLine = [];
+        let busy = false;
+        const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        const findWin = (b, p) => wins.find(w => w.every(i => b[i] === p)) || null;
+
+        const minimax = (b, isMax) => {
+          if (findWin(b, 'O')) return 10;
+          if (findWin(b, 'X')) return -10;
+          if (b.every(Boolean)) return 0;
+          let best = isMax ? -Infinity : Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (b[i]) continue;
+            b[i] = isMax ? 'O' : 'X';
+            const sc = minimax(b, !isMax);
+            b[i] = '';
+            best = isMax ? Math.max(best, sc) : Math.min(best, sc);
+          }
+          return best;
+        };
+
+        const aiMove = () => {
+          const empty = board.map((v, i) => v ? -1 : i).filter(x => x >= 0);
+          if (!empty.length) return -1;
+          if (diff === 'easy') return empty[Math.floor(Math.random() * empty.length)];
+          if (diff === 'med' && Math.random() < 0.4) return empty[Math.floor(Math.random() * empty.length)];
+          let bestScore = -Infinity, move = empty[0];
+          for (const i of empty) {
+            board[i] = 'O';
+            const sc = minimax(board, false);
+            board[i] = '';
+            if (sc > bestScore) { bestScore = sc; move = i; }
+          }
+          return move;
+        };
+
+        const renderXO = (status = 'دورك الآن (X)') => {
+          const reward = diff === 'pro' ? 35 : (diff === 'med' ? 20 : 10);
+          openModal(`
+            <div class="text-center space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-white">إكس أو الذكية Pro</h3>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="xoMute" class="glass px-2 py-1 rounded-lg text-xs">${afSoundOn ? '🔊' : '🔇'}</button>
+                  <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300">+${reward} PT</span>
+                </div>
+              </div>
+              <div class="flex gap-1.5 justify-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+                ${[['easy','سهل'],['med','متوسط'],['pro','محترف']].map(([k,lbl]) => `<button type="button" class="xo-diff flex-1 py-1.5 rounded-lg text-[11px] font-bold transition ${diff===k?'bg-amber-400 text-slate-950':'text-slate-400'}" data-d="${k}">${lbl}</button>`).join('')}
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+                <div class="glass rounded-xl py-1.5 text-emerald-300">أنت: ${scores.w}</div>
+                <div class="glass rounded-xl py-1.5 text-slate-300">تعادل: ${scores.d}</div>
+                <div class="glass rounded-xl py-1.5 text-rose-300">الهاتف: ${scores.l}</div>
+              </div>
+              <p class="text-[11px] font-bold text-amber-300">${status}</p>
+              <div class="grid grid-cols-3 gap-2 max-w-[252px] mx-auto" dir="ltr">
+                ${board.map((v, i) => {
+                  const isWin = winLine.includes(i);
+                  return `<button type="button" class="xo-cell h-[74px] rounded-2xl text-3xl font-black transition active:scale-95 border ${isWin ? 'bg-emerald-500/25 border-emerald-400 shadow-lg shadow-emerald-500/20' : 'glass border-slate-700/80'} ${v==='X'?'text-emerald-400':v==='O'?'text-rose-400':'text-slate-600'}" data-i="${i}">${v || ''}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="xoRestart" class="flex-1 bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-xs font-bold py-2.5 rounded-xl">جولة جديدة</button>
+                <button type="button" id="closeAfGame" class="flex-1 glass text-slate-300 text-xs font-bold py-2.5 rounded-xl">إغلاق</button>
+              </div>
+            </div>
+          `);
+          $('xoMute').onclick = () => { afSoundOn = !afSoundOn; renderXO(status); };
+          $('closeAfGame').onclick = closeModal;
+          $('xoRestart').onclick = () => { board = Array(9).fill(''); winLine = []; busy = false; afBeep(420, 0.06); renderXO(); };
+          document.querySelectorAll('.xo-diff').forEach(b => {
+            b.onclick = () => { diff = b.dataset.d; board = Array(9).fill(''); winLine = []; busy = false; renderXO(); };
+          });
+          document.querySelectorAll('.xo-cell').forEach(btn => {
+            btn.onclick = () => {
+              if (busy || winLine.length) return;
+              const i = Number(btn.dataset.i);
+              if (board[i]) return;
+              board[i] = 'X';
+              afBeep(620, 0.06, 'triangle');
+              const pw = findWin(board, 'X');
+              if (pw) {
+                winLine = pw; scores.w++;
+                afBeep(880, 0.18, 'triangle');
+                renderXO('مبروك! فزت وحصلت على النقاط 🎉');
+                return setTimeout(() => { winRealGame('إكس أو Pro', reward); }, 650);
+              }
+              if (board.every(Boolean)) { scores.d++; afBeep(300, 0.12); return renderXO('تعادل! اضغط جولة جديدة'); }
+              busy = true;
+              renderXO('يفكر الهاتف...');
+              setTimeout(() => {
+                const ai = aiMove();
+                if (ai >= 0) board[ai] = 'O';
+                busy = false;
+                afBeep(380, 0.06, 'sine');
+                const aw = findWin(board, 'O');
+                if (aw) { winLine = aw; scores.l++; afBeep(190, 0.22, 'sawtooth', 0.06); return renderXO('فاز الهاتف — حاول مجدداً!'); }
+                if (board.every(Boolean)) { scores.d++; return renderXO('تعادل! اضغط جولة جديدة'); }
+                renderXO('دورك الآن (X)');
+              }, 320);
+            };
+          });
+        };
+        renderXO();
+
+      } else if (type === 'catcher') {
+        const TARGET = 15;
+        let score = 0, lives = 3, combo = 0, rafId = null, running = true, claimed = false;
+        let px = 150, targetX = 150, spawnTick = 0;
+        let items = [], particles = [];
+        const best0 = afGetBest('catcher');
+        const W = 300, H = 300;
+
+        openModal(`
+          <div class="text-center space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-white">صائد العملات Pro</h3>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="ccMute" class="glass px-2 py-1 rounded-lg text-xs">${afSoundOn ? '🔊' : '🔇'}</button>
+                <span id="ccHearts" class="text-xs">❤️❤️❤️</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-bold px-1">
+              <span id="ctScore" class="text-amber-300">النقاط: 0/${TARGET}</span>
+              <span id="ctCombo" class="text-emerald-300">كومبو ×1</span>
+              <span id="ctBest" class="text-slate-400">الأفضل: ${best0}</span>
+            </div>
+            <canvas id="catchCanvas" class="w-full max-w-[300px] aspect-square mx-auto rounded-2xl border border-amber-400/30 bg-slate-950 block touch-none"></canvas>
+            <p class="text-[10px] text-slate-400">اسحب إصبعك يميناً ويساراً فوق الشاشة • الجوهرة = +2 • تفادَ القنابل 💣</p>
+            <button type="button" id="closeAfGame" class="w-full glass text-slate-300 text-xs font-bold py-2.5 rounded-xl">إغلاق</button>
+          </div>
+        `);
+        const canvas = $('catchCanvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const stop = () => { running = false; if (rafId) cancelAnimationFrame(rafId); closeModal(); };
+        $('closeAfGame').onclick = stop;
+        $('ccMute').onclick = () => { afSoundOn = !afSoundOn; $('ccMute').textContent = afSoundOn ? '🔊' : '🔇'; };
+
+        const setPointer = (clientX) => {
+          const rect = canvas.getBoundingClientRect();
+          const x = ((clientX - rect.left) / rect.width) * W;
+          targetX = Math.max(24, Math.min(W - 24, x));
+        };
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); setPointer(e.touches[0].clientX); }, { passive: false });
+        canvas.addEventListener('touchstart', (e) => { setPointer(e.touches[0].clientX); }, { passive: true });
+        canvas.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') setPointer(e.clientX); });
+
+        const burst = (x, y, color) => {
+          for (let i = 0; i < 10; i++) {
+            const a = (Math.PI * 2 * i) / 10;
+            const sp = 1.5 + Math.random() * 2.5;
+            particles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, life: 1, color });
+          }
+        };
+
+        const loop = () => {
+          if (!running) return;
+          spawnTick++;
+          px += (targetX - px) * 0.28;
+          const speed = 2.6 + Math.min(2.6, score * 0.12);
+          const rate = Math.max(18, 34 - Math.floor(score * 0.6));
+          if (spawnTick % rate === 0) {
+            const r = Math.random();
+            const kind = r < 0.22 ? 'bomb' : (r < 0.34 ? 'gem' : 'coin');
+            items.push({ x: 22 + Math.random()*(W-44), y: -16, kind, vy: speed + Math.random()*0.9, rot: Math.random()*6 });
+          }
+
+          // Background glow gradient
+          const bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, '#020617'); bg.addColorStop(1, '#0f172a');
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+          // Items update & collide
+          for (const it of items) {
+            it.y += it.vy; it.rot += 0.06;
+            if (Math.abs(it.x - px) < 28 && Math.abs(it.y - (H - 36)) < 20) {
+              it.dead = true;
+              if (it.kind === 'bomb') {
+                lives--; combo = 0;
+                burst(it.x, it.y, '#fb7185');
+                afBeep(160, 0.2, 'sawtooth', 0.08);
+                if ($('ccHearts')) $('ccHearts').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3-lives));
+                if ($('ctCombo')) $('ctCombo').textContent = 'كومبو ×1';
+                if (lives <= 0) {
+                  afSetBest('catcher', score);
+                  stop();
+                  return showToast(`انتهت المحاولات! جمعت ${score} نقطة`, true);
+                }
+              } else {
+                combo++;
+                const add = it.kind === 'gem' ? 2 : 1;
+                score += add;
+                burst(it.x, it.y, it.kind === 'gem' ? '#38bdf8' : '#fbbf24');
+                afBeep(it.kind === 'gem' ? 920 : 660 + Math.min(260, combo*20), 0.09, 'triangle');
+                if ($('ctScore')) $('ctScore').textContent = `النقاط: ${score}/${TARGET}`;
+                if ($('ctCombo')) $('ctCombo').textContent = `كومبو ×${Math.min(5, 1 + Math.floor(combo/3))}`;
+                const best = afSetBest('catcher', score);
+                if ($('ctBest')) $('ctBest').textContent = `الأفضل: ${best}`;
+                if (score >= TARGET && !claimed) {
+                  claimed = true;
+                  stop();
+                  return winRealGame('صائد العملات Pro', 30);
+                }
+              }
+            }
+            if (it.y > H + 20) it.dead = true;
+          }
+          items = items.filter(it => !it.dead);
+
+          // Draw items
+          items.forEach(it => {
+            ctx.save(); ctx.translate(it.x, it.y);
+            if (it.kind === 'coin') {
+              ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI*2); ctx.fill();
+              ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2; ctx.stroke();
+              ctx.fillStyle = '#78350f'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('$', 0, 4);
+            } else if (it.kind === 'gem') {
+              ctx.rotate(Math.sin(it.rot)*0.2);
+              ctx.fillStyle = '#38bdf8';
+              ctx.beginPath(); ctx.moveTo(0,-12); ctx.lineTo(11,0); ctx.lineTo(0,12); ctx.lineTo(-11,0); ctx.closePath(); ctx.fill();
+              ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.6; ctx.stroke();
+            } else {
+              ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💣', 0, 8);
+            }
+            ctx.restore();
+          });
+
+          // Draw particles
+          particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.life -= 0.04;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI*2); ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+          particles = particles.filter(p => p.life > 0);
+
+          // Draw sleek golden catcher basket
+          ctx.save();
+          ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 12;
+          const grad = ctx.createLinearGradient(px-26, H-40, px+26, H-22);
+          grad.addColorStop(0, '#f59e0b'); grad.addColorStop(1, '#fde047');
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.roundRect(px-26, H-38, 52, 16, 8); ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('POINT', px, H-27);
+
+          rafId = requestAnimationFrame(loop);
+        };
+        rafId = requestAnimationFrame(loop);
+
+      } else if (type === 'dodge') {
+        const GOAL = 15;
+        let elapsed = 0, shield = 0, rafId = null, running = true, lastTs = performance.now();
+        let rx = 150, targetX = 150, spawnTick = 0;
+        let rocks = [], stars = Array.from({length: 36}, () => ({ x: Math.random()*300, y: Math.random()*300, sp: 1 + Math.random()*2.8, sz: 0.8 + Math.random()*1.6 }));
+        let orbs = [], particles = [];
+        const best0 = afGetBest('dodge');
+        const W = 300, H = 300;
+
+        openModal(`
+          <div class="text-center space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-white">تفادي الكويكبات Pro</h3>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="dgMute" class="glass px-2 py-1 rounded-lg text-xs">${afSoundOn ? '🔊' : '🔇'}</button>
+                <span id="dgShield" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">🛡️ 0</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-bold px-1">
+              <span id="dgTime" class="text-emerald-300">الزمن: 0/${GOAL}ث</span>
+              <span id="dgBest" class="text-slate-400">أفضل صمود: ${best0}ث</span>
+            </div>
+            <canvas id="dodgeCanvas" class="w-full max-w-[300px] aspect-square mx-auto rounded-2xl border border-rose-400/30 bg-slate-950 block touch-none"></canvas>
+            <p class="text-[10px] text-slate-400">اسحب إصبعك لتوجيه الصاروخ • التقط الدرع الأزرق للحماية</p>
+            <button type="button" id="closeAfGame" class="w-full glass text-slate-300 text-xs font-bold py-2.5 rounded-xl">إغلاق</button>
+          </div>
+        `);
+        const canvas = $('dodgeCanvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const stop = () => { running = false; if (rafId) cancelAnimationFrame(rafId); closeModal(); };
+        $('closeAfGame').onclick = stop;
+        $('dgMute').onclick = () => { afSoundOn = !afSoundOn; $('dgMute').textContent = afSoundOn ? '🔊' : '🔇'; };
+
+        const setPointer = (clientX) => {
+          const rect = canvas.getBoundingClientRect();
+          const x = ((clientX - rect.left) / rect.width) * W;
+          targetX = Math.max(18, Math.min(W - 18, x));
+        };
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); setPointer(e.touches[0].clientX); }, { passive: false });
+        canvas.addEventListener('touchstart', (e) => { setPointer(e.touches[0].clientX); }, { passive: true });
+        canvas.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') setPointer(e.clientX); });
+
+        const loop = (ts) => {
+          if (!running) return;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          elapsed += dt;
+          spawnTick++;
+          rx += (targetX - rx) * 0.28;
+
+          const sec = Math.floor(elapsed);
+          if ($('dgTime')) $('dgTime').textContent = `الزمن: ${Math.min(GOAL, sec)}/${GOAL}ث`;
+          if (elapsed >= GOAL) {
+            afSetBest('dodge', GOAL);
+            afBeep(880, 0.2, 'triangle');
+            stop();
+            return winRealGame('تفادي الكويكبات Pro', 30);
+          }
+
+          if (spawnTick % Math.max(14, 26 - Math.floor(elapsed*0.7)) === 0) {
+            rocks.push({ x: 18 + Math.random()*(W-36), y: -20, r: 10 + Math.random()*7, vy: 2.8 + Math.min(3.5, elapsed*0.18), rot: Math.random()*6 });
+          }
+          if (spawnTick % 160 === 0) {
+            orbs.push({ x: 24 + Math.random()*(W-48), y: -14, vy: 2.6 });
+          }
+
+          ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, W, H);
+          // Parallax stars
+          ctx.fillStyle = '#e2e8f0';
+          stars.forEach(s => {
+            s.y += s.sp; if (s.y > H) { s.y = 0; s.x = Math.random()*W; }
+            ctx.globalAlpha = 0.25 + (s.sp / 4) * 0.65;
+            ctx.fillRect(s.x, s.y, s.sz, s.sz);
+          });
+          ctx.globalAlpha = 1;
+
+          // Shield orbs
+          for (const o of orbs) {
+            o.y += o.vy;
+            if (Math.hypot(o.x - rx, o.y - (H - 42)) < 24) {
+              o.dead = true; shield = Math.min(2, shield + 1);
+              afBeep(780, 0.12, 'sine');
+              if ($('dgShield')) {
+                $('dgShield').textContent = `🛡️ ${shield}`;
+                $('dgShield').className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300';
+              }
+            }
+            ctx.save(); ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 10;
+            ctx.fillStyle = '#06b6d4'; ctx.beginPath(); ctx.arc(o.x, o.y, 9, 0, Math.PI*2); ctx.fill();
+            ctx.strokeStyle = '#cffafe'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+            if (o.y > H + 20) o.dead = true;
+          }
+          orbs = orbs.filter(o => !o.dead);
+
+          // Meteors
+          for (const r of rocks) {
+            r.y += r.vy; r.rot += 0.05;
+            if (Math.hypot(r.x - rx, r.y - (H - 42)) < r.r + 11) {
+              if (shield > 0) {
+                shield--; r.dead = true;
+                afBeep(320, 0.14, 'triangle');
+                if ($('dgShield')) $('dgShield').textContent = `🛡️ ${shield}`;
+                for (let k = 0; k < 10; k++) particles.push({ x: r.x, y: r.y, vx: (Math.random()-0.5)*5, vy: (Math.random()-0.5)*5, life: 1, c: '#22d3ee' });
+              } else {
+                const best = afSetBest('dodge', sec);
+                afBeep(150, 0.25, 'sawtooth', 0.08);
+                stop();
+                return showToast(`اصطدمت بكويكب! صمدت ${sec}ث (الأفضل: ${best}ث)`, true);
+              }
+            }
+            ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(r.rot);
+            ctx.fillStyle = '#475569'; ctx.strokeStyle = '#f97316'; ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            for (let i = 0; i < 7; i++) {
+              const a = (Math.PI*2*i)/7;
+              const rr = r.r * (i%2===0 ? 1 : 0.78);
+              if (i===0) ctx.moveTo(Math.cos(a)*rr, Math.sin(a)*rr);
+              else ctx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr);
+            }
+            ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+            if (r.y > H + 30) r.dead = true;
+          }
+          rocks = rocks.filter(r => !r.dead);
+
+          // Thruster particles
+          if (spawnTick % 2 === 0) particles.push({ x: rx + (Math.random()-0.5)*6, y: H - 24, vx: (Math.random()-0.5)*0.6, vy: 2.2 + Math.random()*1.5, life: 0.9, c: '#fbbf24' });
+          particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.life -= 0.06;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI*2); ctx.fill();
+          });
+          ctx.globalAlpha = 1; particles = particles.filter(p => p.life > 0);
+
+          // Sleek vector rocket
+          ctx.save(); ctx.translate(rx, H - 42);
+          if (shield > 0) {
+            ctx.strokeStyle = 'rgba(34,211,238,0.8)'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI*2); ctx.stroke();
+          }
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath(); ctx.moveTo(0,-16); ctx.lineTo(10,12); ctx.lineTo(0,6); ctx.lineTo(-10,12); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, -3, 3.5, 0, Math.PI*2); ctx.fill();
+          ctx.restore();
+
+          rafId = requestAnimationFrame(loop);
+        };
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const af = e.target.closest('.adfree-game-btn');
+      if (af) launchAdFreeGame(af.dataset.afgame);
+    });
+
   </script>
 </body>
 </html>
