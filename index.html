@@ -131,6 +131,12 @@
             </div>
             <div id="realStepsGrid" class="grid grid-cols-2 gap-1 text-[8px]"></div>
           </div>
+          <!-- 1-Tap Live Real Market Search Links (uses exact user property location/area) -->
+          <div class="grid grid-cols-3 gap-1 pt-0.5">
+            <button type="button" id="btnMktSale" class="bg-slate-900 border border-slate-700 hover:border-amber-400/50 text-amber-300 text-[9px] font-bold py-1.5 rounded-lg">🔍 سوق البيع</button>
+            <button type="button" id="btnMktRent" class="bg-slate-900 border border-slate-700 hover:border-cyan-400/50 text-cyan-300 text-[9px] font-bold py-1.5 rounded-lg">🏠 سوق الإيجار</button>
+            <button type="button" id="btnMktMap" class="bg-slate-900 border border-slate-700 hover:border-emerald-400/50 text-emerald-300 text-[9px] font-bold py-1.5 rounded-lg">📍 الخرائط</button>
+          </div>
         </div>
 
         <!-- 3 Valuation Method Tabs -->
@@ -173,6 +179,17 @@
             <div class="flex items-center gap-1">
               <label class="cursor-pointer bg-slate-800 border border-slate-700 text-emerald-300 text-[10px] font-bold px-2 py-1 rounded-lg">استيراد CSV<input id="csvCompsInput" type="file" accept=".csv,text/csv" class="hidden" /></label>
               <button type="button" id="btnAddComp" class="bg-cyan-400 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg">+ مقارنة</button>
+            </div>
+          </div>
+          <!-- Real Shared Market Database (marketComps + Portfolio auto-matcher) -->
+          <div class="bg-slate-950/75 border border-emerald-500/25 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[9px] font-bold text-emerald-300">🌐 قاعدة السوق الحقيقية (marketComps)</span>
+              <span id="mktCountBadge" class="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 mono">0 صفقة</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnPullMarketComps" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[9px] font-extrabold py-1.5 rounded-lg">🔄 سحب أقرب 3 مقارنات</button>
+              <button type="button" id="btnPublishMarketComp" class="bg-slate-800 border border-amber-400/40 text-amber-300 text-[9px] font-extrabold py-1.5 rounded-lg">+ حفظ صفقتي بالسوق</button>
             </div>
           </div>
           <div id="compsRows" class="space-y-1.5"></div>
@@ -2584,6 +2601,175 @@
       $('riskChecklist').addEventListener('change', syncAllLive);
     }
     touchLiveHeartbeat();
+
+    // ============ SHARED REAL MARKET DATABASE (marketComps + LIVE SEARCH) ============
+    const MKT_KEY = 'point_re_market_comps_v1';
+    let marketComps = [];
+    try { marketComps = JSON.parse(localStorage.getItem(MKT_KEY) || '[]'); } catch (_) {}
+
+    function saveMarketLocal() {
+      try { localStorage.setItem(MKT_KEY, JSON.stringify(marketComps)); } catch (_) {}
+      updateMarketBadge();
+    }
+
+    function getAllRealPool() {
+      const seen = new Set();
+      const pool = [];
+      const add = (item) => {
+        if (!item || !(Number(item.price) > 0) || !(Number(item.area) > 0)) return;
+        const key = `${(item.name || '').trim()}_${Math.round(Number(item.price))}_${Math.round(Number(item.area))}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        pool.push(item);
+      };
+      marketComps.forEach(add);
+      if (typeof deals !== 'undefined' && Array.isArray(deals)) {
+        deals.forEach(d => add({
+          id: d.id,
+          name: d.name || '',
+          category: d.category || 'residential',
+          currency: d.currency || 'USD',
+          area: Number(d.area) || 0,
+          price: Number(d.askPrice) || Number(d.fairValue) || 0,
+          monthlyRent: Number(d.monthlyRent) || 0,
+          opex: Number(d.opex) || 0,
+          source: 'portfolio'
+        }));
+      }
+      return pool;
+    }
+
+    function updateMarketBadge() {
+      const b = $('mktCountBadge');
+      if (!b) return;
+      const n = getAllRealPool().length;
+      b.textContent = n === 0 ? '0 صفقة (أضف الأولى)' : `${n} صفقة حقيقية`;
+    }
+
+    function syncMarketFromFirestore() {
+      if (typeof fbDb === 'undefined' || !fbDb || typeof fbUser === 'undefined' || !fbUser) return;
+      fbDb.collection('marketComps').limit(100).get().then(snap => {
+        let added = 0;
+        snap.forEach(doc => {
+          const d = doc.data();
+          if (d && Number(d.price) > 0 && Number(d.area) > 0 && !marketComps.some(x => x.id === doc.id)) {
+            marketComps.push({ id: doc.id, ...d });
+            added++;
+          }
+        });
+        if (added > 0) saveMarketLocal();
+      }).catch(() => {});
+    }
+
+    function publishCurrentToMarket() {
+      const name = ($('propName').value || '').trim();
+      const cat = $('propCategory').value || 'residential';
+      const cur = $('propCurrency').value || 'USD';
+      const area = Number($('propArea').value) || 0;
+      const price = Number($('propAskPrice').value) || Number($('qPrice').value) || 0;
+      const monthlyRent = Number($('incMonthlyRent').value) || 0;
+      const opex = Number($('incOpEx').value) || 0;
+
+      if (!name || area <= 0 || price <= 0) {
+        showToast('أدخل اسم/موقع العقار والمساحة والسعر لحفظه في قاعدة السوق الحقيقية', true);
+        return;
+      }
+      const id = 'mc_' + Date.now();
+      const entry = {
+        id, name, category: cat, currency: cur, area, price,
+        monthlyRent: (typeof realFlags !== 'undefined' && realFlags.rent) ? monthlyRent : 0,
+        opex: (typeof realFlags !== 'undefined' && realFlags.opex) ? opex : 0,
+        createdAt: Date.now()
+      };
+      marketComps.unshift(entry);
+      saveMarketLocal();
+
+      if (typeof fbDb !== 'undefined' && fbDb && typeof fbUser !== 'undefined' && fbUser) {
+        fbDb.collection('marketComps').doc(id).set({ ...entry, uid: fbUser.uid }).catch(() => {});
+        showToast('تم حفظ الصفقة في قاعدة السوق المحلية والسحابية (marketComps) ✓');
+      } else {
+        showToast('تم حفظ الصفقة في قاعدة السوق المحلية ✓ (سجّل الدخول للمزامنة السحابية)');
+      }
+    }
+
+    function pullNearest3FromMarket() {
+      const name = ($('propName').value || '').trim().toLowerCase();
+      const cat = $('propCategory').value || 'residential';
+      const cur = $('propCurrency').value || 'USD';
+      const area = Number($('propArea').value) || 0;
+      const tokens = name.split(/[\s,/\-–]+/).filter(t => t.length >= 2);
+
+      const pool = getAllRealPool();
+      if (!pool.length) {
+        showToast('لا توجد صفقات في قاعدة السوق بعد — احفظ أول صفقة حقيقية أو استخدم أزرار البحث أعلاه', true);
+        return;
+      }
+      // Score matches: same category (+4), same currency (+3), matching location tokens (+2 each), area proximity
+      const scored = pool.map(item => {
+        let s = 0;
+        if (item.category === cat) s += 4;
+        if (item.currency === cur) s += 3;
+        const iName = String(item.name || '').toLowerCase();
+        tokens.forEach(tok => { if (iName.includes(tok)) s += 2; });
+        const areaDiff = area > 0 ? Math.abs(item.area - area) / Math.max(area, 1) : 0;
+        s -= Math.min(2, areaDiff);
+        return { item, s };
+      }).sort((a, b) => b.s - a.s);
+
+      const top = scored.slice(0, 3).map(x => x.item);
+      top.forEach(t => {
+        comps.push({
+          label: `${t.name} (${t.source === 'portfolio' ? 'محفظة' : 'سوق'})`,
+          price: Number(t.price),
+          area: Number(t.area),
+          adjPct: 0
+        });
+      });
+
+      // If any matched real deals have verified rent/opex, compute real median & populate!
+      const rents = top.filter(t => Number(t.monthlyRent) > 0).map(t => Number(t.monthlyRent)).sort((a, b) => a - b);
+      if (rents.length > 0) {
+        $('incMonthlyRent').value = Math.round(quantile(rents, 0.5));
+        if (typeof realFlags !== 'undefined') realFlags.rent = true;
+      }
+      const opexs = top.filter(t => Number(t.opex) > 0).map(t => Number(t.opex)).sort((a, b) => a - b);
+      if (opexs.length > 0) {
+        $('incOpEx').value = Math.round(quantile(opexs, 0.5));
+        if (typeof realFlags !== 'undefined') realFlags.opex = true;
+      }
+
+      renderComps();
+      calcComps();
+      if (typeof syncAllLive === 'function') syncAllLive();
+      showToast(`تم سحب أقرب ${top.length} صفقات حقيقية من قاعدة السوق ✓`);
+    }
+
+    if ($('btnPublishMarketComp')) $('btnPublishMarketComp').onclick = publishCurrentToMarket;
+    if ($('btnPullMarketComps')) $('btnPullMarketComps').onclick = pullNearest3FromMarket;
+
+    // 1-Tap Live Market Search Buttons
+    function openLiveMarketSearch(mode) {
+      const name = ($('propName').value || '').trim();
+      const catEl = $('propCategory');
+      const catLbl = catEl ? catEl.options[catEl.selectedIndex].text : 'عقار';
+      const area = Number($('propArea').value) || 0;
+      const loc = name || 'بغداد';
+      const q = mode === 'sale'
+        ? `${catLbl} ${area > 0 ? area + ' متر ' : ''}للبيع ${loc}`
+        : mode === 'rent'
+        ? `${catLbl} ${area > 0 ? area + ' متر ' : ''}للإيجار ${loc}`
+        : loc;
+      const url = mode === 'map'
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+        : `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+      window.open(url, '_blank');
+    }
+    if ($('btnMktSale')) $('btnMktSale').onclick = () => openLiveMarketSearch('sale');
+    if ($('btnMktRent')) $('btnMktRent').onclick = () => openLiveMarketSearch('rent');
+    if ($('btnMktMap')) $('btnMktMap').onclick = () => openLiveMarketSearch('map');
+
+    updateMarketBadge();
+    setTimeout(syncMarketFromFirestore, 1800);
 </script>
 </body>
 </html>
