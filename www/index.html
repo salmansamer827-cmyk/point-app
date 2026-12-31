@@ -105,6 +105,14 @@
             <input id="propArea" type="number" step="any" placeholder="المساحة م²" dir="ltr" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white mono" />
             <input id="propAskPrice" type="number" step="any" placeholder="السعر المطلوب" dir="ltr" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white mono" />
           </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+            <label class="flex items-center gap-1.5 text-[10px] text-slate-300 cursor-pointer">
+              <input id="autoFillToggle" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-400" />
+              تعبئة وتحليل رياضي تلقائي
+            </label>
+            <button type="button" id="btnAutoFillNow" class="bg-gradient-to-l from-cyan-400 to-emerald-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-lg">⚡ احسب الكل تلقائياً</button>
+          </div>
+          <div id="autoFillSummary" class="hidden bg-slate-950/85 border border-emerald-500/30 rounded-xl p-2 text-[9px] space-y-1"></div>
         </div>
 
         <!-- 3 Valuation Method Tabs -->
@@ -1692,6 +1700,144 @@
       runFullAnalysis();
       showToast('تم تحديث التحليل الشامل ✓');
     };
+
+    // ============ AUTO-FILL STATISTICAL & FINANCIAL ENGINE (4 CORE FIELDS -> FULL ANALYSIS) ============
+    // Transparent standard benchmark ratios by property category (used ONLY when no saved real deals exist for that category).
+    const CAT_BENCHMARKS = {
+      residential: { label: 'سكني', grossYield: 0.08, vacancy: 7, opexRatio: 0.22, capRate: 6.5, downPct: 25, rate: 7.5, years: 15, closePct: 3.0, appPct: 4.0, rentGrPct: 3.0, capexPct: 6, discRate: 8.5, sellPct: 3.0, landRatio: 0.45, depPct: 12 },
+      commercial:  { label: 'تجاري', grossYield: 0.11, vacancy: 10, opexRatio: 0.25, capRate: 8.5, downPct: 30, rate: 8.5, years: 12, closePct: 3.5, appPct: 3.5, rentGrPct: 3.5, capexPct: 7, discRate: 10.0, sellPct: 3.5, landRatio: 0.40, depPct: 15 },
+      mixed:       { label: 'مختلط', grossYield: 0.095, vacancy: 8, opexRatio: 0.24, capRate: 7.5, downPct: 30, rate: 8.0, years: 15, closePct: 3.0, appPct: 3.8, rentGrPct: 3.2, capexPct: 6.5, discRate: 9.2, sellPct: 3.0, landRatio: 0.42, depPct: 14 },
+      land:        { label: 'أرض', grossYield: 0.0, vacancy: 0, opexRatio: 0.0, capRate: 0.0, downPct: 40, rate: 9.0, years: 10, closePct: 3.0, appPct: 6.0, rentGrPct: 0.0, capexPct: 0, discRate: 9.5, sellPct: 3.0, landRatio: 1.0, depPct: 0 }
+    };
+
+    function getCategoryStats(cat) {
+      const base = { ...(CAT_BENCHMARKS[cat] || CAT_BENCHMARKS.residential) };
+      let source = 'benchmark';
+      // If user has saved real deals of this category in Portfolio, anchor Cap Rate / NOI ratio to real median
+      try {
+        const list = (typeof deals !== 'undefined' && Array.isArray(deals)) ? deals : JSON.parse(localStorage.getItem('point_re_deals') || '[]');
+        const matching = list.filter(d => d && d.category === cat && Number(d.askPrice) > 0 && Number(d.noi) > 0);
+        if (matching.length >= 1) {
+          const yields = matching.map(d => Number(d.noi) / Number(d.askPrice)).sort((a, b) => a - b);
+          const medYield = quantile(yields, 0.5);
+          if (medYield > 0.01 && medYield < 0.35) {
+            base.capRate = +(medYield * 100).toFixed(2);
+            base.grossYield = +(medYield / Math.max(0.4, (1 - base.vacancy / 100) * (1 - base.opexRatio))).toFixed(4);
+            source = 'portfolio:' + matching.length;
+          }
+        }
+      } catch (_) {}
+      return { b: base, source };
+    }
+
+    let _autoTimer = null;
+    function autoFillFromCore(force = false) {
+      const name = ($('propName').value || '').trim();
+      const cat = $('propCategory').value || 'residential';
+      const cur = $('propCurrency').value || 'USD';
+      const ask = Number($('propAskPrice').value) || 0;
+      const sumBox = $('autoFillSummary');
+
+      if (!ask || ask <= 0 || (!force && !name)) {
+        if (force && ask <= 0) showToast('أدخل «السعر المطلوب» أولاً لتشغيل التحليل التلقائي', true);
+        return;
+      }
+
+      const { b, source } = getCategoryStats(cat);
+      const area = Number($('propArea').value) || 0;
+
+      // 1. Income Approach (derived from AskPrice & category yield / real portfolio median)
+      const gpi = ask * b.grossYield;
+      const monthlyRent = cat === 'land' ? 0 : Math.round(gpi / 12);
+      const opex = cat === 'land' ? 0 : Math.round(gpi * (1 - b.vacancy / 100) * b.opexRatio);
+      const noi = cat === 'land' ? 0 : Math.max(0, Math.round(gpi * (1 - b.vacancy / 100) - opex));
+
+      $('incMonthlyRent').value = monthlyRent;
+      $('incVacancy').value = b.vacancy;
+      $('incOpEx').value = opex;
+      $('incCapRate').value = b.capRate;
+
+      // 2. Cost Approach (transparent proportional decomposition)
+      const landVal = Math.round(ask * b.landRatio);
+      $('costLand').value = landVal;
+      if (cat === 'land') {
+        $('costArea').value = area > 0 ? area : '';
+        $('costPerSqm').value = 0;
+        $('costDep').value = 0;
+      } else {
+        $('costDep').value = b.depPct;
+        if (area > 0) {
+          $('costArea').value = area;
+          const bldgTarget = Math.max(0, ask - landVal) / Math.max(0.05, 1 - b.depPct / 100);
+          $('costPerSqm').value = Math.round(bldgTarget / area);
+        }
+      }
+
+      // 3. Quant & Investment Parameters
+      const closing = Math.round(ask * (b.closePct / 100));
+      $('qPrice').value = ask;
+      $('qDownPct').value = b.downPct;
+      $('qRate').value = b.rate;
+      $('qYears').value = b.years;
+      $('qClosing').value = closing;
+      $('qNoi').value = noi;
+      $('invAppPct').value = b.appPct;
+      $('invRentGrPct').value = b.rentGrPct;
+      $('invCapexPct').value = b.capexPct;
+      $('qDiscountPct').value = b.discRate;
+      $('qSellCostPct').value = b.sellPct;
+
+      // 4. Trigger ALL calculation & analysis engines immediately
+      calcIncome();
+      calcCost();
+      calcQuant();
+      calcInvestProj();
+      calcStress();
+      calcSensitivity();
+      runMonteCarlo();
+      runFullAnalysis();
+
+      // 5. Render instant summary banner right under the 4 fields
+      const fairVal = latestIncome.value || latestCompsVal || latestCostVal || ask;
+      const loan = ask * (1 - b.downPct / 100);
+      const pmt = calcPMT(loan, b.rate, b.years);
+      const dscr = pmt > 0 ? (noi / (pmt * 12)) : 0;
+      const srcTxt = source.startsWith('portfolio:')
+        ? `مرتكز على وسيط ${source.split(':')[1]} صفقة حقيقية محفوظة في محفظتك`
+        : 'نِسَب قياسية قابلة للتعديل — عدّل أي رقم بقيمتك الحقيقية';
+
+      if (sumBox) {
+        sumBox.classList.remove('hidden');
+        sumBox.innerHTML = `
+          <div class="flex items-center justify-between text-emerald-300 font-bold">
+            <span>✓ تم ملء وتحليل جميع الأقسام تلقائياً</span>
+            <span class="mono">${b.label}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1 text-center pt-1">
+            <div class="bg-slate-900/70 rounded-lg p-1"><p class="text-[8px] text-slate-400">القيمة التقديرية</p><p class="text-[10px] font-extrabold text-white mono">${fmt(fairVal, cur)}</p></div>
+            <div class="bg-slate-900/70 rounded-lg p-1"><p class="text-[8px] text-slate-400">${cat === 'land' ? 'نمو متوقع/سنة' : 'NOI السنوي'}</p><p class="text-[10px] font-extrabold text-emerald-300 mono">${cat === 'land' ? b.appPct + '%' : fmt(noi, cur)}</p></div>
+            <div class="bg-slate-900/70 rounded-lg p-1"><p class="text-[8px] text-slate-400">${cat === 'land' ? 'القسط الشهري' : 'DSCR'}</p><p class="text-[10px] font-extrabold ${cat !== 'land' && dscr < 1.25 ? 'text-amber-300' : 'text-cyan-300'} mono">${cat === 'land' ? fmt(pmt, cur) : dscr.toFixed(2) + 'x'}</p></div>
+          </div>
+          <p class="text-[8px] text-slate-400 text-center pt-0.5">${srcTxt}</p>
+        `;
+      }
+      if (force) showToast('تم ملء جميع الأقسام وتشغيل التحليل الشامل تلقائياً ✓');
+    }
+
+    function scheduleAutoFill() {
+      if (!$('autoFillToggle') || !$('autoFillToggle').checked) return;
+      clearTimeout(_autoTimer);
+      _autoTimer = setTimeout(() => autoFillFromCore(false), 450);
+    }
+
+    ['propName','propCategory','propCurrency','propAskPrice','propArea'].forEach(id => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener('input', scheduleAutoFill);
+        el.addEventListener('change', scheduleAutoFill);
+      }
+    });
+    if ($('btnAutoFillNow')) $('btnAutoFillNow').onclick = () => autoFillFromCore(true);
 </script>
 </body>
 </html>
