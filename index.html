@@ -144,11 +144,18 @@
         <div id="vm-comps" class="vm-panel hidden glass rounded-2xl p-3 space-y-2.5">
           <div class="flex items-center justify-between">
             <p class="text-[10px] text-slate-400">أدخل مبيعات حقيقية مشابهة في نفس المنطقة</p>
-            <button type="button" id="btnAddComp" class="bg-cyan-400 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg">+ مقارنة</button>
+            <div class="flex items-center gap-1">
+              <label class="cursor-pointer bg-slate-800 border border-slate-700 text-emerald-300 text-[10px] font-bold px-2 py-1 rounded-lg">استيراد CSV<input id="csvCompsInput" type="file" accept=".csv,text/csv" class="hidden" /></label>
+              <button type="button" id="btnAddComp" class="bg-cyan-400 text-slate-950 text-[10px] font-extrabold px-2 py-1 rounded-lg">+ مقارنة</button>
+            </div>
           </div>
           <div id="compsRows" class="space-y-1.5"></div>
           <div id="compsResult" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center">
             <p class="text-[10px] text-slate-400">أضف مقارنة واحدة على الأقل مع السعر والمساحة</p>
+          </div>
+          <div id="compsScatterBox" class="hidden bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+            <p class="text-[9px] text-slate-400 text-center mb-1">مخطط الانتشار (المساحة × السعر) مع خط الانحدار OLS</p>
+            <div id="compsScatterSvg"></div>
           </div>
         </div>
 
@@ -186,6 +193,19 @@
 
       <!-- ============ TAB 2: QUANTITATIVE ANALYSIS ============ -->
       <section id="view-quant" class="view-panel space-y-3">
+        <!-- Full Automated Deal Analyzer -->
+        <div class="glass rounded-2xl p-3 space-y-2 border-emerald-400/35">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+              محلّل البيانات الشامل (تقييم موحّد + قرار رقمي)
+            </h2>
+            <button type="button" id="btnRunFullAudit" class="bg-emerald-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-lg">تحليل الآن</button>
+          </div>
+          <div id="fullAnalysisBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-[10px] text-slate-400 text-center">
+            اضغط «تحليل الآن» لجمع كل أرقامك (التقييم، المقارنات، التمويل، المخاطر، والفحص) في تقرير واحد بدرجة من 100 وأقصى سعر تفاوض مقترح.
+          </div>
+        </div>
         <div class="glass rounded-2xl p-3 space-y-2.5 border-cyan-400/25">
           <h2 class="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
             <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
@@ -1436,6 +1456,242 @@
 
     renderCourse();
     calcSensitivity();
+
+    // ============ CSV IMPORT FOR REAL COMPARABLES ============
+    if ($('csvCompsInput')) {
+      $('csvCompsInput').addEventListener('change', (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '').replace(/^\uFEFF/, '');
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          if (lines.length < 2) { showToast('ملف CSV يجب أن يحتوي على صف عناوين وصف بيانات واحد على الأقل', true); return; }
+          const delim = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+          const headers = lines[0].split(delim).map(h => h.trim().toLowerCase());
+          const pIdx = headers.findIndex(h => /price|سعر|amount|قيمة/.test(h));
+          const aIdx = headers.findIndex(h => /area|مساحة|sqm|متر/.test(h));
+          const nIdx = headers.findIndex(h => /name|label|عنوان|وصف|اسم/.test(h));
+          const adjIdx = headers.findIndex(h => /adj|تعديل/.test(h));
+          if (pIdx === -1 || aIdx === -1) {
+            showToast('يجب أن يتضمن CSV عمودين للسعر (price/سعر) والمساحة (area/مساحة)', true);
+            return;
+          }
+          let added = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(delim).map(c => c.trim().replace(/^"|"$/g, ''));
+            const price = Number(cols[pIdx].replace(/[^0-9.\-]/g, ''));
+            const area = Number(cols[aIdx].replace(/[^0-9.\-]/g, ''));
+            if (price > 0 && area > 0) {
+              comps.push({
+                label: nIdx !== -1 ? cols[nIdx] : `CSV #${added + 1}`,
+                price,
+                area,
+                adjPct: adjIdx !== -1 ? (Number(cols[adjIdx]) || 0) : 0
+              });
+              added++;
+            }
+          }
+          if (added > 0) {
+            renderComps();
+            calcComps();
+            renderCompsScatter();
+            runFullAnalysis();
+            showToast(`تم استيراد ${added} صفقة حقيقية وتحليلها ✓`);
+          } else {
+            showToast('لم يتم العثور على صفوف صالحة داخل الملف', true);
+          }
+          ev.target.value = '';
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    // ============ SCATTER PLOT + OLS REGRESSION LINE ============
+    function renderCompsScatter() {
+      const box = $('compsScatterBox'), wrap = $('compsScatterSvg');
+      if (!box || !wrap) return;
+      const valid = comps
+        .filter(c => Number(c.price) > 0 && Number(c.area) > 0)
+        .map(c => ({ area: Number(c.area), price: Number(c.price) * (1 + (Number(c.adjPct) || 0) / 100) }));
+      if (valid.length < 3) { box.classList.add('hidden'); return; }
+      const xs = valid.map(v => v.area), ys = valid.map(v => v.price);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), spanX = Math.max(1, maxX - minX);
+      const minY = Math.min(...ys), maxY = Math.max(...ys), spanY = Math.max(1, maxY - minY);
+      const n = valid.length;
+      const xBar = xs.reduce((a, b) => a + b, 0) / n;
+      const yBar = ys.reduce((a, b) => a + b, 0) / n;
+      let sxx = 0, sxy = 0;
+      for (const v of valid) { sxx += Math.pow(v.area - xBar, 2); sxy += (v.area - xBar) * (v.price - yBar); }
+      const slope = sxx > 0 ? sxy / sxx : 0;
+      const intercept = yBar - slope * xBar;
+
+      const px = (x) => 24 + ((x - minX) / spanX) * 252;
+      const py = (y) => 112 - ((y - minY) / spanY) * 92;
+
+      const dots = valid.map(v => `<circle cx="${px(v.area).toFixed(1)}" cy="${py(v.price).toFixed(1)}" r="4" fill="#22d3ee" opacity="0.9" />`).join('');
+      const y1 = intercept + slope * minX, y2 = intercept + slope * maxX;
+      const line = sxx > 0 ? `<line x1="${px(minX).toFixed(1)}" y1="${py(Math.max(minY, Math.min(maxY, y1))).toFixed(1)}" x2="${px(maxX).toFixed(1)}" y2="${py(Math.max(minY, Math.min(maxY, y2))).toFixed(1)}" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3" />` : '';
+
+      const subjArea = Number($('propArea').value) || 0;
+      let subjDot = '';
+      if (subjArea > 0 && sxx > 0 && subjArea >= minX * 0.5 && subjArea <= maxX * 1.5) {
+        const sp = intercept + slope * subjArea;
+        if (sp >= minY * 0.5 && sp <= maxY * 1.5) {
+          subjDot = `<circle cx="${Math.max(24, Math.min(276, px(subjArea))).toFixed(1)}" cy="${Math.max(18, Math.min(114, py(sp))).toFixed(1)}" r="5" fill="#34d399" stroke="#fff" stroke-width="1.2" />`;
+        }
+      }
+
+      box.classList.remove('hidden');
+      wrap.innerHTML = `<svg viewBox="0 0 296 128" class="w-full h-32">
+        <line x1="24" y1="112" x2="276" y2="112" stroke="#334155" stroke-width="1" />
+        <line x1="24" y1="18" x2="24" y2="112" stroke="#334155" stroke-width="1" />
+        ${line}${dots}${subjDot}
+        <text x="24" y="124" fill="#94a3b8" font-size="8">${Math.round(minX)}م²</text>
+        <text x="276" y="124" text-anchor="end" fill="#94a3b8" font-size="8">${Math.round(maxX)}م²</text>
+        <text x="2" y="24" fill="#94a3b8" font-size="8">${Math.round(maxY / 1000)}k</text>
+        <text x="2" y="112" fill="#94a3b8" font-size="8">${Math.round(minY / 1000)}k</text>
+      </svg>`;
+    }
+
+    const _origCalcComps = calcComps;
+    calcComps = function() { _origCalcComps(); renderCompsScatter(); };
+
+    // ============ FULL AUTOMATED DEAL ANALYZER (0-100 TRANSPARENT SCORE) ============
+    function runFullAnalysis() {
+      const box = $('fullAnalysisBox');
+      if (!box) return;
+      const cur = $('propCurrency').value;
+      const ask = Number($('propAskPrice').value) || Number($('qPrice').value) || 0;
+      const price = Number($('qPrice').value) || ask;
+      const noi = Number($('qNoi').value) || latestIncome.noi || 0;
+      const gpi = latestIncome.gpi || 0;
+      const opex = Number($('incOpEx').value) || 0;
+      const downPct = Math.max(0, Math.min(100, Number($('qDownPct').value) || 0)) / 100;
+      const closing = Math.max(0, Number($('qClosing').value) || 0);
+      const rate = Math.max(0, Number($('qRate').value) || 0);
+      const years = Math.max(1, Number($('qYears').value) || 15);
+      const appPct = (Number($('invAppPct').value) || 0) / 100;
+      const rentGr = (Number($('invRentGrPct').value) || 0) / 100;
+      const capex = Math.max(0, Number($('invCapexPct').value) || 0) / 100;
+      const discRate = Math.max(0, Number($('qDiscountPct').value) || 0) / 100;
+      const sellCost = Math.max(0, Number($('qSellCostPct').value) || 0) / 100;
+
+      // 1. Valuation Triangulation
+      const vals = [];
+      if (latestIncome.value > 0) vals.push({ k: 'الدخل', v: latestIncome.value });
+      if (latestCompsVal > 0) vals.push({ k: 'المقارنات', v: latestCompsVal });
+      if (latestCostVal > 0) vals.push({ k: 'التكلفة', v: latestCostVal });
+
+      if (!vals.length && price <= 0 && noi <= 0) {
+        box.innerHTML = '<p class="text-[10px] text-slate-400">أدخل بيانات العقار في تبويب «التقييم» أو سعر الشراء وNOI في «التحليل» ليبدأ التحليل الشامل.</p>';
+        return;
+      }
+
+      let fairVal = 0, valSpreadPct = 0, askDiffPct = null;
+      if (vals.length) {
+        fairVal = vals.reduce((s, x) => s + x.v, 0) / vals.length;
+        const mn = Math.min(...vals.map(x => x.v)), mx = Math.max(...vals.map(x => x.v));
+        valSpreadPct = fairVal > 0 ? ((mx - mn) / fairVal) * 100 : 0;
+        if (ask > 0) askDiffPct = ((ask - fairVal) / fairVal) * 100;
+      }
+
+      // 2. Financial Metrics
+      const loan = Math.max(0, price * (1 - downPct));
+      const cashIn = Math.max(1, price * downPct + closing);
+      const pmt = calcPMT(loan, rate, years);
+      const annualDebt = pmt * 12;
+      const annualCF = noi - annualDebt;
+      const dscr = annualDebt > 0 ? (noi / annualDebt) : (noi > 0 ? 9.9 : 0);
+      const coc = price > 0 ? (annualCF / cashIn) * 100 : 0;
+      const breakEven = gpi > 0 ? ((opex + annualDebt) / gpi) * 100 : null;
+
+      // 5Y NPV / IRR
+      let npv5 = null, irr5 = null;
+      if (price > 0) {
+        const cfs = [-cashIn];
+        let bal = loan;
+        const mr = (rate / 100) / 12;
+        for (let y = 1; y <= 5; y++) {
+          const yNoi = noi * Math.pow(1 + rentGr, y - 1) * (1 - capex);
+          let yDebt = 0;
+          for (let m = 0; m < 12; m++) {
+            if (bal <= 0) break;
+            const intr = bal * mr;
+            const prin = Math.min(bal, Math.max(0, pmt - intr));
+            yDebt += intr + prin;
+            bal = Math.max(0, bal - prin);
+          }
+          cfs.push(yNoi - yDebt);
+        }
+        const fv5 = price * Math.pow(1 + appPct, 5);
+        cfs[5] += fv5 * (1 - sellCost) - bal;
+        npv5 = calcNPV(cfs, discRate);
+        irr5 = calcIRR(cfs);
+      }
+
+      // 3. Risk Checklist Score (0..100 -> scaled to 20 pts)
+      const riskRaw = RISK_CHECKS.reduce((s, r) => s + (checkedRisks[r.id] ? r.pts : 0), 0);
+
+      // 4. Transparent Weighted Deal Score (0..100)
+      const notes = [];
+      let score = 0;
+      // Valuation (25 pts)
+      if (askDiffPct !== null) {
+        if (askDiffPct <= -5) { score += 25; notes.push('✅ السعر المطلوب أقل من القيمة العادلة بـ ' + Math.abs(askDiffPct).toFixed(1) + '%'); }
+        else if (askDiffPct <= 5) { score += 18; notes.push('⚖️ السعر المطلوب قريب من القيمة العادلة (' + (askDiffPct >= 0 ? '+' : '') + askDiffPct.toFixed(1) + '%)'); }
+        else if (askDiffPct <= 15) { score += 9; notes.push('⚠️ السعر المطلوب أعلى من القيمة العادلة بـ ' + askDiffPct.toFixed(1) + '%'); }
+        else { notes.push('⛔ السعر المطلوب مرتفع بـ ' + askDiffPct.toFixed(1) + '% — يُنصح بالتفاوض القوي'); }
+      } else { notes.push('ℹ️ أضف السعر المطلوب + منهج تقييم لمقارنة العدالة السعرية'); }
+
+      // DSCR & Cash Flow (20 pts)
+      if (noi > 0) {
+        if (loan === 0 && annualCF > 0) { score += 20; notes.push('✅ شراء نقدي بتدفق تشغيلي موجب'); }
+        else if (dscr >= 1.25 && annualCF >= 0) { score += 20; notes.push(`✅ تغطية دين ممتازة (DSCR ${dscr.toFixed(2)}x)`); }
+        else if (dscr >= 1.0) { score += 10; notes.push(`⚠️ تغطية دين ضيّقة (DSCR ${dscr.toFixed(2)}x)`); }
+        else { notes.push(`⛔ تدفق نقدي سالب (DSCR ${dscr.toFixed(2)}x)`); }
+      }
+
+      // Return Quality: NPV / IRR / CoC (20 pts)
+      if (npv5 !== null) {
+        if (npv5 > 0 && irr5 !== null && irr5 >= discRate) { score += 20; notes.push(`✅ جدوى موجبة: NPV ${fmt(npv5, cur)} | IRR ${(irr5*100).toFixed(1)}%`); }
+        else if (coc >= 5) { score += 10; notes.push(`⚠️ عائد نقدي مقبول (${coc.toFixed(1)}%) لكن NPV سالب`); }
+        else { notes.push('⛔ العائد أقل من معدل الخصم المطلوب'); }
+      }
+
+      // Break-Even Occupancy (15 pts)
+      if (breakEven !== null) {
+        if (breakEven <= 75) { score += 15; notes.push(`✅ نقطة تعادل ممتازة (${breakEven.toFixed(1)}%)`); }
+        else if (breakEven <= 85) { score += 10; notes.push(`⚖️ نقطة تعادل مقبولة (${breakEven.toFixed(1)}%)`); }
+        else { score += 3; notes.push(`⚠️ نقطة تعادل حرجة (${breakEven.toFixed(1)}%)`); }
+      }
+
+      // Due Diligence (20 pts)
+      const ddPts = Math.round((riskRaw / 100) * 20);
+      score += ddPts;
+      notes.push(`${riskRaw >= 80 ? '✅' : (riskRaw >= 50 ? '⚠️' : '⛔')} جاهزية الفحص القانوني والهندسي: ${riskRaw}/100`);
+
+      const verdict = score >= 75 ? { t: 'صفقة قوية رقمياً', c: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/10' }
+        : (score >= 50 ? { t: 'قابلة للتفاوض بعد المراجعة', c: 'text-amber-300 border-amber-400/40 bg-amber-500/10' }
+        : { t: 'عالية المخاطر أو ناقصة البيانات', c: 'text-rose-300 border-rose-400/40 bg-rose-500/10' });
+
+      const maxOffer = fairVal > 0 ? fairVal * 0.95 : 0;
+      box.innerHTML = `
+        <div class="rounded-xl p-2 border ${verdict.c} flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold">${verdict.t}</span>
+          <span class="text-sm font-extrabold mono">${score} / 100</span>
+        </div>
+        ${fairVal > 0 ? `<div class="grid grid-cols-2 gap-1.5 text-[9px] mb-2">
+          <div class="bg-slate-900/70 rounded-lg p-1.5"><p class="text-slate-400">القيمة الموحّدة (${vals.length} طرق)</p><p class="text-white font-extrabold mono">${fmt(fairVal, cur)}</p><p class="text-[8px] text-slate-500">تباين الطرق: ${valSpreadPct.toFixed(1)}%</p></div>
+          <div class="bg-slate-900/70 rounded-lg p-1.5"><p class="text-slate-400">أقصى سعر تفاوض مقترح (−5%)</p><p class="text-emerald-300 font-extrabold mono">${fmt(maxOffer, cur)}</p><p class="text-[8px] text-slate-500">${ask > 0 ? `المطلوب: ${fmt(ask, cur)}` : 'أدخل السعر المطلوب'}</p></div>
+        </div>` : ''}
+        <div class="space-y-1 text-right text-[10px] text-slate-200">${notes.map(n => `<p>${n}</p>`).join('')}</div>`;
+    }
+
+    if ($('btnRunFullAudit')) $('btnRunFullAudit').onclick = () => {
+      runFullAnalysis();
+      showToast('تم تحديث التحليل الشامل ✓');
+    };
 </script>
 </body>
 </html>
