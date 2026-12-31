@@ -113,6 +113,17 @@
             <button type="button" id="btnAutoFillNow" class="bg-gradient-to-l from-cyan-400 to-emerald-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-lg">⚡ احسب الكل تلقائياً</button>
           </div>
           <div id="autoFillSummary" class="hidden bg-slate-950/85 border border-emerald-500/30 rounded-xl p-2 text-[9px] space-y-1"></div>
+          <!-- 4-Step 100% Real Data Verification Checklist -->
+          <div id="realDataChecklist" class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[9px] font-extrabold text-cyan-300">🎯 تحويل التقدير إلى تقييم حقيقي 100%</p>
+              <span id="realDataPctBadge" class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 mono">0%</span>
+            </div>
+            <div class="w-full h-1 rounded-full bg-slate-800 overflow-hidden">
+              <div id="realDataBar" class="h-full bg-gradient-to-l from-cyan-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+            <div id="realStepsGrid" class="grid grid-cols-2 gap-1 text-[8px]"></div>
+          </div>
         </div>
 
         <!-- 3 Valuation Method Tabs -->
@@ -219,6 +230,8 @@
               <div id="equityLineChart"></div>
             </div>
           </div>
+          <!-- Suggested Property Price (3-Tier Mathematical Targets) -->
+          <div id="suggestedPriceCard" class="hidden bg-slate-950/90 border border-amber-400/35 rounded-xl p-2.5 space-y-1.5"></div>
           <div id="fullAnalysisBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-[10px] text-slate-400 text-center">
             اضغط «تحليل الآن» لجمع كل أرقامك (التقييم، المقارنات، التمويل، المخاطر، والفحص) في تقرير واحد بدرجة من 100 وأقصى سعر تفاوض مقترح.
           </div>
@@ -2024,10 +2037,17 @@
       push('بيانات العقار', 'المساحة (م²)', r.area || '—', '');
       push('بيانات العقار', 'السعر المطلوب', Math.round(r.ask), r.cur);
 
+      const _rdCsv = getRealDataStatus();
       push('القرار التنفيذي', 'التقييم الكلي', `${r.score} / 100`, r.verdict);
+      push('القرار التنفيذي', 'دقة البيانات الحقيقية', `${_rdCsv.pct}%`, `${_rdCsv.done}/4 خطوات مكتملة`);
       push('القرار التنفيذي', 'القيمة العادلة الموحدة', Math.round(r.fairVal), `عدد الطرق: ${r.vals.length} | تباين: ${r.valSpread.toFixed(1)}%`);
       push('القرار التنفيذي', 'الفرق عن المطلوب %', r.askDiffPct !== null ? r.askDiffPct.toFixed(2) + '%' : '—', '');
-      push('القرار التنفيذي', 'أقصى سعر تفاوض مقترح (-5%)', Math.round(r.maxOffer), r.cur);
+      const _spCsv = calcSuggestedPrices(r);
+      push('القرار التنفيذي', 'السعر المقترح للعقار (-5%)', Math.round(_spCsv ? _spCsv.targetOffer : r.maxOffer), r.cur);
+      if (_spCsv) {
+        push('القرار التنفيذي', 'سعر الشراء الآمن (DSCR>=1.25 / -10%)', Math.round(_spCsv.safeOffer), r.cur);
+        push('القرار التنفيذي', 'السقف الأقصى (القيمة العادلة)', Math.round(_spCsv.maxCap), r.cur);
+      }
 
       r.vals.forEach(x => push('التقييم', x.k, Math.round(x.v), r.cur));
       if (r.compStats) {
@@ -2110,7 +2130,13 @@
         lines.push(`*1) التقييم والسعر العادل*`);
         r.vals.forEach(x => lines.push(`• ${x.k}: ${fmt(x.v, r.cur)}`));
         lines.push(`• القيمة الموحّدة: *${fmt(r.fairVal, r.cur)}* (تباين ${r.valSpread.toFixed(1)}%)`);
-        lines.push(`• أقصى سعر تفاوض (−5%): *${fmt(r.maxOffer, r.cur)}*`);
+        const _sp = calcSuggestedPrices(r);
+        if (_sp) {
+          lines.push(`• السعر المقترح للشراء: *${fmt(_sp.targetOffer, r.cur)}*`);
+          lines.push(`• شراء آمن (تحفّظي): *${fmt(_sp.safeOffer, r.cur)}* | السقف الأقصى: *${fmt(_sp.maxCap, r.cur)}*`);
+        } else {
+          lines.push(`• أقصى سعر تفاوض (−5%): *${fmt(r.maxOffer, r.cur)}*`);
+        }
         lines.push(``);
       }
       if (r.compStats) {
@@ -2144,6 +2170,8 @@
         lines.push(``);
       }
       lines.push(`*7) الفحص القانوني والهندسي:* ${r.riskRaw}/100`);
+      const _rd = getRealDataStatus();
+      lines.push(`*📌 دقة البيانات الحقيقية:* ${_rd.pct}% (${_rd.done}/4 خطوات مكتملة)`);
       lines.push(`_تم التوليد عبر تطبيق بوينت العقارية_`);
 
       const text = lines.join('\n');
@@ -2289,6 +2317,193 @@
       renderBuySellCharts();
     };
     renderBuySellCharts();
+
+    // ============ SUGGESTED PROPERTY PRICE (3-TIER MATHEMATICAL TARGETS) ============
+    function calcSuggestedPrices(r) {
+      if (!r || (r.fairVal <= 0 && r.noi <= 0 && r.price <= 0)) return null;
+      const baseFair = r.fairVal > 0 ? r.fairVal : r.price;
+      const maxCap = baseFair;
+      let targetOffer = baseFair * 0.95; // Fair value -5% safety margin
+      let safeOffer = baseFair * 0.90;   // Conservative -10%
+
+      // If financed with positive NOI, also compute exact price where DSCR = 1.25x
+      let dscrCapPrice = null;
+      if (r.noi > 0 && r.loan > 0 && r.years > 0 && r.downPct < 1) {
+        const unitPmt = calcPMT(1, r.rate, r.years) * 12; // annual debt per 1 unit of loan
+        if (unitPmt > 0) {
+          const maxAnnualDebt = r.noi / 1.25;
+          const maxLoan = maxAnnualDebt / unitPmt;
+          const ltvFrac = Math.max(0.01, 1 - r.downPct);
+          dscrCapPrice = maxLoan / ltvFrac;
+          safeOffer = Math.min(safeOffer, dscrCapPrice);
+        }
+      }
+      const gapAmt = r.ask > 0 ? (r.ask - targetOffer) : 0;
+      const gapPct = (r.ask > 0 && targetOffer > 0) ? ((r.ask - targetOffer) / r.ask) * 100 : 0;
+      return { baseFair, maxCap, targetOffer, safeOffer, dscrCapPrice, gapAmt, gapPct };
+    }
+
+    function renderSuggestedPriceCard() {
+      const box = $('suggestedPriceCard');
+      if (!box) return;
+      const r = collectFullReport();
+      const sp = calcSuggestedPrices(r);
+      if (!sp) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+
+      const cur = r.cur;
+      const gapHtml = r.ask > 0
+        ? (sp.gapAmt > 0
+            ? `<p class="text-[9px] text-amber-300 text-center font-bold">اطلب خصم تفاوضي يقارب <span class="mono">${fmt(sp.gapAmt, cur)}</span> (${sp.gapPct.toFixed(1)}%−) عن المطلوب</p>`
+            : `<p class="text-[9px] text-emerald-300 text-center font-bold">السعر المطلوب أقل من السعر المقترح بـ <span class="mono">${fmt(Math.abs(sp.gapAmt), cur)}</span> ✓</p>`)
+        : '';
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <p class="text-[10px] font-extrabold text-amber-300">💰 السعر المقترح للعقار</p>
+          <span class="text-[9px] text-slate-400 mono">المطلوب: ${fmt(r.ask, cur)}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-center">
+          <div class="bg-slate-900/80 rounded-lg p-1.5 border border-cyan-500/30">
+            <p class="text-[8px] text-cyan-300 font-bold">شراء آمن</p>
+            <p class="text-[10px] font-extrabold text-white mono">${fmt(sp.safeOffer, cur)}</p>
+            <p class="text-[7px] text-slate-400">${sp.dscrCapPrice ? 'DSCR≥1.25 / −10%' : 'العادل −10%'}</p>
+          </div>
+          <div class="bg-emerald-500/15 rounded-lg p-1.5 border border-emerald-400/50">
+            <p class="text-[8px] text-emerald-300 font-bold">السعر المقترح</p>
+            <p class="text-[10px] font-extrabold text-emerald-200 mono">${fmt(sp.targetOffer, cur)}</p>
+            <p class="text-[7px] text-emerald-300/80">العادل −5%</p>
+          </div>
+          <div class="bg-slate-900/80 rounded-lg p-1.5 border border-slate-700">
+            <p class="text-[8px] text-slate-300 font-bold">السقف الأقصى</p>
+            <p class="text-[10px] font-extrabold text-white mono">${fmt(sp.maxCap, cur)}</p>
+            <p class="text-[7px] text-slate-400">القيمة العادلة</p>
+          </div>
+        </div>
+        ${gapHtml}
+      `;
+    }
+
+    const _origRenderBuySell = renderBuySellCharts;
+    renderBuySellCharts = function() {
+      _origRenderBuySell();
+      renderSuggestedPriceCard();
+    };
+    renderSuggestedPriceCard();
+
+    // ============ 4-STEP 100% REAL DATA VERIFICATION TRACKER ============
+    const realFlags = { rent: false, opex: false, pay: false };
+    let _isAutoFilling = false;
+
+    function getRealDataStatus() {
+      const validCompsCount = comps.filter(c => Number(c.price) > 0 && Number(c.area) > 0).length;
+      const sRent = realFlags.rent && Number($('incMonthlyRent').value) > 0;
+      const sOpex = realFlags.opex && (Number($('incOpEx').value) >= 0);
+      const sComps = validCompsCount >= 3;
+      const sPay = realFlags.pay;
+      const done = [sRent, sOpex, sComps, sPay].filter(Boolean).length;
+      const pct = done * 25;
+      return { sRent, sOpex, sComps, sPay, validCompsCount, done, pct };
+    }
+
+    function renderRealDataChecklist() {
+      const grid = $('realStepsGrid');
+      const badge = $('realDataPctBadge');
+      const bar = $('realDataBar');
+      if (!grid || !badge || !bar) return;
+      const st = getRealDataStatus();
+      badge.textContent = st.pct === 100 ? '100% حقيقي ✓' : `${st.pct}% (${st.done}/4)`;
+      badge.className = `text-[9px] font-extrabold px-2 py-0.5 rounded-full mono ${st.pct === 100 ? 'bg-emerald-500/20 text-emerald-300' : (st.pct >= 50 ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-amber-300')}`;
+      bar.style.width = `${st.pct}%`;
+
+      const stepBtn = (ok, label, sub, act) => `<button type="button" data-rstep="${act}" class="rstep-btn text-right rounded-lg p-1.5 border ${ok ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200' : 'border-slate-800 bg-slate-900/70 text-slate-300'}">
+        <p class="font-bold truncate">${ok ? '✅' : '⚪'} ${label}</p>
+        <p class="text-[7px] text-slate-400 truncate">${sub}</p>
+      </button>`;
+
+      grid.innerHTML =
+        stepBtn(st.sRent, '1. الإيجار الحقيقي', 'منهج الدخل ← شهري', 'rent') +
+        stepBtn(st.sOpex, '2. المصاريف والشغور', 'صيانة/حراسة/إدارة', 'opex') +
+        stepBtn(st.sComps, `3. 3 مقارنات (${st.validCompsCount}/3)`, 'صفقات حقيقية بالحي', 'comps') +
+        stepBtn(st.sPay, '4. شروط الدفع', 'نقداً 100% أو أقساط', 'pay');
+
+      grid.querySelectorAll('.rstep-btn').forEach(btn => {
+        btn.onclick = () => {
+          const act = btn.dataset.rstep;
+          if (act === 'rent' || act === 'opex') {
+            document.querySelector('[data-view="val"]')?.click();
+            document.querySelector('[data-vm="income"]')?.click();
+            setTimeout(() => $(act === 'rent' ? 'incMonthlyRent' : 'incOpEx')?.focus(), 100);
+          } else if (act === 'comps') {
+            document.querySelector('[data-view="val"]')?.click();
+            document.querySelector('[data-vm="comps"]')?.click();
+          } else if (act === 'pay') {
+            document.querySelector('[data-view="quant"]')?.click();
+            setTimeout(() => $('qDownPct')?.focus(), 100);
+          }
+        };
+      });
+    }
+
+    // Track real user edits (ignore programmatic auto-fill updates)
+    $('incMonthlyRent')?.addEventListener('input', () => { if (!_isAutoFilling) { realFlags.rent = true; renderRealDataChecklist(); } });
+    ['incOpEx','incVacancy'].forEach(id => {
+      $(id)?.addEventListener('input', () => { if (!_isAutoFilling) { realFlags.opex = true; renderRealDataChecklist(); } });
+    });
+    ['qDownPct','qRate','qYears'].forEach(id => {
+      $(id)?.addEventListener('input', () => { if (!_isAutoFilling) { realFlags.pay = true; renderRealDataChecklist(); } });
+    });
+
+    // Protect real user edits during automatic fill (unless user clicks force button)
+    const _origAutoFill = autoFillFromCore;
+    autoFillFromCore = function(force = false) {
+      const savedRent = realFlags.rent ? $('incMonthlyRent').value : null;
+      const savedOpEx = realFlags.opex ? $('incOpEx').value : null;
+      const savedVac = realFlags.opex ? $('incVacancy').value : null;
+      const savedDown = realFlags.pay ? $('qDownPct').value : null;
+      const savedRate = realFlags.pay ? $('qRate').value : null;
+      const savedYears = realFlags.pay ? $('qYears').value : null;
+
+      _isAutoFilling = true;
+      _origAutoFill(force);
+      _isAutoFilling = false;
+
+      if (!force) {
+        if (savedRent !== null) $('incMonthlyRent').value = savedRent;
+        if (savedOpEx !== null) $('incOpEx').value = savedOpEx;
+        if (savedVac !== null) $('incVacancy').value = savedVac;
+        if (savedDown !== null) $('qDownPct').value = savedDown;
+        if (savedRate !== null) $('qRate').value = savedRate;
+        if (savedYears !== null) $('qYears').value = savedYears;
+        calcIncome(); calcQuant(); calcInvestProj(); calcStress(); calcSensitivity(); runFullAnalysis();
+      } else {
+        realFlags.rent = false; realFlags.opex = false; realFlags.pay = false;
+      }
+      renderRealDataChecklist();
+    };
+
+    const _origCalcCompsReal = calcComps;
+    calcComps = function() { _origCalcCompsReal(); renderRealDataChecklist(); };
+
+    // Add 100% Cash shortcut inside Quant tab
+    const _syncBtn = $('btnSyncFromVal');
+    if (_syncBtn && !$('btnCashOnly')) {
+      const cashBtn = document.createElement('button');
+      cashBtn.id = 'btnCashOnly';
+      cashBtn.type = 'button';
+      cashBtn.className = 'w-full mt-1.5 glass border border-amber-400/35 text-amber-300 text-[10px] font-bold py-1.5 rounded-xl';
+      cashBtn.textContent = '💵 شراء نقدي 100% (بدون قرض وفائدة)';
+      cashBtn.onclick = () => {
+        $('qDownPct').value = 100;
+        $('qRate').value = 0;
+        realFlags.pay = true;
+        calcQuant(); calcInvestProj(); calcStress(); calcSensitivity(); runFullAnalysis(); renderRealDataChecklist();
+        showToast('تم ضبط الشراء نقداً 100% بدون قرض ✓');
+      };
+      _syncBtn.parentNode.insertBefore(cashBtn, _syncBtn.nextSibling);
+    }
+
+    renderRealDataChecklist();
 </script>
 </body>
 </html>
