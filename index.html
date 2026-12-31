@@ -30,6 +30,25 @@
       #reportCard { display: block !important; color: #000 !important; }
       #reportCard * { color: #0f172a !important; }
     }
+
+    /* Light Theme (body.light) */
+    body.light, body.light html { background: #f1f5f9 !important; color: #0f172a !important; }
+    body.light .app-shell { background: radial-gradient(circle at top right, #e0f2fe 0%, #f8fafc 55%) !important; }
+    body.light .glass { background: rgba(255, 255, 255, 0.92) !important; border-color: rgba(15, 23, 42, 0.12) !important; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
+    body.light header h1, body.light h2, body.light h3, body.light .text-white { color: #0f172a !important; }
+    body.light .text-slate-200, body.light .text-slate-300 { color: #334155 !important; }
+    body.light .text-slate-400 { color: #64748b !important; }
+    body.light .bg-slate-950, body.light .bg-slate-950\/75, body.light .bg-slate-950\/70, body.light .bg-slate-950\/80, body.light .bg-slate-950\/65 { background: #f1f5f9 !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+    body.light .bg-slate-900\/90, body.light .bg-slate-900, body.light .bg-slate-800 { background: #e2e8f0 !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+    body.light input, body.light select, body.light textarea { background: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+    body.light .text-emerald-300, body.light .text-emerald-400 { color: #047857 !important; }
+    body.light .text-amber-300 { color: #b45309 !important; }
+    body.light .text-cyan-300 { color: #0e7490 !important; }
+    body.light .text-rose-300, body.light .text-rose-400 { color: #be123c !important; }
+    body.light #view-audit > .rounded-2xl { background: linear-gradient(135deg, #d1fae5 0%, #f8fafc 55%, #e0e7ff 100%) !important; border-color: rgba(16,185,129,0.4) !important; }
+    body.light #view-realestate > .rounded-2xl { background: linear-gradient(135deg, #fef3c7 0%, #f8fafc 55%, #cffafe 100%) !important; border-color: rgba(245,158,11,0.4) !important; }
+    body.light nav { background: rgba(255,255,255,0.96) !important; border-top: 1px solid #cbd5e1 !important; }
+    body.light #btnRunAudit { color: #022c22 !important; }
   </style>
 </head>
 <body>
@@ -47,7 +66,20 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <span id="planPill" class="bg-amber-400/15 text-amber-300 border border-amber-400/35 text-[9px] font-extrabold px-2 py-1 rounded-lg">دقة حسابية 100%</span>
+        <button type="button" id="btnThemeToggle" aria-label="Theme" title="Dark / Light" class="glass px-2 py-1.5 rounded-xl text-xs font-bold border border-slate-700/80 leading-none">☀️</button>
+        <select id="langSelect" aria-label="Language" class="glass bg-slate-900/90 border border-slate-700/80 text-amber-300 text-[10px] font-extrabold rounded-xl px-1.5 py-1.5 focus:outline-none">
+          <option value="ar">AR • عربي</option>
+          <option value="en">EN • English</option>
+          <option value="tr">TR • Türkçe</option>
+          <option value="ku">KU • کوردی</option>
+          <option value="fa">FA • فارسی</option>
+          <option value="fr">FR • Français</option>
+          <option value="es">ES • Español</option>
+          <option value="de">DE • Deutsch</option>
+          <option value="ru">RU • Русский</option>
+          <option value="hi">HI • हिन्दी</option>
+        </select>
+        <span id="planPill" class="hidden sm:inline bg-amber-400/15 text-amber-300 border border-amber-400/35 text-[9px] font-extrabold px-2 py-1 rounded-lg">دقة حسابية 100%</span>
         <button type="button" id="btnCloudAuth" class="glass px-2 py-1.5 rounded-xl text-[10px] font-bold text-slate-200 border border-slate-700/80 flex items-center gap-1">
           <span id="cloudDot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
           <span id="cloudLabel">دخول</span>
@@ -390,7 +422,8 @@
     function openModal(html) {
       $('modalContent').innerHTML = html;
       $('modalOverlay').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
+      applyLanguage(currentLang);
+    if (window.lucide) lucide.createIcons();
     }
     function closeModal() { $('modalOverlay').classList.add('hidden'); }
     $('modalOverlay').addEventListener('click', (e) => { if (e.target === $('modalOverlay')) closeModal(); });
@@ -1450,6 +1483,403 @@
 
 
 
+
+    // ============ MULTILANG ENGINE (AR / EN / TR) ============
+    const LANG_KEY = 'point_auditor_lang';
+    let currentLang = 'ar';
+    try {
+      const savedLang = localStorage.getItem(LANG_KEY);
+      if (savedLang && ['ar','en','tr','ku','fa','fr','es','de','ru','hi'].includes(savedLang)) currentLang = savedLang;
+    } catch (_) {}
+
+    const I18N = {
+      ar: {
+        dir: 'rtl',
+        title: 'مُدقّق بوينت',
+        subtitle: '3-Way Invoice & Contract Auditor',
+        badge: 'دقة حسابية 100%',
+        login: 'دخول',
+        cloud: 'سحابي',
+        heroSaved: 'إجمالي المبالغ المُنقَذة من الأخطاء',
+        auditWord: 'عملية تدقيق',
+        metaTitle: 'بيانات الفاتورة والعقد',
+        clearFields: 'مسح الحقول',
+        invNumberLbl: 'رقم الفاتورة',
+        currencyLbl: 'العملة',
+        vendorLbl: 'اسم المورّد / الشركة',
+        taxLbl: 'نسبة الضريبة %',
+        allowedFeesLbl: 'رسوم إضافية مسموحة بالعقد',
+        extraFeesLbl: 'رسوم شحن/إضافية بالفاتورة',
+        poTitle: '1. بنود العقد / أمر الشراء (PO)',
+        invTitle: '2. بنود الفاتورة الواردة',
+        addRow: '+ بند',
+        pastePo: 'لصق سريع من Excel / واتساب (اسم, كمية, سعر)',
+        pasteInv: 'لصق سريع من Excel / واتساب (اسم, كمية, سعر, إجمالي)',
+        runAudit: 'تنفيذ التدقيق الثلاثي الدقيق (3-Way Audit)',
+        attachLbl: 'إرفاق صورة أو PDF للمعاينة أثناء التدقيق (اختياري)',
+        attachBtn: 'إرفاق',
+        reTitle: 'تدقيق العقارات السكنية والتجارية',
+        reSub: 'إدارة عقود الإيجار والأقساط وكشف فروقات الخدمات والزيادة السنوية',
+        addContract: '+ عقد',
+        reActive: 'العقود النشطة',
+        rePaid: 'مدفوع (USD)',
+        reIssues: 'فروقات مكتشفة',
+        fAll: 'الكل', fRes: 'سكني', fCom: 'تجاري',
+        histTitle: 'سجل عمليات التدقيق',
+        histSub: 'يُستخدم تلقائياً لكشف الفواتير المكررة',
+        histClear: 'مسح السجل',
+        statFlagged: 'فواتير بها مخالفات',
+        statClean: 'فواتير مطابقة 100%',
+        rulesTitle: 'قواعد التدقيق الصارمة',
+        saveRules: 'حفظ القواعد',
+        backupTitle: 'النسخ الاحتياطي للبيانات (JSON)',
+        exportBackup: 'تصدير نسخة',
+        importBackup: 'استيراد نسخة',
+        accTitle: 'حساب مُدقّق بوينت السحابي',
+        accManage: 'إدارة الحساب / تسجيل الدخول',
+        plansTitle: 'باقات الأعمال (SaaS)',
+        privTitle: 'الخصوصية والشفافية',
+        privBtn: '📄 عرض سياسة الخصوصية (Privacy Policy)',
+        nav: { audit: 'التدقيق', realestate: 'العقارات', history: 'السجل', rules: 'القواعد', account: 'الحساب' }
+      },
+      en: {
+        dir: 'ltr',
+        title: 'Point Auditor',
+        subtitle: '3-Way Invoice & Contract Auditor',
+        badge: '100% Exact Math',
+        login: 'Sign In',
+        cloud: 'Cloud',
+        heroSaved: 'Total Overcharges Caught',
+        auditWord: 'audits',
+        metaTitle: 'Invoice & Contract Details',
+        clearFields: 'Clear Fields',
+        invNumberLbl: 'Invoice Number',
+        currencyLbl: 'Currency',
+        vendorLbl: 'Vendor / Supplier Name',
+        taxLbl: 'Tax Rate %',
+        allowedFeesLbl: 'Contract-Allowed Fees',
+        extraFeesLbl: 'Billed Shipping / Extra Fees',
+        poTitle: '1. Contract / Purchase Order (PO)',
+        invTitle: '2. Incoming Invoice Items',
+        addRow: '+ Row',
+        pastePo: 'Quick paste from Excel / WhatsApp (Name, Qty, Price)',
+        pasteInv: 'Quick paste from Excel / WhatsApp (Name, Qty, Price, Total)',
+        runAudit: 'Run 3-Way Exact Audit',
+        attachLbl: 'Attach image or PDF for side-by-side preview (optional)',
+        attachBtn: 'Attach',
+        reTitle: 'Residential & Commercial Real Estate',
+        reSub: 'Manage lease & installment contracts, service fees & annual escalations',
+        addContract: '+ Contract',
+        reActive: 'Active Contracts',
+        rePaid: 'Paid (USD)',
+        reIssues: 'Discrepancies',
+        fAll: 'All', fRes: 'Residential', fCom: 'Commercial',
+        histTitle: 'Audit History',
+        histSub: 'Automatically used to detect duplicate invoices',
+        histClear: 'Clear History',
+        statFlagged: 'Flagged Invoices',
+        statClean: '100% Matched',
+        rulesTitle: 'Strict Audit Rules',
+        saveRules: 'Save Rules',
+        backupTitle: 'Data Backup (JSON)',
+        exportBackup: 'Export Backup',
+        importBackup: 'Import Backup',
+        accTitle: 'Point Auditor Cloud Account',
+        accManage: 'Manage Account / Sign In',
+        plansTitle: 'Business Plans (SaaS)',
+        privTitle: 'Privacy & Accuracy',
+        privBtn: '📄 View Privacy Policy',
+        nav: { audit: 'Audit', realestate: 'Real Estate', history: 'History', rules: 'Rules', account: 'Account' }
+      },
+      tr: {
+        dir: 'ltr',
+        title: 'Point Denetçi',
+        subtitle: '3-Way Invoice & Contract Auditor',
+        badge: '%100 Kesin Hesap',
+        login: 'Giriş',
+        cloud: 'Bulut',
+        heroSaved: 'Tespit Edilen Toplam Fazla Ücret',
+        auditWord: 'denetim',
+        metaTitle: 'Fatura ve Sözleşme Bilgileri',
+        clearFields: 'Temizle',
+        invNumberLbl: 'Fatura Numarası',
+        currencyLbl: 'Para Birimi',
+        vendorLbl: 'Tedarikçi / Şirket Adı',
+        taxLbl: 'Vergi Oranı %',
+        allowedFeesLbl: 'Sözleşmede İzin Verilen Ek Ücret',
+        extraFeesLbl: 'Faturadaki Kargo / Ek Ücret',
+        poTitle: '1. Sözleşme / Sipariş Kalemleri (PO)',
+        invTitle: '2. Gelen Fatura Kalemleri',
+        addRow: '+ Satır',
+        pastePo: 'Excel / WhatsApp hızlı yapıştır (Ad, Adet, Fiyat)',
+        pasteInv: 'Excel / WhatsApp hızlı yapıştır (Ad, Adet, Fiyat, Toplam)',
+        runAudit: '3-Yönlü Kesin Denetimi Başlat',
+        attachLbl: 'Karşılaştırma için görsel veya PDF ekle (isteğe bağlı)',
+        attachBtn: 'Ekle',
+        reTitle: 'Konut ve Ticari Gayrimenkul Denetimi',
+        reSub: 'Kira ve taksit sözleşmeleri, aidat farkları ve yıllık artış kontrolü',
+        addContract: '+ Sözleşme',
+        reActive: 'Aktif Sözleşme',
+        rePaid: 'Ödenen (USD)',
+        reIssues: 'Tespit Farkı',
+        fAll: 'Tümü', fRes: 'Konut', fCom: 'Ticari',
+        histTitle: 'Denetim Geçmişi',
+        histSub: 'Mükerrer faturaları tespit etmek için kullanılır',
+        histClear: 'Temizle',
+        statFlagged: 'Hatalı Faturalar',
+        statClean: '%100 Eşleşen',
+        rulesTitle: 'Kesin Denetim Kuralları',
+        saveRules: 'Kuralları Kaydet',
+        backupTitle: 'Veri Yedekleme (JSON)',
+        exportBackup: 'Yedek Dışa Aktar',
+        importBackup: 'Yedek İçe Aktar',
+        accTitle: 'Point Denetçi Bulut Hesabı',
+        accManage: 'Hesabı Yönet / Giriş Yap',
+        plansTitle: 'İş Paketleri (SaaS)',
+        privTitle: 'Gizlilik ve Doğruluk',
+        privBtn: '📄 Gizlilik Politikası',
+        nav: { audit: 'Denetim', realestate: 'Emlak', history: 'Geçmiş', rules: 'Kurallar', account: 'Hesap' }
+      },
+      ku: {
+        dir: 'rtl', title: 'پۆینت وردبین', subtitle: '3-Way Invoice & Contract Auditor', badge: 'وردبینی 100%', login: 'چوونەژوورەوە', cloud: 'هەور',
+        heroSaved: 'کۆی پارەی گەڕێندراوە لە هەڵەکان', auditWord: 'وردبینی', metaTitle: 'زانیاری پسووڵە و گرێبەست', clearFields: 'سڕینەوە',
+        invNumberLbl: 'ژمارەی پسووڵە', currencyLbl: 'دراو', vendorLbl: 'ناوی دابینکەر', taxLbl: 'ڕێژەی باج %',
+        allowedFeesLbl: 'تێچووی ڕێگەپێدراوی گرێبەست', extraFeesLbl: 'تێچووی زیادە لە پسووڵە',
+        poTitle: '1. بڕگەکانی گرێبەست / فەرمانی کڕین', invTitle: '2. بڕگەکانی پسووڵەی هاتوو', addRow: '+ بڕگە',
+        pastePo: 'لکاندنی خێرا لە Excel (ناو، بڕ، نرخ)', pasteInv: 'لکاندنی خێرا (ناو، بڕ، نرخ، کۆ)',
+        runAudit: 'جێبەجێکردنی وردبینی سێیەنی (3-Way Audit)', attachLbl: 'هاوپێچکردنی وێنە یان PDF (ئارەزوومەندانە)', attachBtn: 'هاوپێچ',
+        reTitle: 'وردبینی خانووبەرە و بازرگانی', reSub: 'بەڕێوەبردنی گرێبەستی کرێ و قیست و خزمەتگوزاری', addContract: '+ گرێبەست',
+        reActive: 'گرێبەستی چالاک', rePaid: 'دراو (USD)', reIssues: 'جیاوازییەکان', fAll: 'هەموو', fRes: 'نیشتەجێ', fCom: 'بازرگانی',
+        histTitle: 'مێژووی وردبینی', histSub: 'بۆ دۆزینەوەی پسووڵەی دووبارە بەکاردێت', histClear: 'سڕینەوە',
+        statFlagged: 'پسووڵەی هەڵەدار', statClean: 'هاوتا 100%', rulesTitle: 'یاساکانی وردبینی', saveRules: 'پاشەکەوتکردن',
+        backupTitle: 'پاشەکەوتی داتا (JSON)', exportBackup: 'دەرکردن', importBackup: 'هاوردەکردن',
+        accTitle: 'هەژماری هەوری پۆینت', accManage: 'بەڕێوەبردنی هەژمار', plansTitle: 'پاکێجەکان (SaaS)',
+        privTitle: 'تایبەتمەندی و وردبینی', privBtn: '📄 سیاسەتی تایبەتمەندی',
+        nav: { audit: 'وردبینی', realestate: 'خانووبەرە', history: 'مێژوو', rules: 'یاسا', account: 'هەژمار' }
+      },
+      fa: {
+        dir: 'rtl', title: 'حسابرس پوینت', subtitle: '3-Way Invoice & Contract Auditor', badge: 'دقت ۱۰۰٪', login: 'ورود', cloud: 'ابری',
+        heroSaved: 'مجموع اضافه‌پرداخت‌های کشف‌شده', auditWord: 'بررسی', metaTitle: 'اطلاعات فاکتور و قرارداد', clearFields: 'پاک کردن',
+        invNumberLbl: 'شماره فاکتور', currencyLbl: 'ارز', vendorLbl: 'نام فروشنده', taxLbl: 'مالیات %',
+        allowedFeesLbl: 'هزینه مجاز قرارداد', extraFeesLbl: 'هزینه اضافه در فاکتور',
+        poTitle: '۱. اقلام قرارداد / سفارش خرید', invTitle: '۲. اقلام فاکتور دریافتی', addRow: '+ ردیف',
+        pastePo: 'چسباندن سریع از Excel (نام، تعداد، قیمت)', pasteInv: 'چسباندن سریع (نام، تعداد، قیمت، جمع)',
+        runAudit: 'اجرای بررسی سه‌جانبه (3-Way Audit)', attachLbl: 'پیوست تصویر یا PDF (اختیاری)', attachBtn: 'پیوست',
+        reTitle: 'بررسی املاک مسکونی و تجاری', reSub: 'مدیریت قراردادهای اجاره و اقساط و افزایش سالانه', addContract: '+ قرارداد',
+        reActive: 'قرارداد فعال', rePaid: 'پرداخت‌شده (USD)', reIssues: 'اختلاف‌ها', fAll: 'همه', fRes: 'مسکونی', fCom: 'تجاری',
+        histTitle: 'تاریخچه بررسی‌ها', histSub: 'برای تشخیص فاکتورهای تکراری', histClear: 'پاک کردن',
+        statFlagged: 'فاکتورهای دارای خطا', statClean: '۱۰۰٪ مطابق', rulesTitle: 'قوانین سختگیرانه بررسی', saveRules: 'ذخیره قوانین',
+        backupTitle: 'پشتیبان‌گیری (JSON)', exportBackup: 'خروجی', importBackup: 'ورودی',
+        accTitle: 'حساب ابری پوینت', accManage: 'مدیریت حساب / ورود', plansTitle: 'پلن‌های تجاری (SaaS)',
+        privTitle: 'حریم خصوصی', privBtn: '📄 سیاست حریم خصوصی',
+        nav: { audit: 'بررسی', realestate: 'املاک', history: 'تاریخچه', rules: 'قوانین', account: 'حساب' }
+      },
+      fr: {
+        dir: 'ltr', title: 'Point Auditeur', subtitle: '3-Way Invoice & Contract Auditor', badge: 'Calcul exact 100%', login: 'Connexion', cloud: 'Cloud',
+        heroSaved: 'Total des écarts détectés', auditWord: 'audits', metaTitle: 'Détails facture & contrat', clearFields: 'Effacer',
+        invNumberLbl: 'N° de facture', currencyLbl: 'Devise', vendorLbl: 'Fournisseur', taxLbl: 'Taxe %',
+        allowedFeesLbl: 'Frais autorisés (contrat)', extraFeesLbl: 'Frais facturés',
+        poTitle: '1. Contrat / Bon de commande', invTitle: '2. Lignes de facture', addRow: '+ Ligne',
+        pastePo: 'Coller depuis Excel (Nom, Qté, Prix)', pasteInv: 'Coller depuis Excel (Nom, Qté, Prix, Total)',
+        runAudit: 'Lancer l’audit 3-voies', attachLbl: 'Joindre image ou PDF (optionnel)', attachBtn: 'Joindre',
+        reTitle: 'Immobilier Résidentiel & Commercial', reSub: 'Gestion des baux, échéanciers, charges et hausses annuelles', addContract: '+ Contrat',
+        reActive: 'Contrats actifs', rePaid: 'Payé (USD)', reIssues: 'Écarts', fAll: 'Tous', fRes: 'Résidentiel', fCom: 'Commercial',
+        histTitle: 'Historique d’audits', histSub: 'Détection automatique des doublons', histClear: 'Vider',
+        statFlagged: 'Factures signalées', statClean: '100% conformes', rulesTitle: 'Règles d’audit', saveRules: 'Enregistrer',
+        backupTitle: 'Sauvegarde (JSON)', exportBackup: 'Exporter', importBackup: 'Importer',
+        accTitle: 'Compte Cloud Point', accManage: 'Gérer le compte / Connexion', plansTitle: 'Offres SaaS',
+        privTitle: 'Confidentialité', privBtn: '📄 Politique de confidentialité',
+        nav: { audit: 'Audit', realestate: 'Immobilier', history: 'Historique', rules: 'Règles', account: 'Compte' }
+      },
+      es: {
+        dir: 'ltr', title: 'Point Auditor', subtitle: '3-Way Invoice & Contract Auditor', badge: 'Cálculo exacto 100%', login: 'Entrar', cloud: 'Nube',
+        heroSaved: 'Sobrecargos detectados', auditWord: 'auditorías', metaTitle: 'Datos de factura y contrato', clearFields: 'Limpiar',
+        invNumberLbl: 'N.º de factura', currencyLbl: 'Moneda', vendorLbl: 'Proveedor', taxLbl: 'Impuesto %',
+        allowedFeesLbl: 'Cargos permitidos', extraFeesLbl: 'Cargos extra facturados',
+        poTitle: '1. Contrato / Orden de compra (PO)', invTitle: '2. Conceptos de factura', addRow: '+ Fila',
+        pastePo: 'Pegar de Excel (Nombre, Cant, Precio)', pasteInv: 'Pegar de Excel (Nombre, Cant, Precio, Total)',
+        runAudit: 'Ejecutar auditoría 3 vías', attachLbl: 'Adjuntar imagen o PDF (opcional)', attachBtn: 'Adjuntar',
+        reTitle: 'Inmobiliaria Residencial y Comercial', reSub: 'Alquileres, cuotas, mantenimiento e incrementos anuales', addContract: '+ Contrato',
+        reActive: 'Contratos activos', rePaid: 'Pagado (USD)', reIssues: 'Diferencias', fAll: 'Todos', fRes: 'Residencial', fCom: 'Comercial',
+        histTitle: 'Historial de auditorías', histSub: 'Detecta facturas duplicadas automáticamente', histClear: 'Borrar',
+        statFlagged: 'Con incidencias', statClean: '100% correctas', rulesTitle: 'Reglas de auditoría', saveRules: 'Guardar',
+        backupTitle: 'Copia de seguridad (JSON)', exportBackup: 'Exportar', importBackup: 'Importar',
+        accTitle: 'Cuenta en la nube', accManage: 'Gestionar cuenta / Entrar', plansTitle: 'Planes SaaS',
+        privTitle: 'Privacidad', privBtn: '📄 Política de privacidad',
+        nav: { audit: 'Auditar', realestate: 'Inmuebles', history: 'Historial', rules: 'Reglas', account: 'Cuenta' }
+      },
+      de: {
+        dir: 'ltr', title: 'Point Prüfer', subtitle: '3-Way Invoice & Contract Auditor', badge: '100% Exakt', login: 'Login', cloud: 'Cloud',
+        heroSaved: 'Erkannte Überzahlungen', auditWord: 'Prüfungen', metaTitle: 'Rechnungs- & Vertragsdaten', clearFields: 'Leeren',
+        invNumberLbl: 'Rechnungsnummer', currencyLbl: 'Währung', vendorLbl: 'Lieferant', taxLbl: 'Steuer %',
+        allowedFeesLbl: 'Vertraglich erlaubte Gebühren', extraFeesLbl: 'Berechnete Zusatzgebühren',
+        poTitle: '1. Vertrag / Bestellung (PO)', invTitle: '2. Rechnungspositionen', addRow: '+ Zeile',
+        pastePo: 'Aus Excel einfügen (Name, Menge, Preis)', pasteInv: 'Aus Excel (Name, Menge, Preis, Summe)',
+        runAudit: '3-Wege-Prüfung starten', attachLbl: 'Bild oder PDF anhängen (optional)', attachBtn: 'Anhängen',
+        reTitle: 'Wohn- & Gewerbeimmobilien', reSub: 'Miet-, Raten- & Nebenkostenprüfung', addContract: '+ Vertrag',
+        reActive: 'Aktive Verträge', rePaid: 'Bezahlt (USD)', reIssues: 'Abweichungen', fAll: 'Alle', fRes: 'Wohnen', fCom: 'Gewerbe',
+        histTitle: 'Prüfprotokoll', histSub: 'Erkennt doppelte Rechnungen automatisch', histClear: 'Löschen',
+        statFlagged: 'Mit Fehlern', statClean: '100% korrekt', rulesTitle: 'Prüfregeln', saveRules: 'Speichern',
+        backupTitle: 'Backup (JSON)', exportBackup: 'Exportieren', importBackup: 'Importieren',
+        accTitle: 'Cloud-Konto', accManage: 'Konto verwalten / Login', plansTitle: 'SaaS-Tarife',
+        privTitle: 'Datenschutz', privBtn: '📄 Datenschutzerklärung',
+        nav: { audit: 'Prüfen', realestate: 'Immobilien', history: 'Verlauf', rules: 'Regeln', account: 'Konto' }
+      },
+      ru: {
+        dir: 'ltr', title: 'Point Аудитор', subtitle: '3-Way Invoice & Contract Auditor', badge: '100% точно', login: 'Войти', cloud: 'Облако',
+        heroSaved: 'Выявленная переплата', auditWord: 'проверок', metaTitle: 'Данные счёта и договора', clearFields: 'Очистить',
+        invNumberLbl: 'Номер счёта', currencyLbl: 'Валюта', vendorLbl: 'Поставщик', taxLbl: 'Налог %',
+        allowedFeesLbl: 'Разрешённые доп. сборы', extraFeesLbl: 'Доп. сборы в счёте',
+        poTitle: '1. Договор / Заказ (PO)', invTitle: '2. Позиции счёта', addRow: '+ Строка',
+        pastePo: 'Вставить из Excel (Название, Кол-во, Цена)', pasteInv: 'Из Excel (Название, Кол-во, Цена, Итого)',
+        runAudit: 'Запустить 3-стороннюю проверку', attachLbl: 'Прикрепить фото или PDF (по желанию)', attachBtn: 'Файл',
+        reTitle: 'Жилая и коммерческая недвижимость', reSub: 'Аренда, рассрочка, коммунальные и индексация', addContract: '+ Договор',
+        reActive: 'Активные договоры', rePaid: 'Оплачено (USD)', reIssues: 'Расхождения', fAll: 'Все', fRes: 'Жилая', fCom: 'Коммерч.',
+        histTitle: 'История проверок', histSub: 'Автопоиск дубликатов счетов', histClear: 'Очистить',
+        statFlagged: 'С ошибками', statClean: '100% совпало', rulesTitle: 'Правила проверки', saveRules: 'Сохранить',
+        backupTitle: 'Резервная копия (JSON)', exportBackup: 'Экспорт', importBackup: 'Импорт',
+        accTitle: 'Облачный аккаунт', accManage: 'Управление / Войти', plansTitle: 'Тарифы SaaS',
+        privTitle: 'Конфиденциальность', privBtn: '📄 Политика конфиденциальности',
+        nav: { audit: 'Аудит', realestate: 'Объекты', history: 'История', rules: 'Правила', account: 'Аккаунт' }
+      },
+      hi: {
+        dir: 'ltr', title: 'Point ऑडिटर', subtitle: '3-Way Invoice & Contract Auditor', badge: '100% सटीक', login: 'लॉगिन', cloud: 'क्लाउड',
+        heroSaved: 'कुल पकड़े गए अतिरिक्त शुल्क', auditWord: 'जाँच', metaTitle: 'इनवॉइस और अनुबंध विवरण', clearFields: 'साफ़ करें',
+        invNumberLbl: 'इनवॉइस नंबर', currencyLbl: 'मुद्रा', vendorLbl: 'विक्रेता / कंपनी', taxLbl: 'टैक्स %',
+        allowedFeesLbl: 'अनुबंध में स्वीकृत शुल्क', extraFeesLbl: 'बिल में अतिरिक्त शुल्क',
+        poTitle: '1. अनुबंध / खरीद आदेश (PO)', invTitle: '2. प्राप्त इनवॉइस आइटम', addRow: '+ पंक्ति',
+        pastePo: 'Excel से पेस्ट करें (नाम, मात्रा, मूल्य)', pasteInv: 'Excel से पेस्ट (नाम, मात्रा, मूल्य, कुल)',
+        runAudit: '3-वे सटीक ऑडिट चलाएँ', attachLbl: 'फ़ोटो या PDF जोड़ें (वैकल्पिक)', attachBtn: 'जोड़ें',
+        reTitle: 'आवासीय और व्यावसायिक संपत्ति', reSub: 'किराया, किस्तें, सेवा शुल्क और वार्षिक वृद्धि जाँच', addContract: '+ अनुबंध',
+        reActive: 'सक्रिय अनुबंध', rePaid: 'भुगतान (USD)', reIssues: 'अंतर', fAll: 'सभी', fRes: 'आवासीय', fCom: 'व्यावसायिक',
+        histTitle: 'ऑडिट इतिहास', histSub: 'डुप्लिकेट इनवॉइस स्वतः पकड़ता है', histClear: 'साफ़ करें',
+        statFlagged: 'त्रुटि वाले बिल', statClean: '100% मेल', rulesTitle: 'ऑडिट नियम', saveRules: 'सहेजें',
+        backupTitle: 'डेटा बैकअप (JSON)', exportBackup: 'एक्सपोर्ट', importBackup: 'इम्पोर्ट',
+        accTitle: 'Point क्लाउड खाता', accManage: 'खाता प्रबंधित करें / लॉगिन', plansTitle: 'बिज़नेस प्लान (SaaS)',
+        privTitle: 'गोपनीयता', privBtn: '📄 गोपनीयता नीति',
+        nav: { audit: 'ऑडिट', realestate: 'प्रॉपर्टी', history: 'इतिहास', rules: 'नियम', account: 'खाता' }
+      }
+    };
+
+    function setText(el, txt) { if (el) el.textContent = txt; }
+
+    function applyLanguage(lang) {
+      if (!I18N[lang]) lang = 'ar';
+      currentLang = lang;
+      try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      if ($('langSelect')) $('langSelect').value = lang;
+
+      // Header
+      const h1 = document.querySelector('header h1');
+      setText(h1, t.title);
+      setText($('planPill'), t.badge);
+      if (typeof updateCloudUI === 'function') updateCloudUI();
+      if ($('cloudLabel')) $('cloudLabel').textContent = (typeof fbUser !== 'undefined' && fbUser) ? t.cloud : t.login;
+
+      // Bottom nav labels
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const sp = btn.querySelector('span');
+        const key = btn.dataset.view;
+        if (sp && t.nav[key]) sp.textContent = t.nav[key];
+      });
+
+      // Audit section
+      const heroP = document.querySelector('#view-audit .rounded-2xl p');
+      setText(heroP, t.heroSaved);
+      const countWrap = $('heroAuditCount') ? $('heroAuditCount').parentElement : null;
+      if (countWrap) countWrap.innerHTML = `(<span id="heroAuditCount" class="mono">${appState.history.length}</span> ${t.auditWord})`;
+
+      setText($('btnResetDraft'), t.clearFields);
+      const metaLabels = document.querySelectorAll('#view-audit .glass label');
+      const mMap = [t.invNumberLbl, t.currencyLbl, t.vendorLbl, t.taxLbl, t.allowedFeesLbl, t.extraFeesLbl];
+      mMap.forEach((txt, idx) => { if (metaLabels[idx]) metaLabels[idx].textContent = txt; });
+
+      setText($('btnAddPoRow'), t.addRow);
+      setText($('btnAddInvRow'), t.addRow);
+      setText($('btnPastePo'), t.pastePo);
+      setText($('btnPasteInv'), t.pasteInv);
+      setText($('attachLabel'), t.attachLbl);
+
+      const poH2 = document.querySelector('#poRows')?.parentElement?.querySelector('h2');
+      if (poH2) poH2.lastChild.textContent = ' ' + t.poTitle;
+      const invH2 = document.querySelector('#invRows')?.parentElement?.querySelector('h2');
+      if (invH2) invH2.lastChild.textContent = ' ' + t.invTitle;
+
+      const runBtn = $('btnRunAudit');
+      if (runBtn) runBtn.innerHTML = `<i data-lucide="scan-line" class="w-5 h-5"></i> ${t.runAudit}`;
+
+      // Real estate section
+      const reH2 = document.querySelector('#view-realestate h2');
+      if (reH2) reH2.lastChild.textContent = ' ' + t.reTitle;
+      const reSub = document.querySelector('#view-realestate .rounded-2xl p');
+      setText(reSub, t.reSub);
+      setText($('btnAddProperty'), t.addContract);
+      const reStats = document.querySelectorAll('#view-realestate .grid-cols-3 p.text-\\[9px\\]');
+      if (reStats[0]) reStats[0].textContent = t.reActive;
+      if (reStats[1]) reStats[1].textContent = t.rePaid;
+      if (reStats[2]) reStats[2].textContent = t.reIssues;
+      document.querySelectorAll('.re-filter').forEach(b => {
+        if (b.dataset.refilter === 'all') b.textContent = t.fAll;
+        if (b.dataset.refilter === 'residential') b.textContent = t.fRes;
+        if (b.dataset.refilter === 'commercial') b.textContent = t.fCom;
+      });
+
+      // History section
+      const hH2 = document.querySelector('#view-history h2');
+      setText(hH2, t.histTitle);
+      const hSub = document.querySelector('#view-history p.text-\\[10px\\]');
+      setText(hSub, t.histSub);
+      setText($('btnClearHistory'), t.histClear);
+      const hStats = document.querySelectorAll('#view-history .grid-cols-2 p.text-\\[10px\\]');
+      if (hStats[0]) hStats[0].textContent = t.statFlagged;
+      if (hStats[1]) hStats[1].textContent = t.statClean;
+
+      // Rules section
+      const rH2 = document.querySelector('#view-rules h2');
+      if (rH2) rH2.lastChild.textContent = ' ' + t.rulesTitle;
+      setText($('btnSaveRules'), t.saveRules);
+      const rH3 = document.querySelector('#view-rules h3');
+      setText(rH3, t.backupTitle);
+      setText($('btnExportBackup'), t.exportBackup);
+
+      // Account section
+      const aH2 = document.querySelector('#view-account h2');
+      setText(aH2, t.accTitle);
+      setText($('btnAccountOpenAuth'), t.accManage);
+      const aH3s = document.querySelectorAll('#view-account h3');
+      if (aH3s[0]) aH3s[0].textContent = t.plansTitle;
+      if (aH3s[1]) aH3s[1].textContent = t.privTitle;
+      const privLink = document.querySelector('#view-account a[href="privacy.html"]');
+      if (privLink) privLink.textContent = t.privBtn;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    if ($('langSelect')) {
+      $('langSelect').addEventListener('change', (e) => applyLanguage(e.target.value));
+    }
+
+
+    // ============ THEME ENGINE (DARK / LIGHT) ============
+    const THEME_KEY = 'point_auditor_theme';
+    function applyTheme(mode) {
+      const isLight = mode === 'light';
+      document.body.classList.toggle('light', isLight);
+      try { localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark'); } catch (_) {}
+      const btn = $('btnThemeToggle');
+      if (btn) btn.textContent = isLight ? '🌙' : '☀️';
+    }
+    let initialTheme = 'dark';
+    try { initialTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch (_) {}
+    applyTheme(initialTheme);
+    if ($('btnThemeToggle')) {
+      $('btnThemeToggle').addEventListener('click', () => {
+        applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
+      });
+    }
 
     // ============ INIT ============
     renderPoRows();
