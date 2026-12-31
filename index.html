@@ -246,8 +246,22 @@
               <input id="invCapexPct" type="number" step="0.5" min="0" max="30" placeholder="5" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs text-white mono" />
             </div>
           </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[9px] text-slate-400">معدل الخصم NPV %</label>
+              <input id="qDiscountPct" type="number" step="0.5" min="0" max="50" value="8" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs text-white mono" />
+            </div>
+            <div>
+              <label class="text-[9px] text-slate-400">تكاليف البيع والتخارج %</label>
+              <input id="qSellCostPct" type="number" step="0.5" min="0" max="20" value="3" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-xs text-white mono" />
+            </div>
+          </div>
           <div id="investProjBox" class="grid grid-cols-2 gap-2 text-center">
-            <div class="col-span-2 bg-slate-950/70 rounded-xl p-2.5 text-[10px] text-slate-400">أدخل سعر الشراء وNOI بالأعلى لعرض عائد الاستثمار لمدة 5 و 10 سنوات.</div>
+            <div class="col-span-2 bg-slate-950/70 rounded-xl p-2.5 text-[10px] text-slate-400">أدخل سعر الشراء وNOI بالأعلى لعرض NPV وIRR وأرباح 5 و10 سنوات.</div>
+          </div>
+          <div id="amortWrap" class="hidden pt-1">
+            <button type="button" id="btnToggleAmort" class="w-full glass border border-slate-700 text-cyan-300 text-[10px] font-bold py-1.5 rounded-xl">عرض جدول الإطفاء والتدفقات (10 سنوات)</button>
+            <div id="amortTableBox" class="hidden mt-2 overflow-x-auto"></div>
           </div>
         </div>
       </section>
@@ -261,6 +275,41 @@
           </h2>
           <p class="text-[10px] text-slate-400">يقيس صمود العقار فعلياً عند زيادة الشغور أو انخفاض الإيجار بناءً على أرقامك في «التقييم» و«التحليل الكمي».</p>
           <div id="stressMatrix" class="space-y-1.5"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-3 space-y-2 border-cyan-500/30">
+          <h2 class="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
+            <i data-lucide="grid" class="w-4 h-4"></i>
+            مصفوفة الحساسية ثنائية الأبعاد (Cap Rate × NOI)
+          </h2>
+          <p class="text-[10px] text-slate-400">تقدير القيمة العادلة عند تغيّر معدل الرسملة (±1%) والدخل التشغيلي (−15% إلى +10%) بناءً على مدخلاتك الفعلية.</p>
+          <div id="sensMatrixBox" class="overflow-x-auto"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-3 space-y-2 border-amber-400/30">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+              محاكاة مونت كارلو (1,000 سيناريو)
+            </h2>
+            <button type="button" id="btnRunMC" class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-lg">تشغيل المحاكاة</button>
+          </div>
+          <p class="text-[9px] text-slate-400">توزيع احتمالي (Box-Muller Gaussian) لربح 5 سنوات بناءً على سعر الشراء وNOI الفعليّين ومعاملات التذبذب التي تحدّدها:</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <div>
+              <label class="text-[8px] text-slate-400">تذبذب النمو σ%</label>
+              <input id="mcAppStd" type="number" step="0.5" min="0" max="20" value="3" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white mono" />
+            </div>
+            <div>
+              <label class="text-[8px] text-slate-400">تذبذب الإيجار σ%</label>
+              <input id="mcRentStd" type="number" step="0.5" min="0" max="25" value="2.5" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white mono" />
+            </div>
+            <div>
+              <label class="text-[8px] text-slate-400">تذبذب الشغور σ%</label>
+              <input id="mcVacStd" type="number" step="0.5" min="0" max="30" value="5" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white mono" />
+            </div>
+          </div>
+          <div id="mcResultBox" class="bg-slate-950/75 rounded-xl p-2.5 text-center text-[10px] text-slate-400">اضغط «تشغيل المحاكاة» لحساب P10 وP50 وP90 واحتمال الخسارة من أرقامك الفعلية.</div>
         </div>
 
         <div class="glass rounded-2xl p-3 space-y-2.5">
@@ -286,40 +335,47 @@
 
       <!-- ============ TAB 5: COMPREHENSIVE REFERENCE GUIDE ============ -->
       <section id="view-guide" class="view-panel space-y-2.5">
-        <div class="glass rounded-2xl p-3.5 space-y-2 border-amber-400/30">
-          <h2 class="text-sm font-extrabold text-amber-300">📘 الدليل المرجعي الشامل لمهارة العقارات</h2>
-          <p class="text-[10px] text-slate-300 leading-relaxed">معادلات ومعايير مهنية عالمية مستخدمة في التقييم العقاري والتحليل الكمي وإدارة المخاطر.</p>
+        <div class="glass rounded-2xl p-3 space-y-2 border-amber-400/30">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-amber-300">🎓 أكاديمية ودليل العقارات</h2>
+            <span id="courseProgBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 mono">0 / 8</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="courseProgBar" class="h-full bg-gradient-to-l from-amber-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <button type="button" id="btnGuideCourse" class="gmode-btn py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40">الدورة الكاملة (8 وحدات)</button>
+            <button type="button" id="btnGuideRef" class="gmode-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900/70 text-slate-300 border border-slate-700">المرجع السريع</button>
+          </div>
         </div>
 
-        <div class="glass rounded-2xl p-3 space-y-1.5 text-[11px] leading-relaxed">
-          <h3 class="text-xs font-extrabold text-emerald-300">1. معادلات التقييم الأساسية</h3>
-          <p>• <b>صافي الدخل التشغيلي (NOI):</b> الإيجار الفعلي بعد خصم الشغور − مصاريف التشغيل (بدون أقساط القرض).</p>
-          <p>• <b>معدل الرسملة (Cap Rate):</b> <code class="text-emerald-300" dir="ltr">NOI ÷ Value × 100</code> — يقيس عائد العقار النقي.</p>
-          <p>• <b>منهج المقارنات:</b> متوسط سعر المتر لمبيعات <b>حقيقية منفّذة</b> في نفس الحي (وليس الأسعار المعروضة).</p>
-          <p>• <b>منهج التكلفة:</b> قيمة الأرض + تكلفة إعادة البناء − الإهلاك الفعلي للعمر والحالة.</p>
-        </div>
+        <div id="guideCoursePanel" class="space-y-2"></div>
 
-        <div class="glass rounded-2xl p-3 space-y-1.5 text-[11px] leading-relaxed">
-          <h3 class="text-xs font-extrabold text-cyan-300">2. عتبات القرار الكمي (Benchmarks)</h3>
-          <p>• <b>DSCR (تغطية خدمة الدين):</b> ≥ <code class="text-emerald-300">1.25</code> آمن تمويلياً؛ أقل من <code class="text-rose-300">1.00</code> يعني تدفق نقدي سالب.</p>
-          <p>• <b>LTV (نسبة القرض للقيمة):</b> ≤ <code class="text-emerald-300">75%</code> يقلل خطر التعثّر وتقلب السوق.</p>
-          <p>• <b>نقطة التعادل (Break-Even Occupancy):</b> ≤ <code class="text-emerald-300">85%</code> مريح عند ارتفاع الشغور.</p>
-          <p>• <b>Cash-on-Cash (العائد النقدي):</b> التدفق النقدي السنوي ÷ إجمالي النقد المدفوع من جيبك.</p>
-        </div>
+        <div id="guideRefPanel" class="hidden space-y-2.5">
+          <div class="glass rounded-2xl p-3 space-y-1.5 text-[11px] leading-relaxed">
+            <h3 class="text-xs font-extrabold text-emerald-300">1. معادلات التقييم الأساسية</h3>
+            <p>• <b>صافي الدخل التشغيلي (NOI):</b> الإيجار الفعلي بعد خصم الشغور − مصاريف التشغيل (بدون أقساط القرض).</p>
+            <p>• <b>معدل الرسملة (Cap Rate):</b> <code class="text-emerald-300" dir="ltr">NOI ÷ Value × 100</code> — يقيس عائد العقار النقي.</p>
+            <p>• <b>منهج المقارنات الإحصائي:</b> متوسط/وسيط سعر المتر مع الانحراف المعياري وفترة الثقة 95% وكشف القيم الشاذة (<code dir="ltr">1.5×IQR</code>).</p>
+            <p>• <b>منهج التكلفة:</b> <code class="text-amber-300" dir="ltr">Land + Area × Cost/m² × (1 − Dep%)</code>.</p>
+          </div>
 
-        <div class="glass rounded-2xl p-3 space-y-1.5 text-[11px] leading-relaxed">
-          <h3 class="text-xs font-extrabold text-rose-300">3. قواعد إدارة المخاطر (Due Diligence)</h3>
-          <p>• تحقق من <b>السند الرسمي (طابو صرف)</b> ومطابقة المساحة والحدود وعدم وجود رهن أو حجز أو ورثة.</p>
-          <p>• افحص العقار دائماً بسيناريو <b>شغور +10%</b> و<b>انخفاض إيجار −10%</b> قبل التوقيع.</p>
-          <p>• خصّص احتياطي صيانة (CapEx Reserve) لا يقل عن <b>5%–10%</b> من الدخل السنوي.</p>
-        </div>
+          <div class="glass rounded-2xl p-3 space-y-1.5 text-[11px] leading-relaxed">
+            <h3 class="text-xs font-extrabold text-cyan-300">2. عتبات القرار الرياضي (Benchmarks)</h3>
+            <p>• <b>DSCR (تغطية الدين):</b> ≥ <code class="text-emerald-300">1.25x</code> آمن؛ أقل من <code class="text-rose-300">1.00x</code> تدفق سالب.</p>
+            <p>• <b>LTV (الرافعة):</b> ≤ <code class="text-emerald-300">75%</code> يحدّ من مخاطر التعثّر وتقلب السوق.</p>
+            <p>• <b>نقطة التعادل (Break-Even Occupancy):</b> ≤ <code class="text-emerald-300">85%</code> مريح عند ارتفاع الشغور.</p>
+            <p>• <b>NPV:</b> إذا كان <code class="text-emerald-300">&gt; 0</code> فالعائد يتجاوز معدل الخصم المطلوب.</p>
+            <p>• <b>IRR:</b> معدل العائد الداخلي السنوي المركّب المحسوب بطريقة نيوتن-رافسون.</p>
+            <p>• <b>معامل التشتت (CV%):</b> ≤ <code class="text-emerald-300">10%</code> تسعير متجانس وموثوق؛ &gt; <code class="text-rose-300">20%</code> تباين عالٍ.</p>
+          </div>
 
-        <div class="glass rounded-2xl p-3 space-y-1.5 text-[11px] leading-relaxed border-cyan-400/20">
-          <h3 class="text-xs font-extrabold text-amber-300">4. استراتيجيات الاستثمار العقاري</h3>
-          <p>• <b>الشراء والتأجير (Buy & Hold):</b> دخل شهري متكرر + نمو قيمة الأصل على المدى الطويل؛ ركّز على <code class="text-emerald-300">DSCR ≥ 1.25</code>.</p>
-          <p>• <b>الشراء والتجديد والبيع (Fix & Flip):</b> اشترِ بأقل من القيمة العادلة (قارن في «المقارنات») واضمن هامش ربح صافي بعد تكاليف التجديد والإغلاق.</p>
-          <p>• <b>العقار التجاري:</b> عوائد أعلى مع عقود أطول، لكن مخاطر الشغور أعلى — استخدم اختبار الضغط (+15% شغور).</p>
-          <p>• <b>مضاعف رأس المال (Equity Multiple):</b> إجمالي العوائد ÷ النقد المستثمر؛ أعلى من <code class="text-emerald-300">1.5x–2.0x</code> على 5–10 سنوات هدف عملي جيد.</p>
+          <div class="glass rounded-2xl p-3 space-y-1.5 text-[11px] leading-relaxed">
+            <h3 class="text-xs font-extrabold text-rose-300">3. قواعد إدارة المخاطر (Due Diligence)</h3>
+            <p>• تحقق من <b>السند الرسمي (طابو صرف)</b> ومطابقة المساحة والحدود وعدم وجود رهن أو حجز أو ورثة.</p>
+            <p>• اختبر العقار بسيناريو <b>شغور +10%</b> و<b>انخفاض إيجار −10%</b> وشغّل <b>محاكاة مونت كارلو</b> قبل القرار.</p>
+            <p>• خصّص احتياطي صيانة (CapEx Reserve) لا يقل عن <b>5%–10%</b> من الدخل السنوي.</p>
+          </div>
         </div>
 
         <div class="glass rounded-2xl p-3 space-y-2">
@@ -523,25 +579,101 @@
     });
     $('btnAddComp').onclick = () => { comps.push({ price:'', area:'', adjPct:0 }); renderComps(); };
 
+    // Student's t critical values (two-tailed 95% CI) for df = 1..30
+    const T_CRIT_95 = [12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,2.131,2.120,2.110,2.101,2.093,2.086,2.080,2.074,2.069,2.064,2.060,2.056,2.052,2.048,2.045,2.042];
+    function tCrit95(df) { return df <= 0 ? 1.96 : (df <= 30 ? T_CRIT_95[df - 1] : 1.96); }
+    function quantile(sorted, q) {
+      if (!sorted.length) return 0;
+      const pos = (sorted.length - 1) * q;
+      const lo = Math.floor(pos), hi = Math.ceil(pos);
+      if (lo === hi) return sorted[lo];
+      return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+    }
+
     function calcComps() {
       const cur = $('propCurrency').value;
       const subjArea = Number($('propArea').value) || 0;
-      const ppms = comps
+      const valid = comps
         .filter(c => Number(c.price) > 0 && Number(c.area) > 0)
-        .map(c => (Number(c.price) / Number(c.area)) * (1 + (Number(c.adjPct) || 0) / 100));
-      if (!ppms.length) {
+        .map(c => {
+          const area = Number(c.area);
+          const adj = 1 + (Number(c.adjPct) || 0) / 100;
+          const adjPrice = Number(c.price) * adj;
+          return { area, price: adjPrice, ppm: adjPrice / area };
+        });
+
+      if (!valid.length) {
         latestCompsVal = 0;
-        $('compsResult').innerHTML = '<p class="text-[10px] text-slate-400">أدخل السعر والمساحة لصفقات حقيقية مشابهة</p>';
+        $('compsResult').innerHTML = '<p class="text-[10px] text-slate-400">أدخل السعر والمساحة لصفقات حقيقية مشابهة (يفضّل 3 صفقات أو أكثر للإحصاء الكامل)</p>';
         return;
       }
-      const avg = ppms.reduce((a, b) => a + b, 0) / ppms.length;
-      const min = Math.min(...ppms), max = Math.max(...ppms);
-      latestCompsVal = subjArea > 0 ? avg * subjArea : 0;
+
+      const ppms = valid.map(v => v.ppm);
+      const sorted = [...ppms].sort((a, b) => a - b);
+      const n = ppms.length;
+      const mean = ppms.reduce((a, b) => a + b, 0) / n;
+      const totalArea = valid.reduce((a, v) => a + v.area, 0);
+      const wMean = valid.reduce((a, v) => a + v.price, 0) / totalArea;
+      const median = quantile(sorted, 0.5);
+      const min = sorted[0], max = sorted[n - 1];
+
+      let sd = 0, cv = 0, ciLow = mean, ciHigh = mean, outliers = 0, iqr = 0, q1 = median, q3 = median;
+      if (n >= 2) {
+        const variance = ppms.reduce((acc, x) => acc + Math.pow(x - mean, 2), 0) / (n - 1); // Bessel's correction
+        sd = Math.sqrt(variance);
+        cv = mean > 0 ? (sd / mean) * 100 : 0;
+        const margin = tCrit95(n - 1) * (sd / Math.sqrt(n));
+        ciLow = mean - margin;
+        ciHigh = mean + margin;
+        q1 = quantile(sorted, 0.25);
+        q3 = quantile(sorted, 0.75);
+        iqr = q3 - q1;
+        if (n >= 4 && iqr > 0) {
+          const loF = q1 - 1.5 * iqr, hiF = q3 + 1.5 * iqr;
+          outliers = ppms.filter(x => x < loF || x > hiF).length;
+        }
+      }
+
+      // OLS Linear Regression: Price = a + b * Area (when n >= 3)
+      let regHtml = '';
+      if (n >= 3) {
+        const xBar = totalArea / n;
+        const yBar = valid.reduce((s, v) => s + v.price, 0) / n;
+        let sxx = 0, sxy = 0, syy = 0;
+        for (const v of valid) {
+          const dx = v.area - xBar, dy = v.price - yBar;
+          sxx += dx * dx; sxy += dx * dy; syy += dy * dy;
+        }
+        if (sxx > 0) {
+          const slope = sxy / sxx;
+          const intercept = yBar - slope * xBar;
+          const ssRes = valid.reduce((s, v) => s + Math.pow(v.price - (intercept + slope * v.area), 2), 0);
+          const r2 = syy > 0 ? Math.max(0, 1 - ssRes / syy) : 1;
+          const predVal = subjArea > 0 ? (intercept + slope * subjArea) : 0;
+          regHtml = `<div class="mt-1.5 pt-1.5 border-t border-slate-800 text-[9px] text-slate-300 space-y-0.5 text-right">
+            <p class="font-bold text-amber-300">الانحدار الخطي (OLS): <code dir="ltr" class="mono">R² = ${r2.toFixed(3)}</code></p>
+            <p class="mono" dir="ltr">Price = ${Math.round(intercept).toLocaleString()} + ${Math.round(slope).toLocaleString()} × Area</p>
+            ${subjArea > 0 && predVal > 0 ? `<p class="text-cyan-300 font-bold">التوقع الإحصائي للمساحة (${subjArea} م²): <span class="mono">${fmt(predVal, cur)}</span></p>` : ''}
+          </div>`;
+        }
+      }
+
+      latestCompsVal = subjArea > 0 ? median * subjArea : 0;
+      const cvTone = n < 2 ? 'text-slate-400' : (cv <= 10 ? 'text-emerald-300' : (cv <= 20 ? 'text-amber-300' : 'text-rose-300'));
       $('compsResult').innerHTML = `
-        <p class="text-[10px] text-slate-400">متوسط سعر المتر (${ppms.length} مقارنة حقيقية)</p>
-        <p class="text-lg font-extrabold text-cyan-300 mono">${fmt(avg, cur)} / م²</p>
-        <p class="text-[9px] text-slate-400 mono">النطاق: ${fmt(min, cur)} — ${fmt(max, cur)} / م²</p>
-        ${subjArea > 0 ? `<p class="text-sm font-extrabold text-emerald-300 mono mt-1">قيمة العقار التقديرية: ${fmt(latestCompsVal, cur)}</p>` : '<p class="text-[9px] text-amber-300 mt-1">أدخل «المساحة م²» بالأعلى لحساب إجمالي قيمة العقار</p>'}
+        <p class="text-[10px] text-slate-400">الوسيط المرجّح لسعر المتر (${n} مقارنة حقيقية)</p>
+        <p class="text-lg font-extrabold text-cyan-300 mono">${fmt(median, cur)} / م²</p>
+        <div class="grid grid-cols-2 gap-1 text-[9px] mt-1.5 text-right bg-slate-900/60 p-2 rounded-lg border border-slate-800">
+          <p class="text-slate-400">المتوسط (x̄): <b class="text-white mono">${fmt(mean, cur)}</b></p>
+          <p class="text-slate-400">المرجّح بالمساحة: <b class="text-white mono">${fmt(wMean, cur)}</b></p>
+          <p class="text-slate-400">الانحراف (s): <b class="text-white mono">${n >= 2 ? fmt(sd, cur) : '—'}</b></p>
+          <p class="text-slate-400">التشتّت (CV%): <b class="${cvTone} mono">${n >= 2 ? cv.toFixed(1) + '%' : '—'}</b></p>
+          <p class="text-slate-400">النطاق: <b class="text-slate-200 mono">${fmt(min, cur)}–${fmt(max, cur)}</b></p>
+          <p class="text-slate-400">قيم شاذة (IQR): <b class="${outliers > 0 ? 'text-rose-300' : 'text-emerald-300'} mono">${n >= 4 ? outliers : 'ن≥4'}</b></p>
+        </div>
+        ${n >= 2 ? `<p class="text-[9px] text-slate-300 mt-1 mono">فترة الثقة 95% (t): ${fmt(Math.max(0, ciLow), cur)} — ${fmt(ciHigh, cur)} / م²</p>` : ''}
+        ${subjArea > 0 ? `<p class="text-sm font-extrabold text-emerald-300 mono mt-1">قيمة العقار (بالوسيط): ${fmt(latestCompsVal, cur)}</p>` : '<p class="text-[9px] text-amber-300 mt-1">أدخل «المساحة م²» بالأعلى لحساب إجمالي قيمة العقار</p>'}
+        ${regHtml}
       `;
     }
 
@@ -585,6 +717,42 @@
       showToast('تم سحب البيانات من التقييم ✓');
     };
 
+    // High-precision Financial Math: NPV & IRR (Newton-Raphson + bisection fallback)
+    function calcNPV(cfs, rate) {
+      let npv = 0;
+      for (let t = 0; t < cfs.length; t++) npv += cfs[t] / Math.pow(1 + rate, t);
+      return npv;
+    }
+    function calcIRR(cfs) {
+      const hasPos = cfs.some(c => c > 0), hasNeg = cfs.some(c => c < 0);
+      if (!hasPos || !hasNeg) return null;
+      let r = 0.1;
+      for (let i = 0; i < 60; i++) {
+        let f = 0, df = 0;
+        for (let t = 0; t < cfs.length; t++) {
+          const d = Math.pow(1 + r, t);
+          f += cfs[t] / d;
+          if (t > 0) df -= (t * cfs[t]) / (d * (1 + r));
+        }
+        if (Math.abs(f) < 1e-6) return r;
+        if (Math.abs(df) < 1e-10) break;
+        const next = r - f / df;
+        if (!isFinite(next) || next <= -0.99 || next > 10) break;
+        r = next;
+      }
+      // Bisection fallback on [-0.90, 5.0]
+      let lo = -0.90, hi = 5.0;
+      let fLo = calcNPV(cfs, lo), fHi = calcNPV(cfs, hi);
+      if (fLo * fHi > 0) return null;
+      for (let i = 0; i < 100; i++) {
+        const mid = (lo + hi) / 2;
+        const fMid = calcNPV(cfs, mid);
+        if (Math.abs(fMid) < 1e-6 || (hi - lo) < 1e-7) return mid;
+        if (fLo * fMid <= 0) { hi = mid; fHi = fMid; } else { lo = mid; fLo = fMid; }
+      }
+      return (lo + hi) / 2;
+    }
+
     function calcQuant() {
       const cur = $('propCurrency').value;
       const price = Number($('qPrice').value) || 0;
@@ -595,7 +763,7 @@
       const noi = Number($('qNoi').value) || 0;
 
       if (price <= 0) {
-        $('quantKpis').innerHTML = '<div class="col-span-2 glass rounded-2xl p-4 text-center text-xs text-slate-400">أدخل سعر الشراء الحقيقي وNOI لحساب العائد ونسبة التغطية والقسط الشهري.</div>';
+        $('quantKpis').innerHTML = '<div class="col-span-2 glass rounded-2xl p-4 text-center text-xs text-slate-400">أدخل سعر الشراء الحقيقي وNOI لحساب العائد ونسبة التغطية والقسط ونقطة التعادل.</div>';
         $('quantChartBox').classList.add('hidden');
         return;
       }
@@ -610,6 +778,12 @@
       const dscr = annualDebt > 0 ? (noi / annualDebt) : 0;
       const ltv = (loan / price) * 100;
 
+      const gpi = latestIncome.gpi || 0;
+      const opex = Number($('incOpEx').value) || 0;
+      const breakEven = gpi > 0 ? ((opex + annualDebt) / gpi) * 100 : null;
+      const grm = gpi > 0 ? (price / gpi) : null;
+      const payback = annualCF > 0 && cashInvested > 0 ? (cashInvested / annualCF) : null;
+
       const card = (lbl, val, cls, note='') => `<div class="glass rounded-2xl p-2.5 text-center border border-slate-800"><p class="text-[9px] text-slate-400">${lbl}</p><p class="text-sm font-extrabold mono mt-0.5 ${cls}">${val}</p>${note ? `<p class="text-[8px] text-slate-400 mt-0.5">${note}</p>` : ''}</div>`;
       $('quantKpis').innerHTML =
         card('القسط الشهري (PMT)', fmt2(pmt, cur), 'text-white', `قرض: ${fmt(loan, cur)}`) +
@@ -617,9 +791,10 @@
         card('Cap Rate (الرسملة)', capRate.toFixed(2) + '%', 'text-amber-300', 'NOI ÷ السعر') +
         card('Cash-on-Cash', coc.toFixed(2) + '%', coc >= 8 ? 'text-emerald-300' : (coc >= 0 ? 'text-amber-300' : 'text-rose-300'), 'العائد على النقد المدفوع') +
         card('DSCR (تغطية الدين)', loan > 0 ? dscr.toFixed(2) + 'x' : 'نقدي', dscr >= 1.25 || loan === 0 ? 'text-emerald-300' : 'text-rose-300', 'الآمن: ≥ 1.25x') +
-        card('LTV (الرافعة المالية)', ltv.toFixed(1) + '%', ltv <= 75 ? 'text-cyan-300' : 'text-rose-300', 'الآمن: ≤ 75%');
+        card('LTV (الرافعة المالية)', ltv.toFixed(1) + '%', ltv <= 75 ? 'text-cyan-300' : 'text-rose-300', 'الآمن: ≤ 75%') +
+        card('نقطة التعادل للإشغال', breakEven !== null ? breakEven.toFixed(1) + '%' : '—', breakEven !== null && breakEven <= 85 ? 'text-emerald-300' : 'text-amber-300', '(OpEx + Debt) ÷ GPI') +
+        card('مضاعف الإيجار / الاسترداد', grm !== null ? `${grm.toFixed(1)}x` : (payback ? `${payback.toFixed(1)} سنة` : '—'), 'text-slate-200', payback ? `الاسترداد: ${payback.toFixed(1)} سنة` : 'GRM: السعر ÷ الإيجار السنوي');
 
-      // Real SVG comparison chart (NOI vs Debt vs Cash Flow)
       const maxBar = Math.max(Math.abs(noi), Math.abs(annualDebt), Math.abs(annualCF), 1);
       const barW = (v) => Math.max(4, Math.round((Math.abs(v) / maxBar) * 180));
       $('quantChartBox').classList.remove('hidden');
@@ -628,16 +803,15 @@
           <text x="296" y="18" text-anchor="end" fill="#94a3b8" font-size="10">NOI</text>
           <rect x="${240 - barW(noi)}" y="8" width="${barW(noi)}" height="14" rx="4" fill="#34d399" />
           <text x="4" y="19" fill="#f1f5f9" font-size="10">${fmt(noi, cur)}</text>
-
           <text x="296" y="48" text-anchor="end" fill="#94a3b8" font-size="10">الدين</text>
           <rect x="${240 - barW(annualDebt)}" y="38" width="${barW(annualDebt)}" height="14" rx="4" fill="#fbbf24" />
           <text x="4" y="49" fill="#f1f5f9" font-size="10">${fmt(annualDebt, cur)}</text>
-
           <text x="296" y="78" text-anchor="end" fill="#94a3b8" font-size="10">الصافي</text>
           <rect x="${240 - barW(annualCF)}" y="68" width="${barW(annualCF)}" height="14" rx="4" fill="${annualCF >= 0 ? '#22d3ee' : '#fb7185'}" />
           <text x="4" y="79" fill="#f1f5f9" font-size="10">${fmt(annualCF, cur)}</text>
         </svg>`;
     }
+
     function calcInvestProj() {
       const cur = $('propCurrency').value;
       const price = Number($('qPrice').value) || 0;
@@ -649,9 +823,12 @@
       const appPct = (Number($('invAppPct').value) || 0) / 100;
       const rentGr = (Number($('invRentGrPct').value) || 0) / 100;
       const capex = Math.max(0, Number($('invCapexPct').value) || 0) / 100;
+      const discRate = Math.max(0, Number($('qDiscountPct').value) || 0) / 100;
+      const sellCostPct = Math.max(0, Number($('qSellCostPct').value) || 0) / 100;
 
       if (price <= 0) {
-        $('investProjBox').innerHTML = '<div class="col-span-2 bg-slate-950/70 rounded-xl p-2.5 text-[10px] text-slate-400">أدخل سعر الشراء وNOI الحقيقيين لحساب أرباح 5 و 10 سنوات.</div>';
+        $('investProjBox').innerHTML = '<div class="col-span-2 bg-slate-950/70 rounded-xl p-2.5 text-[10px] text-slate-400">أدخل سعر الشراء وNOI الحقيقيين لحساب NPV وIRR وأرباح 5 و10 سنوات.</div>';
+        $('amortWrap').classList.add('hidden');
         return;
       }
       const down = price * downPct;
@@ -660,39 +837,73 @@
       const pmt = calcPMT(loan, rate, years);
       const mr = (rate / 100) / 12;
 
-      const proj = (horizon) => {
-        let cumCF = 0;
-        let bal = loan;
-        for (let y = 1; y <= horizon; y++) {
-          const yNoi = noi * Math.pow(1 + rentGr, y - 1) * (1 - capex);
-          cumCF += (yNoi - pmt * 12);
-          for (let m = 0; m < 12; m++) {
-            if (bal <= 0) break;
-            const interest = bal * mr;
-            bal = Math.max(0, bal - (pmt - interest));
-          }
+      const rows10 = [];
+      let bal = loan;
+      for (let y = 1; y <= 10; y++) {
+        const yNoi = noi * Math.pow(1 + rentGr, y - 1) * (1 - capex);
+        let yInt = 0, yPrin = 0;
+        for (let m = 0; m < 12; m++) {
+          if (bal <= 0) break;
+          const interest = bal * mr;
+          const principal = Math.min(bal, Math.max(0, pmt - interest));
+          yInt += interest; yPrin += principal;
+          bal = Math.max(0, bal - principal);
         }
+        const yDebt = yInt + yPrin;
+        const yCF = yNoi - yDebt;
+        rows10.push({ y, yNoi, yInt, yPrin, yDebt, yCF, endBal: bal });
+      }
+
+      const proj = (horizon) => {
+        const cfs = [-cashIn];
+        let cumCF = 0;
+        for (let i = 0; i < horizon; i++) {
+          cumCF += rows10[i].yCF;
+          cfs.push(rows10[i].yCF);
+        }
+        const endBal = rows10[horizon - 1].endBal;
         const futureVal = price * Math.pow(1 + appPct, horizon);
-        const equity = futureVal - bal;
-        const totalProfit = (equity + cumCF) - cashIn;
+        const netSale = futureVal * (1 - sellCostPct) - endBal;
+        cfs[horizon] += netSale;
+        const npv = calcNPV(cfs, discRate);
+        const irr = calcIRR(cfs);
+        const totalProfit = (netSale + cumCF) - cashIn;
         const totalRoi = (totalProfit / cashIn) * 100;
-        const eqMult = (equity + cumCF) / cashIn;
-        return { futureVal, equity, cumCF, totalProfit, totalRoi, eqMult };
+        const eqMult = (netSale + cumCF) / cashIn;
+        return { futureVal, endBal, netSale, cumCF, totalProfit, totalRoi, eqMult, npv, irr };
       };
+
       const p5 = proj(5), p10 = proj(10);
       const box = (lbl, p) => `
         <div class="bg-slate-950/75 rounded-xl p-2.5 border border-slate-800 space-y-1 text-right">
           <p class="text-[10px] font-extrabold text-amber-300 text-center">${lbl}</p>
           <p class="text-[9px] text-slate-400">قيمة العقار: <b class="text-white mono">${fmt(p.futureVal, cur)}</b></p>
+          <p class="text-[9px] text-slate-400">صافي التخارج: <b class="text-white mono">${fmt(p.netSale, cur)}</b></p>
           <p class="text-[9px] text-slate-400">التدفقات الصافية: <b class="${p.cumCF >= 0 ? 'text-emerald-300' : 'text-rose-300'} mono">${fmt(p.cumCF, cur)}</b></p>
           <p class="text-[9px] text-slate-400">الربح الكلي: <b class="${p.totalProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'} mono">${fmt(p.totalProfit, cur)}</b></p>
-          <p class="text-[10px] font-extrabold ${p.totalRoi >= 0 ? 'text-cyan-300' : 'text-rose-300'} text-center mono pt-0.5 border-t border-slate-800">ROI: ${p.totalRoi.toFixed(1)}% • ${p.eqMult.toFixed(2)}x</p>
+          <p class="text-[9px] text-slate-400">NPV (${(discRate*100).toFixed(1)}%): <b class="${p.npv >= 0 ? 'text-emerald-300' : 'text-rose-300'} mono">${fmt(p.npv, cur)}</b></p>
+          <p class="text-[10px] font-extrabold ${p.irr !== null && p.irr >= discRate ? 'text-cyan-300' : 'text-rose-300'} text-center mono pt-0.5 border-t border-slate-800">IRR: ${p.irr !== null ? (p.irr * 100).toFixed(2) + '%' : '—'} • ${p.eqMult.toFixed(2)}x</p>
         </div>`;
       $('investProjBox').innerHTML = box('خلال 5 سنوات', p5) + box('خلال 10 سنوات', p10);
+
+      $('amortWrap').classList.remove('hidden');
+      $('amortTableBox').innerHTML = `
+        <table class="w-full text-[9px] mono border-collapse text-center">
+          <thead><tr class="text-slate-400 border-b border-slate-700"><th class="py-1">سنة</th><th>NOI</th><th>فائدة</th><th>أصل</th><th>تدفق</th><th>الرصيد</th></tr></thead>
+          <tbody>
+            ${rows10.map(r => `<tr class="border-b border-slate-800/70"><td class="py-1 text-amber-300">${r.y}</td><td>${Math.round(r.yNoi).toLocaleString()}</td><td class="text-rose-300">${Math.round(r.yInt).toLocaleString()}</td><td class="text-cyan-300">${Math.round(r.yPrin).toLocaleString()}</td><td class="${r.yCF>=0?'text-emerald-300':'text-rose-300'}">${Math.round(r.yCF).toLocaleString()}</td><td class="text-slate-300">${Math.round(r.endBal).toLocaleString()}</td></tr>`).join('')}
+          </tbody>
+        </table>`;
     }
 
-    ['qPrice','qDownPct','qRate','qYears','qClosing','qNoi','invAppPct','invRentGrPct','invCapexPct'].forEach(id => {
-      $(id).addEventListener('input', () => { calcQuant(); calcInvestProj(); });
+    $('btnToggleAmort').onclick = () => {
+      const box = $('amortTableBox');
+      box.classList.toggle('hidden');
+      $('btnToggleAmort').textContent = box.classList.contains('hidden') ? 'عرض جدول الإطفاء والتدفقات (10 سنوات)' : 'إخفاء جدول الإطفاء والتدفقات';
+    };
+
+    ['qPrice','qDownPct','qRate','qYears','qClosing','qNoi','invAppPct','invRentGrPct','invCapexPct','qDiscountPct','qSellCostPct'].forEach(id => {
+      $(id).addEventListener('input', () => { calcQuant(); calcInvestProj(); calcSensitivity(); });
     });
 
     // ============ RISK MANAGEMENT: STRESS TEST & CHECKLIST ============
@@ -919,6 +1130,312 @@
     renderDeals();
     applyLang(localStorage.getItem('point_re_lang') || 'ar');
     if (window.lucide) lucide.createIcons();
-  </script>
+  
+    // ============ 2D SENSITIVITY MATRIX (CAP RATE × NOI) ============
+    function calcSensitivity() {
+      const cur = $('propCurrency').value;
+      const noi = Number($('qNoi').value) || latestIncome.noi || 0;
+      const baseCap = Number($('incCapRate').value) || 0;
+      const box = $('sensMatrixBox');
+      if (!box) return;
+      if (noi <= 0 || baseCap <= 0) {
+        box.innerHTML = '<p class="text-[10px] text-slate-400 text-center py-2">أدخل NOI وCap Rate في «التقييم ← منهج الدخل» لعرض مصفوفة الحساسية.</p>';
+        return;
+      }
+      const capShifts = [-1, -0.5, 0, 0.5, 1];
+      const noiShifts = [-0.15, 0, 0.10];
+      const rows = noiShifts.map(ns => {
+        const effNoi = noi * (1 + ns);
+        const cells = capShifts.map(cs => {
+          const cap = Math.max(0.5, baseCap + cs);
+          const val = effNoi / (cap / 100);
+          const isBase = ns === 0 && cs === 0;
+          return `<td class="py-1.5 px-1 border border-slate-800 ${isBase ? 'bg-amber-400/20 text-amber-300 font-extrabold' : 'text-slate-200'}">${Math.round(val).toLocaleString()}</td>`;
+        }).join('');
+        return `<tr><td class="py-1.5 px-1.5 border border-slate-800 font-bold text-slate-300 bg-slate-900/70">NOI ${ns > 0 ? '+' : ''}${Math.round(ns * 100)}%</td>${cells}</tr>`;
+      }).join('');
+      box.innerHTML = `<table class="w-full text-[9px] mono text-center border-collapse">
+        <thead><tr class="bg-slate-900/90 text-cyan-300"><th class="py-1.5 px-1 border border-slate-800">↓NOI / Cap→</th>${capShifts.map(cs => `<th class="py-1.5 px-1 border border-slate-800">${(Math.max(0.5, baseCap + cs)).toFixed(1)}%</th>`).join('')}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    }
+
+    // ============ MONTE CARLO SIMULATION (1,000 RUNS, BOX-MULLER) ============
+    function randNorm() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+    function runMonteCarlo() {
+      const cur = $('propCurrency').value;
+      const price = Number($('qPrice').value) || 0;
+      const noiBase = Number($('qNoi').value) || latestIncome.noi || 0;
+      if (price <= 0) {
+        $('mcResultBox').innerHTML = '<p class="text-rose-300 text-[10px]">أدخل سعر الشراء وNOI في تبويب «التحليل» أولاً لتشغيل المحاكاة.</p>';
+        return;
+      }
+      const downPct = Math.max(0, Math.min(100, Number($('qDownPct').value) || 0)) / 100;
+      const closing = Math.max(0, Number($('qClosing').value) || 0);
+      const rate = Math.max(0, Number($('qRate').value) || 0);
+      const years = Math.max(1, Number($('qYears').value) || 15);
+      const appMean = (Number($('invAppPct').value) || 0) / 100;
+      const rentMean = (Number($('invRentGrPct').value) || 0) / 100;
+      const capex = Math.max(0, Number($('invCapexPct').value) || 0) / 100;
+      const sellCost = Math.max(0, Number($('qSellCostPct').value) || 0) / 100;
+      const appStd = Math.max(0, Number($('mcAppStd').value) || 0) / 100;
+      const rentStd = Math.max(0, Number($('mcRentStd').value) || 0) / 100;
+      const vacStd = Math.max(0, Number($('mcVacStd').value) || 0) / 100;
+
+      const loan = Math.max(0, price * (1 - downPct));
+      const cashIn = Math.max(1, price * downPct + closing);
+      const pmt = calcPMT(loan, rate, years);
+      const mr = (rate / 100) / 12;
+      let bal5 = loan;
+      for (let m = 0; m < 60; m++) {
+        if (bal5 <= 0) break;
+        bal5 = Math.max(0, bal5 - (pmt - bal5 * mr));
+      }
+
+      const N = 1000;
+      const profits = [];
+      for (let i = 0; i < N; i++) {
+        let fv = price;
+        let cumCF = 0;
+        let yNoi = noiBase * (1 - capex);
+        for (let y = 1; y <= 5; y++) {
+          const gVal = appMean + appStd * randNorm();
+          const gRent = rentMean + rentStd * randNorm();
+          const vacShock = Math.max(0, vacStd * randNorm());
+          fv *= (1 + gVal);
+          yNoi *= (1 + gRent);
+          cumCF += (yNoi * (1 - Math.min(0.6, vacShock)) - pmt * 12);
+        }
+        const netSale = fv * (1 - sellCost) - bal5;
+        profits.push((netSale + cumCF) - cashIn);
+      }
+      profits.sort((a, b) => a - b);
+      const p10 = quantile(profits, 0.10), p50 = quantile(profits, 0.50), p90 = quantile(profits, 0.90);
+      const mean = profits.reduce((a, b) => a + b, 0) / N;
+      const lossProb = (profits.filter(x => x < 0).length / N) * 100;
+
+      // 12-bin SVG histogram
+      const bins = 12;
+      const minV = profits[0], maxV = profits[N - 1], span = Math.max(1, maxV - minV);
+      const counts = new Array(bins).fill(0);
+      for (const v of profits) {
+        const bi = Math.min(bins - 1, Math.floor(((v - minV) / span) * bins));
+        counts[bi]++;
+      }
+      const maxC = Math.max(...counts, 1);
+      const bars = counts.map((c, idx) => {
+        const h = Math.max(2, Math.round((c / maxC) * 44));
+        const x = 4 + idx * 24;
+        const binMid = minV + ((idx + 0.5) / bins) * span;
+        const fill = binMid >= 0 ? '#34d399' : '#fb7185';
+        return `<rect x="${x}" y="${50 - h}" width="20" height="${h}" rx="3" fill="${fill}" opacity="0.88" />`;
+      }).join('');
+
+      $('mcResultBox').innerHTML = `
+        <div class="grid grid-cols-3 gap-1.5 mb-2 text-center">
+          <div class="bg-slate-900/70 rounded-lg p-1.5"><p class="text-[8px] text-slate-400">متحفّظ (P10)</p><p class="text-[10px] font-extrabold mono ${p10>=0?'text-amber-300':'text-rose-300'}">${fmt(p10, cur)}</p></div>
+          <div class="bg-slate-900/70 rounded-lg p-1.5 border border-cyan-400/30"><p class="text-[8px] text-slate-400">الوسيط (P50)</p><p class="text-[10px] font-extrabold mono text-cyan-300">${fmt(p50, cur)}</p></div>
+          <div class="bg-slate-900/70 rounded-lg p-1.5"><p class="text-[8px] text-slate-400">متفائل (P90)</p><p class="text-[10px] font-extrabold mono text-emerald-300">${fmt(p90, cur)}</p></div>
+        </div>
+        <svg viewBox="0 0 296 56" class="w-full h-14">${bars}</svg>
+        <div class="flex items-center justify-between text-[9px] mt-1">
+          <span class="text-slate-400">متوسط الربح: <b class="text-white mono">${fmt(mean, cur)}</b></span>
+          <span class="${lossProb <= 15 ? 'text-emerald-300' : (lossProb <= 35 ? 'text-amber-300' : 'text-rose-300')} font-bold">احتمال الخسارة: <span class="mono">${lossProb.toFixed(1)}%</span></span>
+        </div>`;
+    }
+    if ($('btnRunMC')) $('btnRunMC').onclick = runMonteCarlo;
+    ['incMonthlyRent','incVacancy','incOpEx','incCapRate'].forEach(id => {
+      if ($(id)) $(id).addEventListener('input', () => { calcSensitivity(); calcQuant(); });
+    });
+
+    // ============ INTERACTIVE 8-MODULE REAL ESTATE COURSE ============
+    const COURSE_MODULES = [
+      {
+        id: 'm1',
+        title: '1. أساسيات السوق العقاري وقراءة الصفقات',
+        body: 'الفرق الأول بين الهاوي والمستثمر هو التمييز بين «السعر المطلوب» (Asking Price) و«سعر الإغلاق الحقيقي» (Closed Price). قيمة أي عقار تحكمها ثلاثة عناصر: الموقع وقابلية التأجير، العرض والطلب الفعليّان، ومعدل التضخم وسعر الفائدة.',
+        formula: 'Discount% = (Asking − Fair Value) ÷ Fair Value × 100',
+        quiz: {
+          q: 'أي بيانات يجب اعتمادها عند مقارنة أسعار العقارات؟',
+          opts: ['إعلانات البيع المعروضة فقط', 'أسعار الصفقات الحقيقية المنفّذة', 'تقديرات الوسطاء الشفهية'],
+          ans: 1,
+          exp: 'أسعار الصفقات المنفّذة هي وحدها التي تعكس ما دفعه السوق فعليًا.'
+        }
+      },
+      {
+        id: 'm2',
+        title: '2. طرق التقييم الثلاث ومعادلاتها الدقيقة',
+        body: 'تقييم العقار بدقة يجمع بين 3 مناهج: منهج الدخل (للأصول المدرّة للإيجار)، منهج المقارنات (للسكني والأراضي)، ومنهج التكلفة (للبناء الحديث أو الفريد). إذا تقاربت الطرق الثلاث فثقة السعر عالية.',
+        formula: 'Income: Value = NOI ÷ Cap Rate | Cost: Land + Area×Cost/m²×(1−Dep%)',
+        quiz: {
+          q: 'إذا كان صافي الدخل السنوي NOI = 12,000 و Cap Rate = 8%، ما قيمة العقار؟',
+          opts: ['96,000', '150,000', '120,000'],
+          ans: 1,
+          exp: '12,000 ÷ 0.08 = 150,000.'
+        }
+      },
+      {
+        id: 'm3',
+        title: '3. الرياضيات المالية الأساسية للعقار',
+        body: 'صافي الدخل التشغيلي NOI يستثني أقساط القرض حتى تقارن العقارات بعدالة. بعد ذلك يقيس DSCR قدرة الدخل على تغطية القسط، ويقيس Cash-on-Cash العائد الفعلي على النقد الذي دفعته من جيبك.',
+        formula: 'NOI = GPI×(1−Vac) − OpEx | DSCR = NOI ÷ Debt | CoC = CF ÷ Cash In',
+        quiz: {
+          q: 'ما الحد الأدنى الشائع للأمان في نسبة تغطية الدين DSCR؟',
+          opts: ['0.80x', '1.00x', '1.25x فأعلى'],
+          ans: 2,
+          exp: 'DSCR ≥ 1.25x يمنح هامش أمان قدره 25% ضد الشغور أو زيادة المصاريف.'
+        }
+      },
+      {
+        id: 'm4',
+        title: '4. التدفقات النقدية المتقدّمة (NPV و IRR)',
+        body: 'معدل العائد الداخلي IRR يأخذ توقيت المال بالحسبان (الدولار اليوم أغلى من دولار بعد 5 سنوات) ويُحسب عبر حل المعادلة الصفريّة لصافي القيمة الحالية NPV باستخدام خوارزمية نيوتن-رافسون. إذا كان NPV > 0 فالعقار يحقق عائدًا أعلى من معدل الخصم المطلوب.',
+        formula: 'NPV = Σ CFₜ ÷ (1 + r)ᵗ | IRR: NPV(r) = 0',
+        quiz: {
+          q: 'متى تُعد الصفقة مجدية ماليًا وفق معيار NPV؟',
+          opts: ['عندما يكون NPV أقل من صفر', 'عندما يكون NPV أكبر من صفر', 'لا علاقة لـ NPV بمعدل الخصم'],
+          ans: 1,
+          exp: 'NPV الموجب يعني أن التدفقات المخصومة تتجاوز رأس المال المستثمر.'
+        }
+      },
+      {
+        id: 'm5',
+        title: '5. الإحصاء التطبيقي في تسعير العقار',
+        body: 'الاعتماد على المتوسط الحسابي وحده يخدعك عند وجود صفقة شاذة بسعر مبالغ. استخدم الوسيط (Median)، والانحراف المعياري (s)، ومعامل التشتت CV%، وفترة الثقة 95% بتوزيع t للعينات الصغيرة، والانحدار الخطي OLS (R²) لقياس جودة العلاقة بين المساحة والسعر.',
+        formula: 'CV% = (s ÷ x̄)×100 | CI₉₅ = x̄ ± t × (s ÷ √n)',
+        quiz: {
+          q: 'إذا تجاوز معامل التشتّت CV% حاجز 20% بين المقارنات، فماذا يعني ذلك؟',
+          opts: ['تجانس ممتاز للأسعار', 'تباين عالٍ ويحتاج تنقية للقيم الشاذة', 'العقار مضمون الربح'],
+          ans: 1,
+          exp: 'ارتفاع CV% يشير إلى عدم تجانس العينة أو وجود صفقات شاذة (Outliers).'
+        }
+      },
+      {
+        id: 'm6',
+        title: '6. إدارة المخاطر، اختبار الضغط ومونت كارلو',
+        body: 'الصفقة الجيدة تنجو حتى في الظروف الصعبة. اختبر دائمًا شغورًا إضافيًا (+10% إلى +15%)، ومصفوفة حساسية Cap Rate، ومحاكاة مونت كارلو (1,000 سيناريو عشوائي) لقراءة P10 (السيناريو السيئ) واحتمال الخسارة قبل التوقيع.',
+        formula: 'Break-Even Occ = (OpEx + Annual Debt) ÷ GPI',
+        quiz: {
+          q: 'ماذا يمثّل مؤشر P10 في محاكاة مونت كارلو؟',
+          opts: ['أفضل 10% من السيناريوهات', 'العتبة التي يقع أسوأ 10% من النتائج تحتها', 'متوسط الربح المتوقع'],
+          ans: 1,
+          exp: 'P10 مقياس تحفظي للمخاطر: 90% من السيناريوهات أفضل منه و10% أسوأ.'
+        }
+      },
+      {
+        id: 'm7',
+        title: '7. الفحص القانوني والهندسي (Due Diligence)',
+        body: 'لا تُبرم صفقة ممتازة رقميًا قبل التحقق من السند الرسمي (طابو صرف)، عدم وجود رهن أو حجز أو ورثة متنازعين، مطابقة المساحة وإجازة البناء، الكشف الإنشائي والكهربائي والسباكة، وحساب التكاليف المخفية (تسجيل، صيانة، ضرائب، عمولات).',
+        formula: 'Total Cash Needed = Down Payment + Closing + Immediate CapEx',
+        quiz: {
+          q: 'أي مما يلي يجب فحصه قبل دفع العربون؟',
+          opts: ['السند الرسمي ومطابقة المساحة وعدم وجود رهن', 'لون الطلاء الداخلي فقط', 'توقعات السعر بعد 20 سنة'],
+          ans: 0,
+          exp: 'الفحص القانوني والمطابقة الميدانية يحميان رأس المال من أخطر الخسائر.'
+        }
+      },
+      {
+        id: 'm8',
+        title: '8. استراتيجيات الاستثمار والتخارج',
+        body: 'حدّد استراتيجيتك قبل الشراء: Buy & Hold (دخل متكرر + نمو طويل الأجل)، Value-Add (رفع الإيجار بالتحسين)، Fix & Flip (شراء أقل من السوق وتجديد وبيع سريع). خطّط دائمًا لمخرجك (Exit) واحسب تكاليف البيع ومضاعف رأس المال.',
+        formula: 'Equity Multiple = (Net Sale Proceeds + Cumulative CF) ÷ Cash In',
+        quiz: {
+          q: 'إذا استثمرت 100,000 واستلمت خلال 5 سنوات صافيًا 175,000 (بيع + تدفقات)، كم يبلغ Equity Multiple؟',
+          opts: ['0.75x', '1.75x', '2.75x'],
+          ans: 1,
+          exp: '175,000 ÷ 100,000 = 1.75x.'
+        }
+      }
+    ];
+
+    let courseDone = {};
+    let quizAnswers = {};
+    try { courseDone = JSON.parse(localStorage.getItem('point_re_course_done') || '{}'); } catch (_) {}
+
+    function renderCourse() {
+      const panel = $('guideCoursePanel');
+      if (!panel) return;
+      const doneCount = COURSE_MODULES.filter(m => courseDone[m.id]).length;
+      const pct = Math.round((doneCount / COURSE_MODULES.length) * 100);
+      if ($('courseProgBadge')) $('courseProgBadge').textContent = `${doneCount} / ${COURSE_MODULES.length}`;
+      if ($('courseProgBar')) $('courseProgBar').style.width = `${pct}%`;
+
+      panel.innerHTML = COURSE_MODULES.map(m => {
+        const done = !!courseDone[m.id];
+        const chosen = quizAnswers[m.id];
+        const isCorrect = chosen !== undefined && chosen === m.quiz.ans;
+        return `
+          <details class="glass rounded-2xl p-3 border ${done ? 'border-emerald-500/40' : 'border-slate-800'}" ${m.id === 'm1' && doneCount === 0 ? 'open' : ''}>
+            <summary class="cursor-pointer flex items-center justify-between gap-2 text-xs font-extrabold text-white list-none">
+              <span>${done ? '✅ ' : '📘 '}${m.title}</span>
+              <span class="text-[9px] text-amber-300 shrink-0">${done ? 'مكتمل' : 'ابدأ'}</span>
+            </summary>
+            <div class="pt-2.5 mt-2 border-t border-slate-800 space-y-2 text-[11px] leading-relaxed text-slate-200">
+              <p>${m.body}</p>
+              <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2 text-center">
+                <code class="text-[10px] text-amber-300 mono" dir="ltr">${m.formula}</code>
+              </div>
+              <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 space-y-1.5">
+                <p class="text-[10px] font-bold text-cyan-300">اختبار سريع: ${m.quiz.q}</p>
+                <div class="space-y-1">
+                  ${m.quiz.opts.map((opt, oi) => {
+                    let cls = 'bg-slate-950 border-slate-700 text-slate-200';
+                    if (chosen !== undefined) {
+                      if (oi === m.quiz.ans) cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+                      else if (oi === chosen) cls = 'bg-rose-500/20 border-rose-400 text-rose-200';
+                    }
+                    return `<button type="button" data-mid="${m.id}" data-oi="${oi}" class="quiz-opt w-full text-right text-[10px] px-2.5 py-1.5 rounded-lg border ${cls}">${opt}</button>`;
+                  }).join('')}
+                </div>
+                ${chosen !== undefined ? `<p class="text-[9px] ${isCorrect ? 'text-emerald-300' : 'text-amber-300'}">${isCorrect ? '✓ إجابة صحيحة: ' : '✗ الصحيح هو الخيار الملوّن بالأخضر: '}${m.quiz.exp}</p>` : ''}
+              </div>
+              <button type="button" data-done="${m.id}" class="btn-mark-done w-full py-1.5 rounded-xl text-[10px] font-extrabold ${done ? 'bg-slate-800 text-emerald-300 border border-emerald-500/40' : 'bg-emerald-400 text-slate-950'}">${done ? '✓ تم إكمال الوحدة (اضغط للإلغاء)' : 'تحديد الوحدة كمكتملة'}</button>
+            </div>
+          </details>`;
+      }).join('');
+
+      panel.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.onclick = () => {
+          quizAnswers[btn.dataset.mid] = Number(btn.dataset.oi);
+          if (Number(btn.dataset.oi) === COURSE_MODULES.find(x => x.id === btn.dataset.mid).quiz.ans) {
+            courseDone[btn.dataset.mid] = true;
+            try { localStorage.setItem('point_re_course_done', JSON.stringify(courseDone)); } catch (_) {}
+          }
+          renderCourse();
+        };
+      });
+      panel.querySelectorAll('.btn-mark-done').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.done;
+          courseDone[id] = !courseDone[id];
+          try { localStorage.setItem('point_re_course_done', JSON.stringify(courseDone)); } catch (_) {}
+          renderCourse();
+        };
+      });
+    }
+
+    if ($('btnGuideCourse') && $('btnGuideRef')) {
+      $('btnGuideCourse').onclick = () => {
+        $('guideCoursePanel').classList.remove('hidden');
+        $('guideRefPanel').classList.add('hidden');
+        $('btnGuideCourse').className = 'gmode-btn py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40';
+        $('btnGuideRef').className = 'gmode-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900/70 text-slate-300 border border-slate-700';
+      };
+      $('btnGuideRef').onclick = () => {
+        $('guideCoursePanel').classList.add('hidden');
+        $('guideRefPanel').classList.remove('hidden');
+        $('btnGuideRef').className = 'gmode-btn py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40';
+        $('btnGuideCourse').className = 'gmode-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900/70 text-slate-300 border border-slate-700';
+      };
+    }
+
+    renderCourse();
+    calcSensitivity();
+</script>
 </body>
 </html>
