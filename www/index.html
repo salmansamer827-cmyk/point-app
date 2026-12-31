@@ -43,7 +43,14 @@
       .scroll-area { overflow: visible !important; padding: 0 !important; }
       .glass { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #000 !important; }
     }
-  </style>
+  
+    @keyframes pointPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 9999px; background: #34d399; display: inline-block; animation: pointPulse 1.8s ease-in-out infinite; box-shadow: 0 0 8px rgba(52,211,153,.85); }
+    .flash-live { transition: box-shadow .35s ease, border-color .35s ease; box-shadow: 0 0 0 1px rgba(52,211,153,.45), 0 0 16px rgba(52,211,153,.12); }
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -84,7 +91,7 @@
               <i data-lucide="building-2" class="w-4 h-4"></i>
               بيانات العقار الحقيقية
             </h2>
-            <span class="text-[9px] text-emerald-300 font-bold bg-emerald-500/15 px-2 py-0.5 rounded-full">بيانات حقيقية فقط</span>
+            <span id="liveBadge" class="text-[9px] text-emerald-300 font-bold bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1.5"><span class="live-dot"></span><span id="liveClock">حيّ • بيانات حقيقية</span></span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <input id="propName" type="text" placeholder="اسم/موقع العقار" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
@@ -390,6 +397,7 @@
           </div>
           <button type="button" id="btnExportDealsCsv" class="no-print bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold px-2.5 py-1.5 rounded-xl">CSV</button>
         </div>
+        <div id="portfolioKpiBar" class="hidden grid grid-cols-3 gap-1.5 text-center"></div>
         <div id="dealsList" class="space-y-2"></div>
       </section>
 
@@ -2504,6 +2512,78 @@
     }
 
     renderRealDataChecklist();
+
+    // ============ LIVE REACTIVE HEARTBEAT & PORTFOLIO AGGREGATES ============
+    function touchLiveHeartbeat() {
+      const el = $('liveClock');
+      if (el) {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        el.textContent = `حيّ • ${hh}:${mm}:${ss}`;
+      }
+      const gaugeCard = $('buySellCard');
+      if (gaugeCard && !gaugeCard.classList.contains('hidden')) {
+        gaugeCard.classList.add('flash-live');
+        setTimeout(() => gaugeCard.classList.remove('flash-live'), 380);
+      }
+    }
+
+    function renderPortfolioKpis() {
+      const bar = $('portfolioKpiBar');
+      if (!bar) return;
+      let list = [];
+      try { list = (typeof deals !== 'undefined' && Array.isArray(deals)) ? deals : JSON.parse(localStorage.getItem('point_re_deals') || '[]'); } catch (_) {}
+      if (!list.length) { bar.classList.add('hidden'); return; }
+      const cur = list[0].currency || $('propCurrency').value || 'USD';
+      const totalVal = list.reduce((s, d) => s + (Number(d.askPrice) || Number(d.fairValue) || 0), 0);
+      const validCap = list.filter(d => Number(d.noi) > 0 && Number(d.askPrice) > 0);
+      const avgCap = validCap.length ? validCap.reduce((s, d) => s + (Number(d.noi) / Number(d.askPrice)) * 100, 0) / validCap.length : 0;
+      const validPpm = list.filter(d => Number(d.area) > 0 && Number(d.askPrice) > 0);
+      const avgPpm = validPpm.length ? validPpm.reduce((s, d) => s + (Number(d.askPrice) / Number(d.area)), 0) / validPpm.length : 0;
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div class="glass rounded-xl p-2 border border-slate-800"><p class="text-[8px] text-slate-400">الصفقات الحقيقية</p><p class="text-xs font-extrabold text-amber-300 mono">${list.length}</p></div>
+        <div class="glass rounded-xl p-2 border border-slate-800"><p class="text-[8px] text-slate-400">متوسط سعر/م²</p><p class="text-xs font-extrabold text-cyan-300 mono">${avgPpm > 0 ? fmt(avgPpm, cur) : '—'}</p></div>
+        <div class="glass rounded-xl p-2 border border-slate-800"><p class="text-[8px] text-slate-400">متوسط Cap Rate</p><p class="text-xs font-extrabold text-emerald-300 mono">${avgCap > 0 ? avgCap.toFixed(1) + '%' : '—'}</p></div>
+      `;
+    }
+
+    const _origRenderDealsLive = typeof renderDeals === 'function' ? renderDeals : null;
+    if (_origRenderDealsLive) {
+      renderDeals = function() { _origRenderDealsLive(); renderPortfolioKpis(); };
+    }
+    renderPortfolioKpis();
+
+    // Global real-time reactive sync on any numeric/select edit so every chart, gauge & score stays alive
+    let _liveSyncTimer = null;
+    function syncAllLive() {
+      clearTimeout(_liveSyncTimer);
+      _liveSyncTimer = setTimeout(() => {
+        if (typeof calcIncome === 'function') calcIncome();
+        if (typeof calcCost === 'function') calcCost();
+        if (typeof calcQuant === 'function') calcQuant();
+        if (typeof calcInvestProj === 'function') calcInvestProj();
+        if (typeof calcStress === 'function') calcStress();
+        if (typeof calcSensitivity === 'function') calcSensitivity();
+        if (typeof runFullAnalysis === 'function') runFullAnalysis();
+        if (typeof renderRealDataChecklist === 'function') renderRealDataChecklist();
+        touchLiveHeartbeat();
+      }, 120);
+    }
+
+    ['incMonthlyRent','incVacancy','incOpEx','incCapRate','costLand','costArea','costPerSqm','costDep',
+     'qPrice','qDownPct','qRate','qYears','qClosing','qNoi','invAppPct','invRentGrPct','invCapexPct',
+     'qDiscountPct','qSellCostPct','propCurrency','propArea','propAskPrice'].forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener('input', syncAllLive);
+    });
+    if ($('riskChecklist')) {
+      $('riskChecklist').addEventListener('change', syncAllLive);
+    }
+    touchLiveHeartbeat();
 </script>
 </body>
 </html>
