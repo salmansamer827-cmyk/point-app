@@ -210,6 +210,15 @@
             </h2>
             <button type="button" id="btnRunFullAudit" class="bg-emerald-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-lg">تحليل الآن</button>
           </div>
+          <!-- Buy / Hold / Sell Gauge + Real 10Y Line Chart -->
+          <div id="buySellCard" class="hidden bg-slate-950/85 border border-slate-800 rounded-xl p-2.5 space-y-2">
+            <div id="buySellGauge"></div>
+            <div id="buySellDual" class="grid grid-cols-2 gap-1.5 text-[9px] text-center"></div>
+            <div class="pt-1.5 border-t border-slate-800">
+              <p class="text-[9px] font-bold text-slate-300 text-center mb-1">الرسم البياني الحقيقي لتطوّر الثروة والملكية (10 سنوات)</p>
+              <div id="equityLineChart"></div>
+            </div>
+          </div>
           <div id="fullAnalysisBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-[10px] text-slate-400 text-center">
             اضغط «تحليل الآن» لجمع كل أرقامك (التقييم، المقارنات، التمويل، المخاطر، والفحص) في تقرير واحد بدرجة من 100 وأقصى سعر تفاوض مقترح.
           </div>
@@ -2094,6 +2103,7 @@
         `🏠 العقار: *${r.name}* (${r.catLabel}${r.area > 0 ? ` — ${r.area} م²` : ''})`,
         `💰 السعر المطلوب: *${fmt(r.ask, r.cur)}*`,
         `⭐ التقييم الكلي: *${r.score}/100* (${r.verdict})`,
+        `🎯 مؤشر القرار: *${getBuySellSignal(r).buyerAction}* | للمالك: *${getBuySellSignal(r).sellerAction}*`,
         ``
       ];
       if (r.fairVal > 0) {
@@ -2148,6 +2158,137 @@
 
     if ($('btnExportFullCsv')) $('btnExportFullCsv').onclick = exportFullReportCSV;
     if ($('btnShareFullWA')) $('btnShareFullWA').onclick = shareFullReportWhatsApp;
+
+    // ============ BUY / HOLD / SELL GAUGE + REAL 10-YEAR EQUITY LINE CHART ============
+    function getBuySellSignal(r) {
+      let buyerAction = 'تفاوض / احتفاظ';
+      let sellerAction = 'احتفاظ بالتأجير';
+      let color = '#fbbf24';
+      let zone = 'hold';
+      if (r.score >= 70) {
+        buyerAction = 'شراء قوي ✓';
+        sellerAction = 'احتفاظ (أصل مدرّ ومربح)';
+        color = '#34d399';
+        zone = 'buy';
+      } else if (r.score < 45) {
+        buyerAction = 'تجنّب الشراء ⛔';
+        sellerAction = 'بيع (السعر مرتفع أو العائد ضعيف)';
+        color = '#fb7185';
+        zone = 'sell';
+      }
+      // If asking price is >12% above fair value, explicitly signal Sell / Overpriced
+      if (r.askDiffPct !== null && r.askDiffPct > 12) {
+        sellerAction = `بيع مناسب (+${r.askDiffPct.toFixed(0)}% فوق العادل)`;
+      } else if (r.askDiffPct !== null && r.askDiffPct < -8) {
+        buyerAction = `فرصة شراء (−${Math.abs(r.askDiffPct).toFixed(0)}% تحت العادل)`;
+      }
+      return { buyerAction, sellerAction, color, zone };
+    }
+
+    function renderBuySellCharts() {
+      const card = $('buySellCard');
+      const gBox = $('buySellGauge');
+      const dBox = $('buySellDual');
+      const cBox = $('equityLineChart');
+      if (!card || !gBox || !dBox || !cBox) return;
+
+      const r = collectFullReport();
+      if (r.price <= 0 && r.vals.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+
+      const sig = getBuySellSignal(r);
+      const pct = Math.max(0, Math.min(100, r.score));
+      // Angle: 0 -> 180 deg (left=sell), 100 -> 0 deg (right=buy)
+      const angleDeg = 180 - (pct / 100) * 180;
+      const rad = (angleDeg * Math.PI) / 180;
+      const cx = 130, cy = 96, radLen = 62;
+      const nx = (cx + radLen * Math.cos(rad)).toFixed(1);
+      const ny = (cy - radLen * Math.sin(rad)).toFixed(1);
+
+      gBox.innerHTML = `
+        <svg viewBox="0 0 260 112" class="w-full max-w-[260px] mx-auto block">
+          <!-- Rose (Sell / Avoid: 0-44%) -->
+          <path d="M 48 96 A 82 82 0 0 1 115 15" fill="none" stroke="#fb7185" stroke-width="14" stroke-linecap="round" opacity="0.88" />
+          <!-- Amber (Hold / Negotiate: 45-69%) -->
+          <path d="M 118 14 A 82 82 0 0 1 178 29" fill="none" stroke="#fbbf24" stroke-width="14" opacity="0.88" />
+          <!-- Emerald (Strong Buy: 70-100%) -->
+          <path d="M 181 31 A 82 82 0 0 1 212 96" fill="none" stroke="#34d399" stroke-width="14" stroke-linecap="round" opacity="0.88" />
+          <!-- Needle -->
+          <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" />
+          <circle cx="${cx}" cy="${cy}" r="6" fill="${sig.color}" stroke="#0f172a" stroke-width="2" />
+          <!-- Labels -->
+          <text x="34" y="109" text-anchor="middle" fill="#fb7185" font-size="9" font-weight="bold">بيع / تجنّب</text>
+          <text x="130" y="109" text-anchor="middle" fill="${sig.color}" font-size="13" font-weight="bold">${r.score}/100</text>
+          <text x="226" y="109" text-anchor="middle" fill="#34d399" font-size="9" font-weight="bold">شراء قوي</text>
+        </svg>`;
+
+      dBox.innerHTML = `
+        <div class="rounded-lg p-1.5 border ${sig.zone === 'buy' ? 'border-emerald-400/40 bg-emerald-500/10' : (sig.zone === 'sell' ? 'border-rose-400/40 bg-rose-500/10' : 'border-amber-400/40 bg-amber-500/10')}">
+          <p class="text-[8px] text-slate-400">للمشتري</p>
+          <p class="font-extrabold" style="color:${sig.color}">${sig.buyerAction}</p>
+        </div>
+        <div class="rounded-lg p-1.5 border border-slate-700 bg-slate-900/80">
+          <p class="text-[8px] text-slate-400">للمالك</p>
+          <p class="font-extrabold text-white">${sig.sellerAction}</p>
+        </div>`;
+
+      // Real 10-Year SVG Line Chart: Property Value vs Loan Balance vs (Net Equity + Cumulative CF)
+      const appPct = (Number($('invAppPct').value) || 0) / 100;
+      const pts = [];
+      let cumCF = 0;
+      pts.push({ y: 0, fv: r.price, loan: r.loan, net: r.price - r.loan });
+      r.amort.forEach(a => {
+        cumCF += a.yCF;
+        const fv = r.price * Math.pow(1 + appPct, a.y);
+        pts.push({ y: a.y, fv, loan: a.endBal, net: (fv - a.endBal) + cumCF });
+      });
+
+      const allVals = pts.flatMap(p => [p.fv, p.loan, p.net]);
+      const minV = Math.min(0, ...allVals);
+      const maxV = Math.max(1, ...allVals);
+      const span = Math.max(1, maxV - minV);
+      const px = (y) => 34 + (y / 10) * 252;
+      const py = (v) => 112 - ((v - minV) / span) * 92;
+      const poly = (key) => pts.map(p => `${px(p.y).toFixed(1)},${py(p[key]).toFixed(1)}`).join(' ');
+      const yZero = py(0).toFixed(1);
+
+      cBox.innerHTML = `
+        <svg viewBox="0 0 300 132" class="w-full h-32">
+          <!-- Grid -->
+          <line x1="34" y1="20" x2="286" y2="20" stroke="#1e293b" stroke-width="1" />
+          <line x1="34" y1="66" x2="286" y2="66" stroke="#1e293b" stroke-width="1" />
+          <line x1="34" y1="${yZero}" x2="286" y2="${yZero}" stroke="#475569" stroke-width="1" />
+          <!-- Lines -->
+          <polyline fill="none" stroke="#34d399" stroke-width="2" points="${poly('fv')}" />
+          <polyline fill="none" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="4 3" points="${poly('loan')}" />
+          <polyline fill="none" stroke="#22d3ee" stroke-width="2.4" points="${poly('net')}" />
+          <!-- End dot -->
+          <circle cx="${px(10).toFixed(1)}" cy="${py(pts[10].net).toFixed(1)}" r="3.5" fill="#22d3ee" />
+          <!-- Axes Labels -->
+          <text x="2" y="23" fill="#94a3b8" font-size="8">${Math.round(maxV / 1000)}k</text>
+          <text x="2" y="69" fill="#94a3b8" font-size="8">${Math.round((maxV + minV) / 2000)}k</text>
+          <text x="2" y="114" fill="#94a3b8" font-size="8">${Math.round(minV / 1000)}k</text>
+          <text x="34" y="126" fill="#94a3b8" font-size="8">0</text>
+          <text x="160" y="126" text-anchor="middle" fill="#94a3b8" font-size="8">5 سنوات</text>
+          <text x="286" y="126" text-anchor="end" fill="#94a3b8" font-size="8">10 سنوات</text>
+        </svg>
+        <div class="flex items-center justify-center gap-3 text-[8px] pt-0.5">
+          <span class="flex items-center gap-1 text-emerald-300"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span>قيمة العقار</span>
+          <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>صافي الملكية+التدفق</span>
+          <span class="flex items-center gap-1 text-rose-300"><span class="w-2.5 h-0.5 bg-rose-400 inline-block"></span>رصيد القرض</span>
+        </div>`;
+    }
+
+    // Hook Buy/Sell Gauge + Chart into runFullAnalysis automatically
+    const _origRunFullAnalysis = runFullAnalysis;
+    runFullAnalysis = function() {
+      _origRunFullAnalysis();
+      renderBuySellCharts();
+    };
+    renderBuySellCharts();
 </script>
 </body>
 </html>
