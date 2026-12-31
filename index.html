@@ -213,6 +213,16 @@
           <div id="fullAnalysisBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-[10px] text-slate-400 text-center">
             اضغط «تحليل الآن» لجمع كل أرقامك (التقييم، المقارنات، التمويل، المخاطر، والفحص) في تقرير واحد بدرجة من 100 وأقصى سعر تفاوض مقترح.
           </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" id="btnExportFullCsv" class="bg-slate-800 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold py-2 rounded-xl flex items-center justify-center gap-1">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              تقرير كامل CSV
+            </button>
+            <button type="button" id="btnShareFullWA" class="bg-emerald-500 text-slate-950 text-[10px] font-extrabold py-2 rounded-xl flex items-center justify-center gap-1">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              إرسال كامل واتساب
+            </button>
+          </div>
         </div>
         <div class="glass rounded-2xl p-3 space-y-2.5 border-cyan-400/25">
           <h2 class="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
@@ -1246,6 +1256,7 @@
       const p10 = quantile(profits, 0.10), p50 = quantile(profits, 0.50), p90 = quantile(profits, 0.90);
       const mean = profits.reduce((a, b) => a + b, 0) / N;
       const lossProb = (profits.filter(x => x < 0).length / N) * 100;
+      window._lastMC = { p10, p50, p90, mean, lossProb, n: N };
 
       // 12-bin SVG histogram
       const bins = 12;
@@ -1838,6 +1849,305 @@
       }
     });
     if ($('btnAutoFillNow')) $('btnAutoFillNow').onclick = () => autoFillFromCore(true);
+
+    // ============ FULL COMPREHENSIVE REPORT BUILDER (CSV + WHATSAPP) ============
+    function collectFullReport() {
+      const cur = $('propCurrency').value || 'USD';
+      const name = ($('propName').value || '').trim() || 'عقار بدون اسم';
+      const catEl = $('propCategory');
+      const catLabel = catEl ? catEl.options[catEl.selectedIndex].text : 'سكني';
+      const area = Number($('propArea').value) || 0;
+      const ask = Number($('propAskPrice').value) || Number($('qPrice').value) || 0;
+      const price = Number($('qPrice').value) || ask;
+      const noi = Number($('qNoi').value) || latestIncome.noi || 0;
+      const gpi = latestIncome.gpi || 0;
+      const opex = Number($('incOpEx').value) || 0;
+      const vacBase = Number($('incVacancy').value) || 0;
+      const capIn = Number($('incCapRate').value) || 0;
+      const downPct = Math.max(0, Math.min(100, Number($('qDownPct').value) || 0)) / 100;
+      const closing = Math.max(0, Number($('qClosing').value) || 0);
+      const rate = Math.max(0, Number($('qRate').value) || 0);
+      const years = Math.max(1, Number($('qYears').value) || 15);
+      const appPct = (Number($('invAppPct').value) || 0) / 100;
+      const rentGr = (Number($('invRentGrPct').value) || 0) / 100;
+      const capex = Math.max(0, Number($('invCapexPct').value) || 0) / 100;
+      const discRate = Math.max(0, Number($('qDiscountPct').value) || 0) / 100;
+      const sellCost = Math.max(0, Number($('qSellCostPct').value) || 0) / 100;
+
+      // Valuation triangulation
+      const vals = [];
+      if (latestIncome.value > 0) vals.push({ k: 'منهج الدخل', v: latestIncome.value });
+      if (latestCompsVal > 0) vals.push({ k: 'منهج المقارنات', v: latestCompsVal });
+      if (latestCostVal > 0) vals.push({ k: 'منهج التكلفة', v: latestCostVal });
+      const fairVal = vals.length ? vals.reduce((s, x) => s + x.v, 0) / vals.length : 0;
+      const valSpread = fairVal > 0 ? ((Math.max(...vals.map(x => x.v)) - Math.min(...vals.map(x => x.v))) / fairVal) * 100 : 0;
+      const askDiffPct = (fairVal > 0 && ask > 0) ? ((ask - fairVal) / fairVal) * 100 : null;
+      const maxOffer = fairVal > 0 ? fairVal * 0.95 : 0;
+
+      // Comps stats
+      const validComps = comps.filter(c => Number(c.price) > 0 && Number(c.area) > 0).map(c => {
+        const a = Number(c.area);
+        const p = Number(c.price) * (1 + (Number(c.adjPct) || 0) / 100);
+        return { area: a, price: p, ppm: p / a };
+      });
+      let compStats = null;
+      if (validComps.length) {
+        const ppms = validComps.map(v => v.ppm).sort((a, b) => a - b);
+        const n = ppms.length;
+        const mean = ppms.reduce((a, b) => a + b, 0) / n;
+        const med = quantile(ppms, 0.5);
+        const sd = n >= 2 ? Math.sqrt(ppms.reduce((s, x) => s + Math.pow(x - mean, 2), 0) / (n - 1)) : 0;
+        const cv = (n >= 2 && mean > 0) ? (sd / mean) * 100 : 0;
+        const m = n >= 2 ? tCrit95(n - 1) * (sd / Math.sqrt(n)) : 0;
+        compStats = { n, mean, med, sd, cv, ciLow: Math.max(0, mean - m), ciHigh: mean + m };
+      }
+
+      // Quant metrics
+      const down = price * downPct;
+      const loan = Math.max(0, price - down);
+      const cashIn = Math.max(1, down + closing);
+      const pmt = calcPMT(loan, rate, years);
+      const annualDebt = pmt * 12;
+      const annualCF = noi - annualDebt;
+      const capRate = price > 0 ? (noi / price) * 100 : 0;
+      const coc = price > 0 ? (annualCF / cashIn) * 100 : 0;
+      const dscr = annualDebt > 0 ? (noi / annualDebt) : (noi > 0 ? 9.9 : 0);
+      const ltv = price > 0 ? (loan / price) * 100 : 0;
+      const breakEven = gpi > 0 ? ((opex + annualDebt) / gpi) * 100 : null;
+      const grm = gpi > 0 && price > 0 ? price / gpi : null;
+
+      // 10Y amortization & 5Y/10Y projections
+      const amort = [];
+      let bal = loan;
+      const mr = (rate / 100) / 12;
+      for (let y = 1; y <= 10; y++) {
+        const yNoi = noi * Math.pow(1 + rentGr, y - 1) * (1 - capex);
+        let yInt = 0, yPrin = 0;
+        for (let m = 0; m < 12; m++) {
+          if (bal <= 0) break;
+          const intr = bal * mr;
+          const prin = Math.min(bal, Math.max(0, pmt - intr));
+          yInt += intr; yPrin += prin;
+          bal = Math.max(0, bal - prin);
+        }
+        amort.push({ y, yNoi, yInt, yPrin, yDebt: yInt + yPrin, yCF: yNoi - (yInt + yPrin), endBal: bal });
+      }
+      const mkProj = (h) => {
+        if (price <= 0) return null;
+        const cfs = [-cashIn];
+        let cumCF = 0;
+        for (let i = 0; i < h; i++) { cumCF += amort[i].yCF; cfs.push(amort[i].yCF); }
+        const fv = price * Math.pow(1 + appPct, h);
+        const endBal = amort[h - 1].endBal;
+        const netSale = fv * (1 - sellCost) - endBal;
+        cfs[h] += netSale;
+        const npv = calcNPV(cfs, discRate);
+        const irr = calcIRR(cfs);
+        const profit = (netSale + cumCF) - cashIn;
+        const eqMult = (netSale + cumCF) / cashIn;
+        const roi = (profit / cashIn) * 100;
+        return { h, fv, endBal, netSale, cumCF, profit, roi, eqMult, npv, irr };
+      };
+      const p5 = mkProj(5), p10 = mkProj(10);
+
+      // Stress test scenarios
+      const stress = gpi > 0 ? [
+        { label: 'الأساس الحالي', vacAdd: 0, rentDrop: 0 },
+        { label: 'ضغط خفيف (+10% شغور)', vacAdd: 10, rentDrop: 0 },
+        { label: 'ضغط متوسط (-10% إيجار / +5% شغور)', vacAdd: 5, rentDrop: 10 },
+        { label: 'ضغط شديد (+15% شغور / -20% إيجار)', vacAdd: 15, rentDrop: 20 }
+      ].map(sc => {
+        const effVac = Math.min(95, vacBase + sc.vacAdd) / 100;
+        const sNoi = gpi * (1 - sc.rentDrop / 100) * (1 - effVac) - opex;
+        return { label: sc.label, sNoi, sCF: sNoi - annualDebt };
+      }) : [];
+
+      // Due Diligence checklist & composite score
+      const riskRaw = RISK_CHECKS.reduce((s, r) => s + (checkedRisks[r.id] ? r.pts : 0), 0);
+      let score = 0;
+      if (askDiffPct !== null) {
+        if (askDiffPct <= -5) score += 25;
+        else if (askDiffPct <= 5) score += 18;
+        else if (askDiffPct <= 15) score += 9;
+      }
+      if (noi > 0) {
+        if (loan === 0 && annualCF > 0) score += 20;
+        else if (dscr >= 1.25 && annualCF >= 0) score += 20;
+        else if (dscr >= 1.0) score += 10;
+      }
+      if (p5) {
+        if (p5.npv > 0 && p5.irr !== null && p5.irr >= discRate) score += 20;
+        else if (coc >= 5) score += 10;
+      }
+      if (breakEven !== null) {
+        if (breakEven <= 75) score += 15;
+        else if (breakEven <= 85) score += 10;
+        else score += 3;
+      }
+      score += Math.round((riskRaw / 100) * 20);
+      const verdict = score >= 75 ? 'صفقة قوية رقمياً' : (score >= 50 ? 'قابلة للتفاوض بعد المراجعة' : 'عالية المخاطر أو ناقصة البيانات');
+
+      return {
+        ts: new Date().toLocaleString('ar-IQ'),
+        cur, name, catLabel, area, ask, price, noi, gpi, opex, vacBase, capIn,
+        down, downPct, loan, closing, cashIn, rate, years, pmt, annualDebt, annualCF,
+        capRate, coc, dscr, ltv, breakEven, grm, discRate, sellCost,
+        vals, fairVal, valSpread, askDiffPct, maxOffer,
+        compStats, amort, p5, p10, stress,
+        mc: window._lastMC || null,
+        riskRaw, score, verdict
+      };
+    }
+
+    function exportFullReportCSV() {
+      const r = collectFullReport();
+      if (r.price <= 0 && r.vals.length === 0) {
+        showToast('أدخل بيانات العقار والسعر المطلوب أولاً لتصدير التقرير', true);
+        return;
+      }
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [['القسم', 'المؤشر', 'القيمة', 'ملاحظات']];
+      const push = (sec, k, v, note='') => rows.push([sec, k, v, note]);
+
+      push('بيانات العقار', 'الاسم / الموقع', r.name, r.ts);
+      push('بيانات العقار', 'التصنيف', r.catLabel, '');
+      push('بيانات العقار', 'العملة', r.cur, '');
+      push('بيانات العقار', 'المساحة (م²)', r.area || '—', '');
+      push('بيانات العقار', 'السعر المطلوب', Math.round(r.ask), r.cur);
+
+      push('القرار التنفيذي', 'التقييم الكلي', `${r.score} / 100`, r.verdict);
+      push('القرار التنفيذي', 'القيمة العادلة الموحدة', Math.round(r.fairVal), `عدد الطرق: ${r.vals.length} | تباين: ${r.valSpread.toFixed(1)}%`);
+      push('القرار التنفيذي', 'الفرق عن المطلوب %', r.askDiffPct !== null ? r.askDiffPct.toFixed(2) + '%' : '—', '');
+      push('القرار التنفيذي', 'أقصى سعر تفاوض مقترح (-5%)', Math.round(r.maxOffer), r.cur);
+
+      r.vals.forEach(x => push('التقييم', x.k, Math.round(x.v), r.cur));
+      if (r.compStats) {
+        push('إحصاء المقارنات', 'عدد المقارنات', r.compStats.n, '');
+        push('إحصاء المقارنات', 'الوسيط / م²', Math.round(r.compStats.med), r.cur);
+        push('إحصاء المقارنات', 'المتوسط / م²', Math.round(r.compStats.mean), r.cur);
+        push('إحصاء المقارنات', 'الانحراف المعياري (s)', Math.round(r.compStats.sd), '');
+        push('إحصاء المقارنات', 'معامل التشتت (CV%)', r.compStats.cv.toFixed(2) + '%', '');
+        push('إحصاء المقارنات', 'فترة الثقة 95%', `${Math.round(r.compStats.ciLow)} - ${Math.round(r.compStats.ciHigh)}`, r.cur + '/م²');
+      }
+
+      push('التمويل والعائد', 'الدفعة المقدمة', Math.round(r.down), `${(r.downPct*100).toFixed(1)}%`);
+      push('التمويل والعائد', 'قيمة القرض', Math.round(r.loan), `LTV: ${r.ltv.toFixed(1)}%`);
+      push('التمويل والعائد', 'تكاليف الإغلاق', Math.round(r.closing), r.cur);
+      push('التمويل والعائد', 'إجمالي النقد المدفوع', Math.round(r.cashIn), r.cur);
+      push('التمويل والعائد', 'القسط الشهري (PMT)', r.pmt.toFixed(2), `${(r.rate).toFixed(2)}% لمدة ${r.years} سنة`);
+      push('التمويل والعائد', 'صافي الدخل التشغيلي (NOI)', Math.round(r.noi), 'سنوياً');
+      push('التمويل والعائد', 'التدفق النقدي السنوي', Math.round(r.annualCF), `شهرياً: ${Math.round(r.annualCF/12)}`);
+      push('التمويل والعائد', 'Cap Rate', r.capRate.toFixed(2) + '%', '');
+      push('التمويل والعائد', 'Cash-on-Cash', r.coc.toFixed(2) + '%', '');
+      push('التمويل والعائد', 'DSCR', r.loan > 0 ? r.dscr.toFixed(2) + 'x' : 'نقدي', 'الآمن >= 1.25x');
+      push('التمويل والعائد', 'نقطة التعادل للإشغال', r.breakEven !== null ? r.breakEven.toFixed(1) + '%' : '—', 'الآمن <= 85%');
+      push('التمويل والعائد', 'مضاعف الإيجار (GRM)', r.grm !== null ? r.grm.toFixed(2) + 'x' : '—', '');
+
+      [r.p5, r.p10].filter(Boolean).forEach(p => {
+        const tag = `التوقع (${p.h} سنوات)`;
+        push(tag, 'قيمة العقار المستقبلية', Math.round(p.fv), r.cur);
+        push(tag, 'الرصيد المتبقي للقرض', Math.round(p.endBal), r.cur);
+        push(tag, 'صافي التخارج بعد البيع', Math.round(p.netSale), r.cur);
+        push(tag, 'التدفقات النقدية المتراكمة', Math.round(p.cumCF), r.cur);
+        push(tag, 'الربح الكلي', Math.round(p.profit), `ROI: ${p.roi.toFixed(1)}%`);
+        push(tag, 'NPV', Math.round(p.npv), `معدل الخصم ${(r.discRate*100).toFixed(1)}%`);
+        push(tag, 'IRR', p.irr !== null ? (p.irr*100).toFixed(2) + '%' : '—', `مضاعف رأس المال: ${p.eqMult.toFixed(2)}x`);
+      });
+
+      r.stress.forEach(s => push('اختبار الضغط', s.label, Math.round(s.sCF), `NOI: ${Math.round(s.sNoi)}`));
+      if (r.mc) {
+        push('مونت كارلو (1000)', 'P10 متحفظ', Math.round(r.mc.p10), r.cur);
+        push('مونت كارلو (1000)', 'P50 الوسيط', Math.round(r.mc.p50), r.cur);
+        push('مونت كارلو (1000)', 'P90 متفائل', Math.round(r.mc.p90), r.cur);
+        push('مونت كارلو (1000)', 'احتمال الخسارة', r.mc.lossProb.toFixed(1) + '%', '');
+      }
+
+      push('الفحص النافي للجهالة', 'إجمالي النقاط', `${r.riskRaw} / 100`, '');
+      RISK_CHECKS.forEach(ch => push('قائمة الفحص', ch.label, checkedRisks[ch.id] ? 'تم التحقق' : 'لم يُتحقق', `${ch.pts} نقطة`));
+
+      rows.push([]);
+      rows.push(['جدول الإطفاء والتدفقات (10 سنوات)', 'NOI', 'الفائدة', 'الأصل', 'التدفق الصافي', 'الرصيد المتبقي']);
+      r.amort.forEach(a => rows.push([`السنة ${a.y}`, Math.round(a.yNoi), Math.round(a.yInt), Math.round(a.yPrin), Math.round(a.yCF), Math.round(a.endBal)]));
+
+      const csv = '\uFEFF' + rows.map(row => row.map(esc).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = r.name.replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
+      a.href = url;
+      a.download = `Point-Report-${safeName}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('تم تحميل التقرير الكامل بصيغة CSV ✓');
+    }
+
+    function shareFullReportWhatsApp() {
+      const r = collectFullReport();
+      if (r.price <= 0 && r.vals.length === 0) {
+        showToast('أدخل بيانات العقار والسعر المطلوب أولاً لمشاركة التقرير', true);
+        return;
+      }
+      const lines = [
+        `📊 *تقرير بوينت العقارية الكامل*`,
+        `🏠 العقار: *${r.name}* (${r.catLabel}${r.area > 0 ? ` — ${r.area} م²` : ''})`,
+        `💰 السعر المطلوب: *${fmt(r.ask, r.cur)}*`,
+        `⭐ التقييم الكلي: *${r.score}/100* (${r.verdict})`,
+        ``
+      ];
+      if (r.fairVal > 0) {
+        lines.push(`*1) التقييم والسعر العادل*`);
+        r.vals.forEach(x => lines.push(`• ${x.k}: ${fmt(x.v, r.cur)}`));
+        lines.push(`• القيمة الموحّدة: *${fmt(r.fairVal, r.cur)}* (تباين ${r.valSpread.toFixed(1)}%)`);
+        lines.push(`• أقصى سعر تفاوض (−5%): *${fmt(r.maxOffer, r.cur)}*`);
+        lines.push(``);
+      }
+      if (r.compStats) {
+        lines.push(`*2) إحصاء المقارنات (${r.compStats.n} صفقات)*`);
+        lines.push(`• الوسيط: ${fmt(r.compStats.med, r.cur)}/م² | المتوسط: ${fmt(r.compStats.mean, r.cur)}/م²`);
+        lines.push(`• الانحراف (s): ${fmt(r.compStats.sd, r.cur)} | CV: ${r.compStats.cv.toFixed(1)}%`);
+        lines.push(`• ثقة 95%: ${fmt(r.compStats.ciLow, r.cur)} — ${fmt(r.compStats.ciHigh, r.cur)}/م²`);
+        lines.push(``);
+      }
+      lines.push(`*3) التحليل الكمي والتمويل*`);
+      lines.push(`• NOI السنوي: ${fmt(r.noi, r.cur)} | Cap Rate: ${r.capRate.toFixed(2)}%`);
+      lines.push(`• القسط الشهري (PMT): ${fmt2(r.pmt, r.cur)} | LTV: ${r.ltv.toFixed(1)}%`);
+      lines.push(`• التدفق السنوي: ${fmt(r.annualCF, r.cur)} | CoC: ${r.coc.toFixed(2)}%`);
+      lines.push(`• DSCR: ${r.loan > 0 ? r.dscr.toFixed(2) + 'x' : 'نقدي'}${r.breakEven !== null ? ` | التعادل: ${r.breakEven.toFixed(1)}%` : ''}`);
+      lines.push(``);
+      if (r.p5 && r.p10) {
+        lines.push(`*4) توقعات الاستثمار (NPV / IRR)*`);
+        lines.push(`• 5 سنوات: ربح ${fmt(r.p5.profit, r.cur)} | NPV ${fmt(r.p5.npv, r.cur)} | IRR ${r.p5.irr !== null ? (r.p5.irr*100).toFixed(2)+'%' : '—'} | ${r.p5.eqMult.toFixed(2)}x`);
+        lines.push(`• 10 سنوات: ربح ${fmt(r.p10.profit, r.cur)} | NPV ${fmt(r.p10.npv, r.cur)} | IRR ${r.p10.irr !== null ? (r.p10.irr*100).toFixed(2)+'%' : '—'} | ${r.p10.eqMult.toFixed(2)}x`);
+        lines.push(``);
+      }
+      if (r.stress.length) {
+        lines.push(`*5) اختبار الضغط*`);
+        r.stress.forEach(s => lines.push(`• ${s.label}: ${s.sCF >= 0 ? '+' : ''}${fmt(s.sCF, r.cur)}`));
+        lines.push(``);
+      }
+      if (r.mc) {
+        lines.push(`*6) محاكاة مونت كارلو (1,000 سيناريو)*`);
+        lines.push(`• P10: ${fmt(r.mc.p10, r.cur)} | P50: ${fmt(r.mc.p50, r.cur)} | P90: ${fmt(r.mc.p90, r.cur)}`);
+        lines.push(`• احتمال الخسارة: *${r.mc.lossProb.toFixed(1)}%*`);
+        lines.push(``);
+      }
+      lines.push(`*7) الفحص القانوني والهندسي:* ${r.riskRaw}/100`);
+      lines.push(`_تم التوليد عبر تطبيق بوينت العقارية_`);
+
+      const text = lines.join('\n');
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      const w = window.open(waUrl, '_blank');
+      if (!w && navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast('تم نسخ التقرير الكامل — الصقه في واتساب ✓'));
+      } else {
+        showToast('جارٍ فتح واتساب لإرسال التقرير الكامل ✓');
+      }
+    }
+
+    if ($('btnExportFullCsv')) $('btnExportFullCsv').onclick = exportFullReportCSV;
+    if ($('btnShareFullWA')) $('btnShareFullWA').onclick = shareFullReportWhatsApp;
 </script>
 </body>
 </html>
