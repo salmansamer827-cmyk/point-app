@@ -210,6 +210,51 @@
         <div id="reportCard" class="hidden glass rounded-2xl p-3.5 space-y-3 border-2"></div>
       </section>
 
+      <!-- ============ TAB 2: REAL ESTATE (RESIDENTIAL & COMMERCIAL) ============ -->
+      <section id="view-realestate" class="view-panel space-y-3">
+        <div class="rounded-2xl p-3.5 bg-gradient-to-br from-amber-900/40 via-slate-900 to-cyan-950/60 border border-amber-400/30 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                <i data-lucide="building-2" class="w-4 h-4 text-amber-300"></i>
+                تدقيق العقارات السكنية والتجارية
+              </h2>
+              <p class="text-[10px] text-slate-300 mt-0.5">إدارة عقود الإيجار والأقساط وكشف فروقات الخدمات والزيادة السنوية</p>
+            </div>
+            <button type="button" id="btnAddProperty" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0">+ عقد</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="bg-slate-950/75 rounded-xl p-2 border border-slate-800">
+              <p class="text-[9px] text-slate-400">العقود النشطة</p>
+              <p id="reStatCount" class="text-sm font-extrabold text-white mono mt-0.5">0</p>
+            </div>
+            <div class="bg-slate-950/75 rounded-xl p-2 border border-emerald-500/25">
+              <p class="text-[9px] text-slate-400">مدفوع (USD)</p>
+              <p id="reStatPaid" class="text-[11px] font-extrabold text-emerald-300 mono mt-0.5">$0</p>
+            </div>
+            <div class="bg-slate-950/75 rounded-xl p-2 border border-rose-500/30">
+              <p class="text-[9px] text-slate-400">فروقات مكتشفة</p>
+              <p id="reStatIssues" class="text-sm font-extrabold text-rose-300 mono mt-0.5">0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Pills + Sample Loaders -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+            <button type="button" class="re-filter px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-400/20 text-amber-300" data-refilter="all">الكل</button>
+            <button type="button" class="re-filter px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-400" data-refilter="residential">سكني</button>
+            <button type="button" class="re-filter px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-400" data-refilter="commercial">تجاري</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" id="btnSampleRes" class="glass border border-cyan-500/35 text-cyan-300 text-[9px] font-bold px-2 py-1.5 rounded-lg">+ مثال سكني</button>
+            <button type="button" id="btnSampleCom" class="glass border border-amber-400/35 text-amber-300 text-[9px] font-bold px-2 py-1.5 rounded-lg">+ مثال تجاري</button>
+          </div>
+        </div>
+
+        <div id="reContractsList" class="space-y-2.5"></div>
+      </section>
+
       <!-- ============ TAB 2: HISTORY ============ -->
       <section id="view-history" class="view-panel space-y-3">
         <div class="glass rounded-2xl p-3.5 flex items-center justify-between">
@@ -318,10 +363,14 @@
     </main>
 
     <!-- Bottom Navigation -->
-    <nav class="glass border-x-0 border-b-0 fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] px-2 py-2 grid grid-cols-4 gap-1 z-30">
+    <nav class="glass border-x-0 border-b-0 fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] px-2 py-2 grid grid-cols-5 gap-1 z-30">
       <button type="button" class="nav-btn active flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-emerald-300 bg-emerald-500/15" data-view="audit">
         <i data-lucide="scan-line" class="w-4 h-4"></i>
         <span class="text-[10px] font-extrabold">التدقيق</span>
+      </button>
+      <button type="button" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400" data-view="realestate">
+        <i data-lucide="building-2" class="w-4 h-4"></i>
+        <span class="text-[10px] font-bold">العقارات</span>
       </button>
       <button type="button" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl text-slate-400" data-view="history">
         <i data-lucide="history" class="w-4 h-4"></i>
@@ -776,6 +825,7 @@
       if (appState.history.length > 50) appState.history.pop();
       saveAppState();
       renderHistory();
+    renderReContracts();
       renderHeroStats();
       syncAuditToCloud(lastReport);
 
@@ -1074,6 +1124,460 @@
     }
     $('btnCloudAuth').onclick = openAuthModal;
     $('btnAccountOpenAuth').onclick = openAuthModal;
+
+    // ============ REAL ESTATE MODULE (RESIDENTIAL & COMMERCIAL) ============
+    const RE_KEY = 'point_auditor_realestate_v1';
+    let reContracts = [];
+    let reFilter = 'all';
+    try {
+      const savedRe = JSON.parse(localStorage.getItem(RE_KEY) || '[]');
+      if (Array.isArray(savedRe)) reContracts = savedRe;
+    } catch (_) {}
+
+    function saveReContracts() {
+      try { localStorage.setItem(RE_KEY, JSON.stringify(reContracts)); } catch (_) {}
+    }
+
+    function syncReToCloud(c) {
+      if (!fbDb || !fbUser) return;
+      fbDb.collection('realEstateContracts').doc(c.id).set({
+        uid: fbUser.uid,
+        title: c.title,
+        party: c.party,
+        propType: c.propType,
+        dealType: c.dealType,
+        currency: c.currency,
+        monthlyBaseC: c.monthlyBaseC,
+        serviceFeeC: c.serviceFeeC,
+        escalationPct: c.escalationPct,
+        depositC: c.depositC,
+        months: c.months,
+        startDate: c.startDate,
+        payments: c.payments || [],
+        updatedAt: new Date().toISOString()
+      }, { merge: true }).catch(() => {});
+    }
+
+    function deleteReFromCloud(id) {
+      if (!fbDb || !fbUser) return;
+      fbDb.collection('realEstateContracts').doc(id).delete().catch(() => {});
+    }
+
+    function addMonthsIso(startIso, offset) {
+      const d = new Date((startIso || new Date().toISOString().slice(0, 10)) + 'T00:00:00');
+      if (isNaN(d.getTime())) return startIso || '';
+      d.setMonth(d.getMonth() + offset);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function calcExpectedMonth(contract, monthIndex) {
+      const yearsPassed = Math.floor(monthIndex / 12);
+      const esc = Math.max(0, Number(contract.escalationPct) || 0) / 100;
+      const baseC = Math.round(contract.monthlyBaseC * Math.pow(1 + esc, yearsPassed));
+      const serviceC = contract.serviceFeeC || 0;
+      return { baseC, serviceC, totalC: baseC + serviceC, yearsPassed };
+    }
+
+    function computeContractSummary(c) {
+      let paidC = 0, expectedTotalC = 0, overchargeC = 0, issueCount = 0, paidCount = 0;
+      const totalMonths = Math.max(1, Number(c.months) || 12);
+      for (let i = 0; i < totalMonths; i++) {
+        const exp = calcExpectedMonth(c, i);
+        expectedTotalC += exp.totalC;
+        const p = (c.payments || []).find(x => x.idx === i);
+        if (p) {
+          const billedC = (p.billedBaseC ?? exp.baseC) + (p.billedServiceC ?? exp.serviceC) + (p.extraPenaltyC || 0);
+          const diffC = billedC - exp.totalC;
+          if (diffC > 0) { overchargeC += diffC; issueCount++; }
+          if (p.paid) { paidC += billedC; paidCount++; }
+        }
+      }
+      const remainingC = Math.max(0, expectedTotalC - paidC);
+      return { paidC, expectedTotalC, remainingC, overchargeC, issueCount, paidCount, totalMonths };
+    }
+
+    function renderReContracts() {
+      const list = $('reContractsList');
+      if (!list) return;
+
+      // Update global KPIs
+      let totalPaidUsd = 0, totalIssues = 0;
+      reContracts.forEach(c => {
+        const s = computeContractSummary(c);
+        if (c.currency === 'USD') totalPaidUsd += s.paidC;
+        totalIssues += s.issueCount;
+      });
+      $('reStatCount').textContent = reContracts.length;
+      $('reStatPaid').textContent = fmtMoney(totalPaidUsd, 'USD');
+      $('reStatIssues').textContent = totalIssues;
+
+      const filtered = reContracts.filter(c => reFilter === 'all' || c.propType === reFilter);
+      if (!filtered.length) {
+        list.innerHTML = `<div class="glass rounded-2xl p-6 text-center space-y-1.5">
+          <p class="text-xs font-extrabold text-slate-300">لا توجد عقود عقارية مضافة بعد</p>
+          <p class="text-[10px] text-slate-400">اضغط <b>+ عقد</b> لإضافة عقار سكني أو تجاري حقيقي، أو جرّب <b>+ مثال سكني / تجاري</b>.</p>
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const s = computeContractSummary(c);
+        const pct = Math.min(100, Math.round((s.paidCount / s.totalMonths) * 100));
+        const isCom = c.propType === 'commercial';
+        const typeBadge = isCom
+          ? '<span class="bg-amber-400/20 text-amber-300 border border-amber-400/35 text-[9px] font-extrabold px-2 py-0.5 rounded-full">🏢 تجاري</span>'
+          : '<span class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/35 text-[9px] font-extrabold px-2 py-0.5 rounded-full">🏠 سكني</span>';
+        const dealLabel = c.dealType === 'installment' ? 'تمليك بالأقساط' : 'إيجار';
+        return `
+          <div class="glass rounded-2xl p-3 space-y-2 border ${s.issueCount > 0 ? 'border-rose-500/45' : 'border-slate-700/80'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 mb-1">
+                  ${typeBadge}
+                  <span class="text-[9px] font-bold text-slate-400 bg-slate-950/70 px-1.5 py-0.5 rounded-md">${dealLabel}</span>
+                </div>
+                <h3 class="text-xs font-extrabold text-white truncate">${c.title}</h3>
+                <p class="text-[10px] text-slate-400 truncate">${c.party} • بدء: <span dir="ltr">${c.startDate}</span></p>
+              </div>
+              <button type="button" class="re-open-btn bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold px-2.5 py-1.5 rounded-xl shrink-0" data-id="${c.id}">إدارة وتدقيق</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+              <div class="bg-slate-950/70 rounded-lg p-1.5">
+                <p class="text-[8px] text-slate-400">شهرياً بالعقد</p>
+                <p class="font-extrabold text-white mono">${fmtMoney(c.monthlyBaseC + c.serviceFeeC, c.currency)}</p>
+              </div>
+              <div class="bg-slate-950/70 rounded-lg p-1.5">
+                <p class="text-[8px] text-slate-400">المدفوع</p>
+                <p class="font-extrabold text-emerald-300 mono">${fmtMoney(s.paidC, c.currency)}</p>
+              </div>
+              <div class="bg-slate-950/70 rounded-lg p-1.5">
+                <p class="text-[8px] text-slate-400">${s.overchargeC > 0 ? 'فارق زائد' : 'المتبقي'}</p>
+                <p class="font-extrabold mono ${s.overchargeC > 0 ? 'text-rose-300' : 'text-amber-300'}">${s.overchargeC > 0 ? '+' + fmtMoney(s.overchargeC, c.currency) : fmtMoney(s.remainingC, c.currency)}</p>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[9px] text-slate-400">
+                <span>${s.paidCount} من ${s.totalMonths} دفعة مدفوعة (${pct}%)</span>
+                <span class="${s.issueCount > 0 ? 'text-rose-300 font-bold' : 'text-emerald-300'}">${s.issueCount > 0 ? s.issueCount + ' مخالفات مكتشفة' : 'سليم'}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-400 transition-all" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.querySelectorAll('.re-open-btn').forEach(btn => {
+        btn.onclick = () => openReContractModal(btn.dataset.id);
+      });
+    }
+
+    function openAddReContractModal(existing = null) {
+      const c = existing || {
+        title: '', party: '', propType: 'residential', dealType: 'rent', currency: 'USD',
+        monthlyBaseC: 0, serviceFeeC: 0, escalationPct: 0, depositC: 0, months: 12,
+        startDate: new Date().toISOString().slice(0, 10)
+      };
+      openModal(`
+        <div class="space-y-2.5 text-right">
+          <h3 class="text-sm font-extrabold text-white">${existing ? 'تعديل العقد العقاري' : '➕ إضافة عقد عقار (سكني / تجاري)'}</h3>
+          <input id="reTitle" type="text" value="${String(c.title).replace(/"/g, '&quot;')}" placeholder="اسم العقار / الوحدة (مثال: مول المنصور - محل 5)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <input id="reParty" type="text" value="${String(c.party).replace(/"/g, '&quot;')}" placeholder="اسم المالك / المستأجر / الشركة" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="rePropType" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+              <option value="residential" ${c.propType === 'residential' ? 'selected' : ''}>🏠 عقار سكني</option>
+              <option value="commercial" ${c.propType === 'commercial' ? 'selected' : ''}>🏢 عقار تجاري</option>
+            </select>
+            <select id="reDealType" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+              <option value="rent" ${c.dealType === 'rent' ? 'selected' : ''}>عقد إيجار</option>
+              <option value="installment" ${c.dealType === 'installment' ? 'selected' : ''}>تمليك بالأقساط</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="reCurrency" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+              <option value="USD" ${c.currency === 'USD' ? 'selected' : ''}>USD ($)</option>
+              <option value="IQD" ${c.currency === 'IQD' ? 'selected' : ''}>IQD (دينار)</option>
+              <option value="EUR" ${c.currency === 'EUR' ? 'selected' : ''}>EUR (€)</option>
+              <option value="SAR" ${c.currency === 'SAR' ? 'selected' : ''}>SAR (ريال)</option>
+            </select>
+            <input id="reStartDate" type="date" value="${c.startDate}" dir="ltr" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[9px] text-slate-400">الإيجار / القسط الشهري</label>
+              <input id="reBase" type="number" step="any" value="${fromCents(c.monthlyBaseC)}" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white mono" />
+            </div>
+            <div>
+              <label class="text-[9px] text-slate-400">رسوم خدمات/صيانة مسموحة</label>
+              <input id="reService" type="number" step="any" value="${fromCents(c.serviceFeeC)}" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white mono" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[9px] text-slate-400">عدد الأشهر</label>
+              <input id="reMonths" type="number" min="1" max="240" value="${c.months}" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white mono" />
+            </div>
+            <div>
+              <label class="text-[9px] text-slate-400">زيادة سنوية %</label>
+              <input id="reEsc" type="number" min="0" max="50" step="0.5" value="${c.escalationPct}" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white mono" />
+            </div>
+            <div>
+              <label class="text-[9px] text-slate-400">التأمين / المقدّم</label>
+              <input id="reDeposit" type="number" step="any" value="${fromCents(c.depositC)}" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white mono" />
+            </div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="reCancel" class="flex-1 glass text-slate-300 text-xs font-bold py-2.5 rounded-xl">إلغاء</button>
+            <button type="button" id="reSave" class="flex-1 bg-amber-400 text-slate-950 text-xs font-extrabold py-2.5 rounded-xl">حفظ العقد</button>
+          </div>
+        </div>
+      `);
+      $('reCancel').onclick = closeModal;
+      $('reSave').onclick = () => {
+        const title = ($('reTitle').value || '').trim();
+        if (!title) return showToast('أدخل اسم العقار أو الوحدة', true);
+        const monthlyBaseC = toCents($('reBase').value);
+        if (monthlyBaseC <= 0) return showToast('أدخل قيمة الإيجار أو القسط الشهري', true);
+        const obj = {
+          id: existing ? existing.id : ('re_' + Date.now()),
+          title,
+          party: ($('reParty').value || '').trim() || 'طرف آخر',
+          propType: $('rePropType').value,
+          dealType: $('reDealType').value,
+          currency: $('reCurrency').value,
+          startDate: $('reStartDate').value || new Date().toISOString().slice(0, 10),
+          monthlyBaseC,
+          serviceFeeC: Math.max(0, toCents($('reService').value)),
+          months: Math.max(1, Math.min(240, Number($('reMonths').value) || 12)),
+          escalationPct: Math.max(0, Number($('reEsc').value) || 0),
+          depositC: Math.max(0, toCents($('reDeposit').value)),
+          payments: existing ? (existing.payments || []) : []
+        };
+        if (existing) {
+          const i = reContracts.findIndex(x => x.id === existing.id);
+          if (i >= 0) reContracts[i] = obj;
+        } else {
+          reContracts.unshift(obj);
+        }
+        saveReContracts();
+        syncReToCloud(obj);
+        renderReContracts();
+        closeModal();
+        showToast('تم حفظ العقد العقاري ✓');
+      };
+    }
+
+    function openReContractModal(contractId) {
+      const c = reContracts.find(x => x.id === contractId);
+      if (!c) return;
+      const s = computeContractSummary(c);
+      const showCount = Math.min(s.totalMonths, 36);
+      const rowsHtml = Array.from({ length: showCount }, (_, i) => {
+        const exp = calcExpectedMonth(c, i);
+        const due = addMonthsIso(c.startDate, i);
+        const p = (c.payments || []).find(x => x.idx === i);
+        const billedC = p ? ((p.billedBaseC ?? exp.baseC) + (p.billedServiceC ?? exp.serviceC) + (p.extraPenaltyC || 0)) : exp.totalC;
+        const diffC = billedC - exp.totalC;
+        const paid = !!(p && p.paid);
+        const rowBorder = diffC > 0 ? 'border-rose-500/50 bg-rose-500/10' : (paid ? 'border-emerald-500/35 bg-emerald-500/5' : 'border-slate-800 bg-slate-950/65');
+        return `
+          <div class="rounded-xl p-2 border ${rowBorder} flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[11px] font-extrabold text-white">دفعة ${i + 1} <span class="text-[9px] text-slate-400 font-normal" dir="ltr">(${due})</span></p>
+              <p class="text-[9px] text-slate-300 mono">المستحق: ${fmtMoney(exp.totalC, c.currency)}${diffC > 0 ? ` • <b class="text-rose-300">زيادة +${fmtMoney(diffC, c.currency)}</b>` : ''}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="re-audit-m bg-slate-800 border border-slate-700 text-amber-300 text-[9px] font-bold px-2 py-1 rounded-lg" data-idx="${i}">فحص</button>
+              <button type="button" class="re-toggle-paid text-[9px] font-extrabold px-2 py-1 rounded-lg ${paid ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 border border-slate-700'}" data-idx="${i}">${paid ? '✓ مدفوعة' : 'دفع'}</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      openModal(`
+        <div class="space-y-2.5 text-right">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[9px] font-extrabold ${c.propType === 'commercial' ? 'text-amber-300' : 'text-cyan-300'}">${c.propType === 'commercial' ? '🏢 عقار تجاري' : '🏠 عقار سكني'} • ${c.dealType === 'installment' ? 'أقساط تمليك' : 'إيجار'}</span>
+              <h3 class="text-sm font-extrabold text-white truncate">${c.title}</h3>
+              <p class="text-[10px] text-slate-400 truncate">${c.party} • التأمين/المقدّم: ${fmtMoney(c.depositC, c.currency)}</p>
+            </div>
+            <button type="button" id="reModalClose" class="glass text-slate-300 text-[10px] font-bold px-2.5 py-1.5 rounded-xl">إغلاق</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+            <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800"><p class="text-[8px] text-slate-400">إجمالي العقد</p><p class="font-extrabold text-white mono">${fmtMoney(s.expectedTotalC, c.currency)}</p></div>
+            <div class="bg-slate-950/80 rounded-xl p-2 border border-emerald-500/30"><p class="text-[8px] text-slate-400">المدفوع</p><p class="font-extrabold text-emerald-300 mono">${fmtMoney(s.paidC, c.currency)}</p></div>
+            <div class="bg-slate-950/80 rounded-xl p-2 border ${s.overchargeC > 0 ? 'border-rose-500/40' : 'border-amber-400/30'}"><p class="text-[8px] text-slate-400">${s.overchargeC > 0 ? 'فارق زائد' : 'المتبقي'}</p><p class="font-extrabold mono ${s.overchargeC > 0 ? 'text-rose-300' : 'text-amber-300'}">${s.overchargeC > 0 ? '+' + fmtMoney(s.overchargeC, c.currency) : fmtMoney(s.remainingC, c.currency)}</p></div>
+          </div>
+
+          <div class="space-y-1.5 max-h-56 overflow-y-auto">${rowsHtml}</div>
+          ${s.totalMonths > showCount ? `<p class="text-[9px] text-slate-400 text-center">يُعرض أول ${showCount} شهر من أصل ${s.totalMonths} شهر.</p>` : ''}
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="reSendWa" class="bg-emerald-500 text-slate-950 text-[10px] font-extrabold py-2 rounded-xl">واتساب</button>
+            <button type="button" id="reExportCsv" class="bg-slate-800 border border-slate-700 text-cyan-300 text-[10px] font-extrabold py-2 rounded-xl">CSV</button>
+            <button type="button" id="reEditBtn" class="bg-slate-800 border border-slate-700 text-amber-300 text-[10px] font-extrabold py-2 rounded-xl">تعديل</button>
+          </div>
+          <button type="button" id="reDeleteBtn" class="w-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-bold py-2 rounded-xl">حذف العقد نهائياً</button>
+        </div>
+      `);
+
+      $('reModalClose').onclick = closeModal;
+      $('reEditBtn').onclick = () => openAddReContractModal(c);
+      $('reDeleteBtn').onclick = () => {
+        reContracts = reContracts.filter(x => x.id !== c.id);
+        saveReContracts();
+        deleteReFromCloud(c.id);
+        renderReContracts();
+        closeModal();
+        showToast('تم حذف العقد');
+      };
+      $('reSendWa').onclick = () => {
+        const msg = `كشف حساب عقار — مُدقّق بوينت\nالعقار: ${c.title}\nالطرف الآخر: ${c.party}\nإجمالي العقد: ${fmtMoney(s.expectedTotalC, c.currency)}\nالمدفوع: ${fmtMoney(s.paidC, c.currency)} (${s.paidCount}/${s.totalMonths} دفعة)\nالمتبقي: ${fmtMoney(s.remainingC, c.currency)}\nالفروقات والزيادات المكتشفة: ${fmtMoney(s.overchargeC, c.currency)}`;
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      };
+      $('reExportCsv').onclick = () => {
+        const lines = ['رقم الدفعة,تاريخ الاستحقاق,المستحق حسب العقد,المطلوب بالفاتورة,الفرق,الحالة'];
+        for (let i = 0; i < s.totalMonths; i++) {
+          const exp = calcExpectedMonth(c, i);
+          const p = (c.payments || []).find(x => x.idx === i);
+          const billedC = p ? ((p.billedBaseC ?? exp.baseC) + (p.billedServiceC ?? exp.serviceC) + (p.extraPenaltyC || 0)) : exp.totalC;
+          lines.push([i + 1, addMonthsIso(c.startDate, i), fromCents(exp.totalC), fromCents(billedC), fromCents(billedC - exp.totalC), (p && p.paid) ? 'مدفوعة' : 'مستحقة'].join(','));
+        }
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `realestate_${c.id}.csv`;
+        a.click();
+        showToast('تم تصدير كشف العقار CSV ✓');
+      };
+
+      document.querySelectorAll('.re-toggle-paid').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.idx);
+          if (!Array.isArray(c.payments)) c.payments = [];
+          let p = c.payments.find(x => x.idx === idx);
+          if (!p) {
+            const exp = calcExpectedMonth(c, idx);
+            p = { idx, billedBaseC: exp.baseC, billedServiceC: exp.serviceC, extraPenaltyC: 0, paid: true, paidAt: new Date().toISOString() };
+            c.payments.push(p);
+          } else {
+            p.paid = !p.paid;
+            p.paidAt = p.paid ? new Date().toISOString() : null;
+          }
+          saveReContracts(); syncReToCloud(c); renderReContracts(); openReContractModal(c.id);
+        };
+      });
+
+      document.querySelectorAll('.re-audit-m').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.idx);
+          const exp = calcExpectedMonth(c, idx);
+          const p = (c.payments || []).find(x => x.idx === idx) || { idx, billedBaseC: exp.baseC, billedServiceC: exp.serviceC, extraPenaltyC: 0, paid: false };
+          openModal(`
+            <div class="space-y-2.5 text-right">
+              <h3 class="text-sm font-extrabold text-white">🔍 تدقيق فاتورة دفعة ${idx + 1}</h3>
+              <p class="text-[10px] text-slate-400">المسموح بالعقد: إيجار/قسط <b class="text-emerald-300">${fmtMoney(exp.baseC, c.currency)}</b> + خدمات <b class="text-emerald-300">${fmtMoney(exp.serviceC, c.currency)}</b></p>
+              <div>
+                <label class="text-[10px] text-slate-400">الإيجار/القسط المطلوب بالفاتورة</label>
+                <input id="pmBase" type="number" step="any" value="${fromCents(p.billedBaseC)}" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white mono" />
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400">رسوم خدمات / مولّدة / صيانة بالفاتورة</label>
+                <input id="pmService" type="number" step="any" value="${fromCents(p.billedServiceC)}" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white mono" />
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400">غرامات أو رسوم إضافية أخرى</label>
+                <input id="pmExtra" type="number" step="any" value="${fromCents(p.extraPenaltyC || 0)}" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white mono" />
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" id="pmBack" class="glass text-slate-300 text-xs font-bold py-2.5 rounded-xl">رجوع</button>
+                <button type="button" id="pmSave" class="bg-emerald-500 text-slate-950 text-xs font-extrabold py-2.5 rounded-xl">تدقيق وحفظ</button>
+              </div>
+            </div>
+          `);
+          $('pmBack').onclick = () => openReContractModal(c.id);
+          $('pmSave').onclick = () => {
+            if (!Array.isArray(c.payments)) c.payments = [];
+            const obj = {
+              idx,
+              billedBaseC: toCents($('pmBase').value),
+              billedServiceC: toCents($('pmService').value),
+              extraPenaltyC: Math.max(0, toCents($('pmExtra').value)),
+              paid: !!p.paid,
+              paidAt: p.paidAt || null
+            };
+            const existingIdx = c.payments.findIndex(x => x.idx === idx);
+            if (existingIdx >= 0) c.payments[existingIdx] = obj;
+            else c.payments.push(obj);
+            const diffC = (obj.billedBaseC + obj.billedServiceC + obj.extraPenaltyC) - exp.totalC;
+            saveReContracts(); syncReToCloud(c); renderReContracts(); openReContractModal(c.id);
+            showToast(diffC > 0 ? `تم اكتشاف زيادة غير متعاقد عليها: +${fmtMoney(diffC, c.currency)}` : 'الفاتورة مطابقة للعقد 100% ✓', diffC > 0);
+          };
+        };
+      });
+    }
+
+    $('btnAddProperty').onclick = () => openAddReContractModal(null);
+
+    document.querySelectorAll('.re-filter').forEach(btn => {
+      btn.onclick = () => {
+        reFilter = btn.dataset.refilter;
+        document.querySelectorAll('.re-filter').forEach(b => {
+          b.className = 're-filter px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-400';
+        });
+        btn.className = 're-filter px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-amber-400/20 text-amber-300';
+        renderReContracts();
+      };
+    });
+
+    $('btnSampleRes').onclick = () => {
+      const sample = {
+        id: 're_res_' + Date.now(),
+        title: 'مجمّع دجلة السكني — شقة 12B',
+        party: 'شركة دجلة لإدارة المجمّعات',
+        propType: 'residential',
+        dealType: 'installment',
+        currency: 'USD',
+        startDate: '2026-01-01',
+        monthlyBaseC: toCents(650),
+        serviceFeeC: toCents(45),
+        months: 24,
+        escalationPct: 0,
+        depositC: toCents(15000),
+        payments: [
+          { idx: 0, billedBaseC: toCents(650), billedServiceC: toCents(45), extraPenaltyC: 0, paid: true },
+          { idx: 1, billedBaseC: toCents(650), billedServiceC: toCents(85), extraPenaltyC: toCents(20), paid: false }
+        ]
+      };
+      reContracts.unshift(sample);
+      saveReContracts(); syncReToCloud(sample); renderReContracts();
+      showToast('تم إضافة عقد سكني تجريبي مع خطأ رسوم خدمات مخفي ✓');
+    };
+
+    $('btnSampleCom').onclick = () => {
+      const sample = {
+        id: 're_com_' + Date.now(),
+        title: 'مول المنصور — محل تجاري #5',
+        party: 'مجموعة المنصور العقارية',
+        propType: 'commercial',
+        dealType: 'rent',
+        currency: 'USD',
+        startDate: '2025-01-01',
+        monthlyBaseC: toCents(1800),
+        serviceFeeC: toCents(150),
+        months: 24,
+        escalationPct: 5,
+        depositC: toCents(3600),
+        payments: [
+          { idx: 0, billedBaseC: toCents(1800), billedServiceC: toCents(150), extraPenaltyC: 0, paid: true },
+          { idx: 12, billedBaseC: toCents(2050), billedServiceC: toCents(150), extraPenaltyC: 0, paid: false }
+        ]
+      };
+      reContracts.unshift(sample);
+      saveReContracts(); syncReToCloud(sample); renderReContracts();
+      showToast('تم إضافة عقد تجاري تجريبي مع فحص الزيادة السنوية 5% ✓');
+    };
 
     // ============ INIT ============
     renderPoRows();
