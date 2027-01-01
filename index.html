@@ -1659,7 +1659,7 @@
     if ($('btnGuideRef')) $('btnGuideRef').onclick = () => setGuideSubTab('ref');
     if ($('btnGuideEnglish')) $('btnGuideEnglish').onclick = () => setGuideSubTab('english');
 
-    // ============ ENGLISH FLUENCY ROADMAP (4 STAGES: 0 -> C2) ============
+    // ============ AMERICAN ENGLISH AUDIO COURSE (4 STAGES: 0 -> C2) ============
     const ENGLISH_STAGES = [
       {
         id: 1,
@@ -1673,7 +1673,53 @@
         listening: '15 د/يوم: مقاطع أمريكية بطيئة وواضحة مع نص إنجليزي كامل + صوتيات وربط صوتي (American Accent).',
         vocab: '10 د مفردات (أكثر 1,500 كلمة شيوعاً داخل جمل) + 10 د قواعد أساسية (الأزمنة البسيطة، حروف الجر، الضمائر).',
         output: '10 د/يوم: Shadowing لجملة أو جملتين + كتابة 3 جمل بسيطة عن يومك.',
-        gate: 'فهم ~70% من محادثة بطيئة، والتحدث لدقيقة واحدة متواصلة عن نفسك أو عملك.'
+        gate: 'فهم ~70% من محادثة بطيئة، والتحدث لدقيقة واحدة متواصلة عن نفسك أو عملك.',
+        lessons: [
+          {
+            id: '1-1', title: 'التعارف وتقديم نفسك',
+            tip: 'بالأمريكية: اختصر "What is" إلى "What\'s" واجعل حرف T في "meeting" ناعماً قريباً من D (Flap T).',
+            items: [
+              { en: "Hi, my name is Salman. Nice to meet you.", ar: "مرحباً، اسمي سلمان. تشرفت بمعرفتك." },
+              { en: "Where are you from? I live in Iraq.", ar: "من أين أنت؟ أنا أعيش في العراق." },
+              { en: "What do you do for a living?", ar: "ماذا تعمل؟" },
+              { en: "I work on real estate analysis and apps.", ar: "أعمل في تحليل العقارات وتطوير التطبيقات." }
+            ]
+          },
+          {
+            id: '1-2', title: 'العمل والروتين اليومي',
+            tip: 'بالأمريكية: نربط "get up" فتُنطق تقريباً "ge-dup" مع تخفيف "to" إلى صوت سريع "tə".',
+            items: [
+              { en: "I usually get up at seven in the morning.", ar: "أستيقظ عادةً في السابعة صباحاً." },
+              { en: "First, I drink coffee and check my schedule.", ar: "أولاً، أشرب القهوة وأراجع جدولي." },
+              { en: "I spend an hour learning something new every day.", ar: "أقضي ساعة في تعلم شيء جديد كل يوم." },
+              { en: "In the evening, I review my progress and rest.", ar: "في المساء، أراجع تقدمي وأستريح." }
+            ]
+          },
+          {
+            id: '1-3', title: 'الأسئلة الأساسية والتسوّق',
+            tip: 'بالأمريكية اليومية: "How much is it?" تتصل فتسمعها "How much-iz-it?"، و"going to" غالباً تُسمع "gonna".',
+            items: [
+              { en: "Excuse me, how much does this cost?", ar: "لو سمحت، كم سعر هذا؟" },
+              { en: "Do you have a smaller size or a better price?", ar: "هل يوجد مقاس أصغر أو سعر أفضل؟" },
+              { en: "Can I pay in cash or by card?", ar: "هل يمكنني الدفع نقداً أو بالبطاقة؟" },
+              { en: "Thank you, I'm going to think about it.", ar: "شكراً لك، سأفكر في الأمر." }
+            ]
+          },
+          {
+            id: '1-4', title: 'الاتجاهات والمواقف السريعة',
+            tip: 'انتبه لاختفاء حرف T الخفيف في "turn left" أو دمجه عند السرعة الطبيعية.',
+            items: [
+              { en: "Could you speak a little slower, please?", ar: "هل يمكنك التحدث ببطء أكثر من فضلك؟" },
+              { en: "How do I get to the nearest pharmacy?", ar: "كيف أصل إلى أقرب صيدلية؟" },
+              { en: "Go straight ahead and turn right at the corner.", ar: "اذهب مباشرةً ثم انعطف يميناً عند الزاوية." },
+              { en: "Could you repeat that one more time?", ar: "هل يمكنك إعادة ذلك مرة أخرى؟" }
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'ما معنى جملة "What do you do for a living?"', opts: ['أين تسكن؟', 'ماذا تعمل؟', 'كم عمرك؟'], ans: 1 },
+          { q: 'في النطق الأمريكي السريع، كيف تُنطق "going to" غالباً في الكلام اليومي؟', opts: ['gonna', 'gotta', 'wanna'], ans: 0 }
+        ]
       },
       {
         id: 2,
@@ -1687,7 +1733,53 @@
         listening: '20 د/يوم: حلقات واضحة (VOA Learning English (الأمريكية)) ثم بودكاست حواري مريح (بلا نص ثم مع نص لتحديد 3 تعابير).',
         vocab: '10 د مفردات (متلازمات لفظية وأفعال مركبة) + 15 د قراءة (مقالات وتقارير مبسطة بقاموس إنجليزي–إنجليزي).',
         output: '15 د/يوم: تلخيص ما سمعته في 5–7 أسطر + تسجيل صوتي لدقيقتين ومراجعة الأخطاء.',
-        gate: 'فهم ~80% من بودكاست أو فيديو عام دون ترجمة، وقراءة مقال إخباري أو تقني بسهولة.'
+        gate: 'فهم ~80% من بودكاست أو فيديو عام دون ترجمة، وقراءة مقال إخباري أو تقني بسهولة.',
+        lessons: [
+          {
+            id: '2-1', title: 'أهم الأفعال المركبة (Phrasal Verbs)',
+            tip: 'في الإنجليزية الأمريكية، الأفعال المركبة هي سر الطلاقة اليومية بدلاً من الأفعال الرسمية الطويلة.',
+            items: [
+              { en: "Let's figure out the real value before making an offer.", ar: "لنكتشف القيمة الحقيقية قبل تقديم عرض." },
+              { en: "He turned down the offer because it was too low.", ar: "رفض العرض لأنه كان منخفضاً جداً." },
+              { en: "I need to look into the legal documents first.", ar: "أحتاج أن أبحث في الأوراق القانونية أولاً." },
+              { en: "Don't give up just because progress feels slow.", ar: "لا تستسلم لمجرد أن التقدم يبدو بطيئاً." }
+            ]
+          },
+          {
+            id: '2-2', title: 'المتلازمات اللفظية (Collocations)',
+            tip: 'احفظ الكلمات كأزواج ثابتة: "make a decision" وليس "do a decision".',
+            items: [
+              { en: "Always make a decision based on real numbers.", ar: "اتخذ قرارك دائماً بناءً على أرقام حقيقية." },
+              { en: "We need to take a closer look at the expenses.", ar: "نحتاج لإلقاء نظرة أدق على المصاريف." },
+              { en: "She has a strong background in data analysis.", ar: "لديها خلفية قوية في تحليل البيانات." },
+              { en: "Keeping a daily habit makes a huge difference.", ar: "الالتزام بعادة يومية يصنع فرقاً كبيراً." }
+            ]
+          },
+          {
+            id: '2-3', title: 'التفاوض والعقار والعمل',
+            tip: 'لاحظ نغمة الهدوء والوضوح في الجمل الأمريكية للتفاوض الاحترافي.',
+            items: [
+              { en: "The asking price is slightly above fair market value.", ar: "السعر المطلوب أعلى قليلاً من القيمة السوقية العادلة." },
+              { en: "Is there any room for negotiation on the price?", ar: "هل هناك مجال للتفاوض على السعر؟" },
+              { en: "I'm ready to move forward if we can agree on terms.", ar: "أنا مستعد للمضي قدماً إذا اتفقنا على الشروط." },
+              { en: "Let's schedule a visit to inspect the property.", ar: "لنرتب موعداً لمعاينة العقار." }
+            ]
+          },
+          {
+            id: '2-4', title: 'التلخيص وطرح الرأي',
+            tip: 'درّب نفسك على قول الفكرة الرئيسية أولاً ثم الدعم (Main Point First).',
+            items: [
+              { en: "In short, the main point is to manage your risk.", ar: "باختصار، النقطة الأساسية هي إدارة المخاطر." },
+              { en: "From my perspective, this option makes more sense.", ar: "من وجهة نظري، هذا الخيار أكثر منطقية." },
+              { en: "The way I see it, patience pays off in the long run.", ar: "كما أراها، الصبر يؤتي ثماره على المدى الطويل." },
+              { en: "To summarize, there are three clear takeaways here.", ar: "للتلخيص، هناك ثلاث خلاصات واضحة هنا." }
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'ما معنى الفعل المركب "figure out"؟', opts: ['يتجاهل', 'يكتشف / يفهم حلاً', 'يلغي'], ans: 1 },
+          { q: 'أي متلازمة لفظية هي الصحيحة؟', opts: ['do a decision', 'make a decision', 'take a decisioning'], ans: 1 }
+        ]
       },
       {
         id: 3,
@@ -1701,7 +1793,53 @@
         listening: '25 د/يوم: محاضرات ومقابلات طويلة غير مفرّغة بلهجات مختلفة + التقاط النبرة وما بين السطور.',
         vocab: '20 د قراءة تحليلية: مقالات رأي طويلة وكتب غير روائية + تحليل أدوات الربط والتخفيف اللغوي (Hedging).',
         output: '20 د (3 مرات/أسبوع): كتابة فقرة تحليلية (150–250 كلمة) ثم تحريرها وتقليصها والتخلص من الأخطاء المتكلسة.',
-        gate: 'مجاراة حوار معقد لمدة 10 دقائق، وفهم معظم الإشارات الثقافية والنبرة الساخرة دون جهد.'
+        gate: 'مجاراة حوار معقد لمدة 10 دقائق، وفهم معظم الإشارات الثقافية والنبرة الساخرة دون جهد.',
+        lessons: [
+          {
+            id: '3-1', title: 'التخفيف اللغوي (Hedging)',
+            tip: 'في التحليل المهني، تجنّب الجزم المطلق واستخدم أدوات تخفيف ذكية.',
+            items: [
+              { en: "The data suggests that demand may soften this quarter.", ar: "تشير البيانات إلى أن الطلب قد يتباطأ هذا الربع." },
+              { en: "It appears likely that the upside is somewhat limited.", ar: "يبدو من المرجح أن العائد الإضافي محدود نوعاً ما." },
+              { en: "To some extent, this model depends on accurate inputs.", ar: "إلى حد ما، يعتمد هذا النموذج على مدخلات دقيقة." },
+              { en: "There is a reasonable chance the deal will close soon.", ar: "هناك احتمال معقول بأن الصفقة ستُغلق قريباً." }
+            ]
+          },
+          {
+            id: '3-2', title: 'أدوات الربط التحليلية',
+            tip: 'استبدل "but / also" المتكررة بروابط دقيقة مثل "nevertheless" و"moreover".',
+            items: [
+              { en: "The yield is modest; nevertheless, the downside is low.", ar: "العائد متواضع؛ ومع ذلك، فإن مخاطر الهبوط منخفضة." },
+              { en: "In contrast to nearby deals, this unit is overpriced.", ar: "مقارنةً بالصفقات القريبة، هذه الوحدة مبالغ في سعرها." },
+              { en: "Consequently, waiting for a discount is the wiser move.", ar: "ونتيجةً لذلك، فإن انتظار خصم هو الخطوة الأحكم." },
+              { en: "Provided that the title is clean, the risk is acceptable.", ar: "بشرط أن يكون السند سليماً، فإن المخاطرة مقبولة." }
+            ]
+          },
+          {
+            id: '3-3', title: 'النبرة المهنية وما بين السطور',
+            tip: 'في الثقافة الأمريكية، غالباً يُقال الرفض بطريقة مهذبة وغير مباشرة.',
+            items: [
+              { en: "That's an interesting angle, though I'd like to verify it.", ar: "هذه زاوية مثيرة للاهتمام، لكني أفضل التحقق منها." },
+              { en: "I see where you're coming from, but I have reservations.", ar: "أفهم وجهة نظرك، لكن لدي بعض التحفظات." },
+              { en: "Let's circle back once we have concrete market comps.", ar: "لنعد لهذا الموضوع بمجرد توفر مقارنات سوقية ملموسة." },
+              { en: "It might be worth reconsidering the assumptions here.", ar: "قد يستحق الأمر إعادة النظر في الافتراضات هنا." }
+            ]
+          },
+          {
+            id: '3-4', title: 'الدفاع عن وجهة نظرك بدقة',
+            tip: 'اعترف بحجة الطرف الآخر أولاً ثم فصّل ردك بهدوء.',
+            items: [
+              { en: "While the return looks attractive, cash flow remains tight.", ar: "بينما يبدو العائد جذاباً، يبقى التدفق النقدي ضيقاً." },
+              { en: "That objection misses a crucial factor: vacancy risk.", ar: "هذا الاعتراض يغفل عاملاً حاسماً وهو مخاطر الشغور." },
+              { en: "What the headline number hides is the financing cost.", ar: "ما يخفيه الرقم الرئيسي هو تكلفة التمويل." },
+              { en: "Once you stress-test the deal, the margin disappears.", ar: "بمجرد اختبار ضغط الصفقة، يتلاشى هامش الأمان." }
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'ما وظيفة أسلوب "Hedging" في الإنجليزية المتقدمة؟', opts: ['إضافة أخطاء إملائية', 'تخفيف الجزم والتعبير بدقة علمية ومهنية', 'الاختصار العشوائي'], ans: 1 },
+          { q: 'ما معنى "I have reservations"؟', opts: ['لدي حجز فندقي', 'لدي تحفظات / شكوك', 'أوافق تماماً'], ans: 1 }
+        ]
       },
       {
         id: 4,
@@ -1712,17 +1850,68 @@
         color: '#c084fc',
         bg: 'rgba(88,28,135,.35)',
         border: 'rgba(192,132,252,.45)',
-        listening: '30 د/يوم: مناظرات أكاديمية (مناظرات جامعية أمريكية (مثل Intelligence Squared US وTED))، وحوارات تقنية/فلسفية بسرعة 1.25x بلا نص.',
+        listening: '30 د/يوم: مناظرات جامعية أمريكية (مثل Intelligence Squared US وTED)، وحوارات تقنية/فلسفية بسرعة 1.25x بلا نص.',
         vocab: '25 د قراءة أدبية ونقدية: روايات كلاسيكية وحديثة ومقالات تحريرية رفيعة لالتقاط الفروق الدقيقة والمجاز.',
         output: '20 د/يوم: إعادة صياغة فورية (Paraphrasing) بصيغتين (رسمية وعفوية) + كتابة وتحرير حجج كاملة بأقل كلمات وأعلى دقة.',
-        gate: 'إتقان الفروق الدقيقة (Nuance) والتبديل السلس بين المستويات اللغوية (Register Switching).'
+        gate: 'إتقان الفروق الدقيقة (Nuance) والتبديل السلس بين المستويات اللغوية (Register Switching).',
+        lessons: [
+          {
+            id: '4-1', title: 'إعادة الصياغة (رسمي vs عفوي)',
+            tip: 'الإتقان الحقيقي هو قول نفس المعنى بأسلوب رسمي ثم بأسلوب أمريكي عفوي طبيعي.',
+            items: [
+              { en: "Formal: The proposal lacks sufficient empirical backing.", ar: "رسمي: يفتقر المقترح إلى دعم تجريبي كافٍ." },
+              { en: "Casual: Honestly, the idea doesn't have enough hard proof.", ar: "عفوي: بصراحة، الفكرة ما فيها أدلة قوية كفاية." },
+              { en: "Formal: We should refrain from premature commitments.", ar: "رسمي: ينبغي الامتناع عن الالتزامات المبكرة." },
+              { en: "Casual: Let's not jump the gun before we know more.", ar: "عفوي: لا نستعجل قبل ما نعرف تفاصيل أكثر." }
+            ]
+          },
+          {
+            id: '4-2', title: 'لغة المناظرات والحجج',
+            tip: 'درّب أذنك على سرعة 1.25x وانتبه إلى بنية الحجة (Claim → Evidence → Rebuttal).',
+            items: [
+              { en: "That premise is compelling, yet it rests on a false dichotomy.", ar: "هذه المقدمة مقنعة، لكنها تقوم على ثنائية زائفة." },
+              { en: "Even granting your first point, the conclusion does not follow.", ar: "حتى مع التسليم بنقطتك الأولى، النتيجة لا تلزم عنها." },
+              { en: "Correlation alone cannot substantiate a causal claim.", ar: "الارتباط وحده لا يكفي لإثبات ادعاء سببي." },
+              { en: "A more nuanced framing reveals the underlying trade-off.", ar: "صياغة أدق تكشف المفاضلة الكامنة في الأمر." }
+            ]
+          },
+          {
+            id: '4-3', title: 'الفروق الدقيقة (Nuance)',
+            tip: 'فرق بسيط في اختيار الصفة يغيّر الإيحاء بالكامل (frugal ≠ cheap).',
+            items: [
+              { en: "He is frugal with capital, not stingy or shortsighted.", ar: "هو مقتصد برأس المال، وليس بخيلاً أو قصير النظر." },
+              { en: "There's a subtle distinction between skepticism and cynicism.", ar: "هناك فرق دقيق بين التشكيك المنهجي والسخرية المتشائمة." },
+              { en: "Her tone sounded diplomatic rather than genuinely enthusiastic.", ar: "بدت نبرتها دبلوماسية أكثر من كونها متحمسة فعلاً." },
+              { en: "Precision in diction prevents costly ambiguity.", ar: "الدقة في اختيار الألفاظ تمنع الغموض المكلف." }
+            ]
+          },
+          {
+            id: '4-4', title: 'التعبير المكثّف عالي الدقة',
+            tip: 'الكتابة الرفيعة تقول أكثر بكلمات أقل — احذف كل كلمة لا تضيف معنى.',
+            items: [
+              { en: "Clarity outperforms complexity in every high-stakes decision.", ar: "الوضوح يتفوق على التعقيد في كل قرار عالي الأهمية." },
+              { en: "Incentives explain outcomes far better than stated intentions.", ar: "الحوافز تفسر النتائج أفضل بكثير من النوايا المعلنة." },
+              { en: "Sound judgment requires comfort with irreducible uncertainty.", ar: "الحكم السليم يتطلب التعايش مع عدم اليقين الحتمي." },
+              { en: "Mastery is knowing what to omit.", ar: "الإتقان هو أن تعرف ما يجب حذفه." }
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'ما معنى التعبير الأمريكي "jump the gun"؟', opts: ['يتراجع عن القرار', 'يستعجل قبل الأوان', 'يتكلم ببطء'], ans: 1 },
+          { q: 'ما الفرق الدقيق بين "frugal" و"stingy"؟', opts: ['كلاهما يعني كريم', 'frugal إيجابي (مقتصد)، stingy سلبي (بخيل)', 'لا يوجد فرق'], ans: 1 }
+        ]
       }
     ];
 
-    const ENG_STORE_KEY = 'point_english_fluency_v1';
+    const ENG_STORE_KEY = 'point_english_fluency_v2';
     let engTimerHandle = null;
     let engTimerSecs = 15 * 60;
     let engTimerRunning = false;
+    let engViewTab = 'course'; // 'course' | 'roadmap'
+    let engRate = 1.0;
+    let engOpenLesson = '1-1';
+    let engPlayingAll = false;
+    let engPlayQueue = [];
 
     function getTodayISO() {
       const d = new Date();
@@ -1731,19 +1920,24 @@
 
     function loadEngState() {
       try {
-        const raw = localStorage.getItem(ENG_STORE_KEY);
+        const raw = localStorage.getItem(ENG_STORE_KEY) || localStorage.getItem('point_english_fluency_v1');
         if (raw) {
           const st = JSON.parse(raw);
           if (st.lastDay !== getTodayISO()) {
             st.daily = { listening: false, vocab: false, output: false };
             st.lastDay = getTodayISO();
+            st.countedToday = false;
           }
+          if (!Array.isArray(st.lessonsDone)) st.lessonsDone = [];
+          if (!st.quizDone || typeof st.quizDone !== 'object') st.quizDone = {};
           return st;
         }
       } catch (_) {}
       return {
         activeStage: 1,
         completed: [],
+        lessonsDone: [],
+        quizDone: {},
         daysDone: 0,
         lastDay: getTodayISO(),
         countedToday: false,
@@ -1766,51 +1960,161 @@
       if (el) el.textContent = formatTimer(engTimerSecs);
     }
 
+    function stopEngSpeech() {
+      engPlayingAll = false;
+      engPlayQueue = [];
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+    }
+
+    function pickUSVoice() {
+      try {
+        if (!window.speechSynthesis) return null;
+        const vs = window.speechSynthesis.getVoices() || [];
+        return vs.find(v => v.lang === 'en-US' && /google|samantha|aria|jenny|natural/i.test(v.name))
+          || vs.find(v => v.lang === 'en-US')
+          || vs.find(v => /^en[-_]US/i.test(v.lang))
+          || vs.find(v => /^en/i.test(v.lang))
+          || null;
+      } catch (_) { return null; }
+    }
+
+    function speakEnUS(text, rateOverride, onEnd) {
+      if (!window.speechSynthesis) {
+        showToast('محرك الصوت غير مدعوم في هذا المتصفح', true);
+        if (onEnd) onEnd();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = rateOverride || engRate || 1.0;
+        u.pitch = 1.0;
+        const v = pickUSVoice();
+        if (v) u.voice = v;
+        u.onend = () => { if (onEnd) onEnd(); };
+        u.onerror = () => { if (onEnd) onEnd(); };
+        window.speechSynthesis.speak(u);
+      } catch (_) {
+        if (onEnd) onEnd();
+      }
+    }
+
+    function playLessonQueue() {
+      if (!engPlayingAll || !engPlayQueue.length) {
+        engPlayingAll = false;
+        return;
+      }
+      const nextText = engPlayQueue.shift();
+      speakEnUS(nextText, engRate, () => {
+        if (engPlayingAll && engPlayQueue.length) {
+          setTimeout(playLessonQueue, 950);
+        } else {
+          engPlayingAll = false;
+        }
+      });
+    }
+
     function renderEnglishRoadmap() {
       const panel = $('guideEnglishPanel');
       if (!panel) return;
       const st = loadEngState();
       const active = ENGLISH_STAGES.find(x => x.id === st.activeStage) || ENGLISH_STAGES[0];
-      const compCount = st.completed.length;
-      const compPct = Math.round((compCount / ENGLISH_STAGES.length) * 100);
+      const totalLessons = ENGLISH_STAGES.reduce((sum, s) => sum + s.lessons.length, 0);
+      const lessonsCount = st.lessonsDone.length;
+      const lessonsPct = Math.round((lessonsCount / totalLessons) * 100);
       const dailyDone = [st.daily.listening, st.daily.vocab, st.daily.output].filter(Boolean).length;
 
-      panel.innerHTML = `
-        <div class="rounded-2xl p-3 space-y-2.5" style="background:linear-gradient(145deg,rgba(15,23,42,.95),rgba(12,74,110,.55));border:1px solid rgba(56,189,248,.4)">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <p class="text-[12px] font-black" style="color:#7dd3fc">🇺🇸 خارطة تعلم الإنجليزية الأمريكية بطلاقة</p>
-              <p class="text-[9px]" style="color:#cbd5e1">4 مراحل منهجية من الصفر حتى <b class="mono">C2</b> — محفوظة تلقائياً على هاتفك</p>
-            </div>
-            <span class="shrink-0 text-[9px] font-extrabold px-2 py-0.5 rounded-full mono" style="background:rgba(56,189,248,.2);color:#e0f2fe;border:1px solid rgba(56,189,248,.4)">${compCount}/4</span>
-          </div>
-
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-[8.5px]">
-              <span style="color:#94a3b8">تقدّم المراحل</span>
-              <span class="font-bold mono" style="color:#34d399">${compPct}%</span>
-            </div>
-            <div class="w-full h-2 rounded-full overflow-hidden" style="background:rgba(2,6,23,.7)">
-              <div style="width:${compPct}%;height:100%;background:linear-gradient(90deg,#38bdf8,#34d399);border-radius:999px"></div>
+      const courseHtml = `
+        <div class="rounded-2xl p-2.5 space-y-2" style="background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.32)">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[9.5px] font-extrabold" style="color:#7dd3fc">🔊 سرعة النطق الأمريكي (en-US)</p>
+            <div class="flex items-center gap-1">
+              ${[0.75, 1.0, 1.25].map(r => `<button type="button" data-eng-rate="${r}" class="px-2 py-0.5 rounded-lg text-[8.5px] font-extrabold mono" style="${engRate === r ? 'background:#38bdf8;color:#0f172a' : 'background:rgba(2,6,23,.65);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)'}">${r}x</button>`).join('')}
             </div>
           </div>
-
-          <div class="grid grid-cols-3 gap-1.5 text-center">
-            <div class="rounded-xl p-1.5" style="background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.2)">
-              <p class="text-[7.5px]" style="color:#94a3b8">المرحلة النشطة</p>
-              <p class="text-[10px] font-black" style="color:${active.color}">${active.level}</p>
-            </div>
-            <div class="rounded-xl p-1.5" style="background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.2)">
-              <p class="text-[7.5px]" style="color:#94a3b8">وقت اليوم</p>
-              <p class="text-[10px] font-black mono" style="color:#f8fafc">${active.dailyMins} د</p>
-            </div>
-            <div class="rounded-xl p-1.5" style="background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.2)">
-              <p class="text-[7.5px]" style="color:#94a3b8">أيام الإنجاز</p>
-              <p class="text-[10px] font-black mono" style="color:#fbbf24">${st.daysDone || 0}</p>
-            </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <a href="https://learningenglish.voanews.com" target="_blank" rel="noopener" class="text-center py-1 rounded-lg text-[8.5px] font-bold" style="background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#bae6fd">🇺🇸 VOA Learning English</a>
+            <a href="https://www.ted.com/talks" target="_blank" rel="noopener" class="text-center py-1 rounded-lg text-[8.5px] font-bold" style="background:rgba(244,63,94,.14);border:1px solid rgba(251,113,133,.35);color:#fecdd3">🎙️ TED Talks</a>
           </div>
         </div>
 
+        <div class="grid grid-cols-4 gap-1">
+          ${ENGLISH_STAGES.map(s => `
+            <button type="button" data-eng-activate="${s.id}" class="py-1.5 rounded-xl text-[9px] font-extrabold" style="${st.activeStage === s.id ? `background:${s.color};color:#0f172a` : 'background:rgba(15,23,42,.88);color:#e2e8f0;border:1px solid rgba(148,163,184,.28)'}">
+              م${s.id} • ${s.id === 1 ? 'A2' : (s.id === 2 ? 'B2' : (s.id === 3 ? 'C1' : 'C2'))}
+            </button>`).join('')}
+        </div>
+
+        <div class="rounded-2xl p-2.5 space-y-2" style="background:${active.bg};border:1.5px solid ${active.border}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-black" style="color:${active.color}">${active.title}</p>
+              <p class="text-[8.5px]" style="color:#e2e8f0">${active.level} • ${active.lessons.length} دروس صوتية • ${active.duration}</p>
+            </div>
+            <button type="button" id="btnStopEngAudio" class="px-2 py-0.5 rounded-lg text-[8px] font-bold" style="background:rgba(244,63,94,.22);border:1px solid rgba(251,113,133,.45);color:#fecdd3">⏹ إيقاف الصوت</button>
+          </div>
+
+          <div class="space-y-2">
+            ${active.lessons.map((ls, li) => {
+              const isOpen = engOpenLesson === ls.id;
+              const isDone = st.lessonsDone.includes(ls.id);
+              return `
+                <div class="rounded-xl overflow-hidden" style="background:rgba(2,6,23,.62);border:1px solid ${isDone ? 'rgba(52,211,153,.55)' : 'rgba(148,163,184,.25)'}">
+                  <button type="button" data-eng-open="${ls.id}" class="w-full px-2.5 py-2 flex items-center justify-between text-right gap-2">
+                    <span class="text-[10px] font-extrabold" style="color:${isDone ? '#6ee7b7' : '#f8fafc'}">${isDone ? '✓ ' : ''}${active.id}.${li + 1} ${ls.title}</span>
+                    <span class="text-[9px]" style="color:${active.color}">${isOpen ? '▲' : '▼'}</span>
+                  </button>
+                  ${isOpen ? `
+                    <div class="px-2.5 pb-2.5 space-y-2 border-t border-slate-800/80 pt-2">
+                      <p class="text-[8.5px] leading-relaxed rounded-lg p-1.5" style="background:rgba(56,189,248,.12);color:#bae6fd">💡 <b>ملاحظة النطق:</b> ${ls.tip}</p>
+                      <button type="button" data-eng-playall="${ls.id}" class="w-full py-1.5 rounded-lg text-[9px] font-extrabold" style="background:rgba(16,185,129,.22);border:1px solid rgba(52,211,153,.5);color:#d1fae5">▶ تشغيل الدرس كاملاً (Shadowing • ${engRate}x)</button>
+                      <div class="space-y-1.5">
+                        ${ls.items.map((it, idx) => `
+                          <div class="rounded-lg p-2 space-y-1" style="background:rgba(15,23,42,.88);border:1px solid rgba(148,163,184,.18)">
+                            <p class="text-[10.5px] font-bold leading-snug" dir="ltr" style="color:#f8fafc;text-align:left">${it.en}</p>
+                            <p class="text-[9px]" style="color:#cbd5e1">${it.ar}</p>
+                            <div class="flex items-center gap-1 pt-0.5">
+                              <button type="button" data-eng-say="${ls.id}:${idx}:0" class="px-2 py-0.5 rounded-md text-[8.5px] font-bold" style="background:rgba(56,189,248,.22);border:1px solid rgba(56,189,248,.45);color:#e0f2fe">🔊 استمع</button>
+                              <button type="button" data-eng-say="${ls.id}:${idx}:1" class="px-2 py-0.5 rounded-md text-[8.5px] font-bold" style="background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.4);color:#fde68a">🐢 بطيء 0.7x</button>
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                      <button type="button" data-eng-lsdone="${ls.id}" class="w-full py-1.5 rounded-lg text-[9px] font-extrabold" style="${isDone ? 'background:rgba(16,185,129,.3);border:1px solid rgba(52,211,153,.6);color:#d1fae5' : 'background:rgba(30,41,59,.85);border:1px solid rgba(148,163,184,.35);color:#f1f5f9'}">${isDone ? '✓ تم إتمام هذا الدرس' : '☐ تحديد الدرس كمكتمل'}</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="rounded-xl p-2.5 space-y-2" style="background:rgba(2,6,23,.58);border:1px solid rgba(192,132,252,.35)">
+            <p class="text-[9.5px] font-extrabold" style="color:#e9d5ff">🧠 اختبار سريع — المرحلة ${active.id}</p>
+            ${active.quiz.map((qz, qi) => {
+              const qKey = `${active.id}-${qi}`;
+              const picked = st.quizDone[qKey];
+              return `
+                <div class="space-y-1">
+                  <p class="text-[9px] font-bold" style="color:#f1f5f9">${qi + 1}. ${qz.q}</p>
+                  <div class="grid grid-cols-1 gap-1">
+                    ${qz.opts.map((op, oi) => {
+                      let sty = 'background:rgba(15,23,42,.85);border:1px solid rgba(148,163,184,.25);color:#cbd5e1';
+                      if (picked !== undefined) {
+                        if (oi === qz.ans) sty = 'background:rgba(16,185,129,.25);border:1px solid rgba(52,211,153,.65);color:#a7f3d0';
+                        else if (oi === picked) sty = 'background:rgba(244,63,94,.25);border:1px solid rgba(251,113,133,.6);color:#fecdd3';
+                      }
+                      return `<button type="button" data-eng-quiz="${qKey}:${oi}" class="text-right py-1 px-2 rounded-lg text-[8.5px] font-bold" style="${sty}">${op}</button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      const roadmapHtml = `
         <div class="rounded-2xl p-2.5 space-y-2" style="background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.25)">
           <div class="flex items-center justify-between">
             <p class="text-[10px] font-extrabold" style="color:#e2e8f0">✅ مهام اليوم (${dailyDone}/3)</p>
@@ -1835,7 +2139,6 @@
             </div>
           </div>
         </div>
-
         <div class="space-y-2">
           ${ENGLISH_STAGES.map(s => {
             const isActive = st.activeStage === s.id;
@@ -1847,24 +2150,126 @@
                     <p class="text-[11px] font-black" style="color:${s.color}">${s.title}</p>
                     <p class="text-[9px] font-bold" style="color:#e2e8f0">${s.level} • ${s.duration} • <span class="mono">${s.dailyMins} د/يوم</span></p>
                   </div>
-                  <button type="button" data-eng-activate="${s.id}" class="shrink-0 px-2 py-0.5 rounded-full text-[8px] font-extrabold" style="${isActive ? `background:${s.color};color:#0f172a` : 'background:rgba(2,6,23,.55);color:#e2e8f0;border:1px solid rgba(148,163,184,.35)'}">${isActive ? 'المرحلة الحالية' : 'تحديد كنشطة'}</button>
+                  <button type="button" data-eng-activate="${s.id}" class="shrink-0 px-2 py-0.5 rounded-full text-[8px] font-extrabold" style="${isActive ? `background:${s.color};color:#0f172a` : 'background:rgba(2,6,23,.55);color:#e2e8f0;border:1px solid rgba(148,163,184,.35)'}">${isActive ? 'الحالية' : 'تحديد'}</button>
                 </div>
                 <div class="space-y-1 text-[9.5px] leading-relaxed" style="color:#f1f5f9">
                   <p><b style="color:${s.color}">🎧 الاستماع:</b> ${s.listening}</p>
                   <p><b style="color:${s.color}">📖 المفردات والقراءة:</b> ${s.vocab}</p>
                   <p><b style="color:${s.color}">🗣️ الإنتاج والتطبيق:</b> ${s.output}</p>
                   <div class="rounded-xl p-1.5 mt-1" style="background:rgba(2,6,23,.52);border:1px solid rgba(148,163,184,.2)">
-                    <p class="text-[9px]" style="color:#fde68a"><b>🎯 شرط الانتقال للمرحلة التالية:</b> ${s.gate}</p>
+                    <p class="text-[9px]" style="color:#fde68a"><b>🎯 شرط الانتقال:</b> ${s.gate}</p>
                   </div>
                 </div>
-                <button type="button" data-eng-complete="${s.id}" class="w-full py-1.5 rounded-xl text-[9.5px] font-extrabold" style="${isDone ? 'background:rgba(16,185,129,.28);border:1px solid rgba(52,211,153,.65);color:#d1fae5' : 'background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.3);color:#e2e8f0'}">${isDone ? '✓ تم إتمام شرط الانتقال لهذه المرحلة' : '☐ تحديد شرط الانتقال كمكتمل'}</button>
+                <button type="button" data-eng-complete="${s.id}" class="w-full py-1.5 rounded-xl text-[9.5px] font-extrabold" style="${isDone ? 'background:rgba(16,185,129,.28);border:1px solid rgba(52,211,153,.65);color:#d1fae5' : 'background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.3);color:#e2e8f0'}">${isDone ? '✓ تم إتمام شرط الانتقال' : '☐ تحديد شرط الانتقال كمكتمل'}</button>
               </div>
             `;
           }).join('')}
         </div>
       `;
 
-      // Wire daily checklist buttons
+      panel.innerHTML = `
+        <div class="rounded-2xl p-3 space-y-2.5" style="background:linear-gradient(145deg,rgba(15,23,42,.95),rgba(12,74,110,.55));border:1px solid rgba(56,189,248,.4)">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-[12px] font-black" style="color:#7dd3fc">🇺🇸 كورس الإنجليزية الأمريكية الصوتي</p>
+              <p class="text-[9px]" style="color:#cbd5e1">16 درساً صوتياً + اختبارات + خارطة <b class="mono">0 → C2</b> (يعمل بدون إنترنت)</p>
+            </div>
+            <span class="shrink-0 text-[9px] font-extrabold px-2 py-0.5 rounded-full mono" style="background:rgba(56,189,248,.2);color:#e0f2fe;border:1px solid rgba(56,189,248,.4)">${lessonsCount}/${totalLessons}</span>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[8.5px]">
+              <span style="color:#94a3b8">تقدّم الدروس الصوتية</span>
+              <span class="font-bold mono" style="color:#34d399">${lessonsPct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background:rgba(2,6,23,.7)">
+              <div style="width:${lessonsPct}%;height:100%;background:linear-gradient(90deg,#38bdf8,#34d399);border-radius:999px"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-eng-view="course" class="py-1.5 rounded-xl text-[9.5px] font-extrabold" style="${engViewTab === 'course' ? 'background:#38bdf8;color:#0f172a' : 'background:rgba(2,6,23,.55);color:#e2e8f0;border:1px solid rgba(148,163,184,.3)'}">🎧 الدروس الصوتية (16)</button>
+            <button type="button" data-eng-view="roadmap" class="py-1.5 rounded-xl text-[9.5px] font-extrabold" style="${engViewTab === 'roadmap' ? 'background:#fbbf24;color:#0f172a' : 'background:rgba(2,6,23,.55);color:#e2e8f0;border:1px solid rgba(148,163,184,.3)'}">🗺️ الخطة والمؤقّت</button>
+          </div>
+        </div>
+        ${engViewTab === 'course' ? courseHtml : roadmapHtml}
+      `;
+
+      // Wire sub-view switcher
+      panel.querySelectorAll('[data-eng-view]').forEach(btn => {
+        btn.onclick = () => { engViewTab = btn.dataset.engView; renderEnglishRoadmap(); };
+      });
+
+      // Wire speed rate
+      panel.querySelectorAll('[data-eng-rate]').forEach(btn => {
+        btn.onclick = () => { engRate = Number(btn.dataset.engRate); renderEnglishRoadmap(); };
+      });
+
+      // Stop audio
+      const stopBtn = $('btnStopEngAudio');
+      if (stopBtn) stopBtn.onclick = () => { stopEngSpeech(); showToast('تم إيقاف الصوت'); };
+
+      // Open/close lesson
+      panel.querySelectorAll('[data-eng-open]').forEach(btn => {
+        btn.onclick = () => {
+          const lid = btn.dataset.engOpen;
+          engOpenLesson = (engOpenLesson === lid) ? '' : lid;
+          renderEnglishRoadmap();
+        };
+      });
+
+      // Play single sentence
+      panel.querySelectorAll('[data-eng-say]').forEach(btn => {
+        btn.onclick = () => {
+          stopEngSpeech();
+          const [lid, idxStr, isSlow] = btn.dataset.engSay.split(':');
+          const ls = active.lessons.find(l => l.id === lid);
+          if (!ls) return;
+          const it = ls.items[Number(idxStr)];
+          if (!it) return;
+          speakEnUS(it.en, isSlow === '1' ? 0.7 : engRate);
+        };
+      });
+
+      // Play full lesson (Shadowing queue)
+      panel.querySelectorAll('[data-eng-playall]').forEach(btn => {
+        btn.onclick = () => {
+          stopEngSpeech();
+          const ls = active.lessons.find(l => l.id === btn.dataset.engPlayall);
+          if (!ls) return;
+          engPlayQueue = ls.items.map(it => it.en);
+          engPlayingAll = true;
+          showToast('بدأ تشغيل الدرس — كرّر بصوتك خلفه 🎙️');
+          playLessonQueue();
+        };
+      });
+
+      // Mark lesson done
+      panel.querySelectorAll('[data-eng-lsdone]').forEach(btn => {
+        btn.onclick = () => {
+          const lid = btn.dataset.engLsdone;
+          const cur = loadEngState();
+          if (cur.lessonsDone.includes(lid)) cur.lessonsDone = cur.lessonsDone.filter(x => x !== lid);
+          else { cur.lessonsDone.push(lid); showToast('أحسنت! تم إتمام الدرس ✓'); }
+          saveEngState(cur);
+          renderEnglishRoadmap();
+        };
+      });
+
+      // Quiz answer
+      panel.querySelectorAll('[data-eng-quiz]').forEach(btn => {
+        btn.onclick = () => {
+          const [qKey, oiStr] = btn.dataset.engQuiz.split(':');
+          const qi = Number(qKey.split('-')[1]);
+          const oi = Number(oiStr);
+          const cur = loadEngState();
+          cur.quizDone[qKey] = oi;
+          saveEngState(cur);
+          if (active.quiz[qi] && oi === active.quiz[qi].ans) showToast('إجابة صحيحة! 👏');
+          else showToast('إجابة غير صحيحة — راجع الدرس فوق', true);
+          renderEnglishRoadmap();
+        };
+      });
+
+      // Wire daily checklist
       panel.querySelectorAll('[data-eng-daily]').forEach(btn => {
         btn.onclick = () => {
           const key = btn.dataset.engDaily;
@@ -1884,7 +2289,10 @@
       panel.querySelectorAll('[data-eng-activate]').forEach(btn => {
         btn.onclick = () => {
           const cur = loadEngState();
-          cur.activeStage = Number(btn.dataset.engActivate);
+          const newId = Number(btn.dataset.engActivate);
+          cur.activeStage = newId;
+          const stObj = ENGLISH_STAGES.find(s => s.id === newId);
+          if (stObj && stObj.lessons.length) engOpenLesson = stObj.lessons[0].id;
           saveEngState(cur);
           renderEnglishRoadmap();
         };
@@ -1895,9 +2303,8 @@
         btn.onclick = () => {
           const id = Number(btn.dataset.engComplete);
           const cur = loadEngState();
-          if (cur.completed.includes(id)) {
-            cur.completed = cur.completed.filter(x => x !== id);
-          } else {
+          if (cur.completed.includes(id)) cur.completed = cur.completed.filter(x => x !== id);
+          else {
             cur.completed.push(id);
             if (id < 4) cur.activeStage = id + 1;
             showToast(`ممتاز! تم إتمام المرحلة ${id} 🎉`);
@@ -1923,21 +2330,14 @@
       if (tgl) {
         tgl.onclick = () => {
           if (engTimerRunning) {
-            clearInterval(engTimerHandle);
-            engTimerHandle = null;
-            engTimerRunning = false;
+            clearInterval(engTimerHandle); engTimerHandle = null; engTimerRunning = false;
             tgl.textContent = '▶ متابعة الجلسة';
           } else {
-            engTimerRunning = true;
-            tgl.textContent = '⏸ إيقاف مؤقت';
+            engTimerRunning = true; tgl.textContent = '⏸ إيقاف مؤقت';
             engTimerHandle = setInterval(() => {
-              if (engTimerSecs > 0) {
-                engTimerSecs--;
-                updateEngTimerDisplay();
-              } else {
-                clearInterval(engTimerHandle);
-                engTimerHandle = null;
-                engTimerRunning = false;
+              if (engTimerSecs > 0) { engTimerSecs--; updateEngTimerDisplay(); }
+              else {
+                clearInterval(engTimerHandle); engTimerHandle = null; engTimerRunning = false;
                 tgl.textContent = '▶ ابدأ الجلسة';
                 showToast('انتهت جلسة التدريب اليومي! 👏');
               }
@@ -1950,65 +2350,10 @@
       if (rst) {
         rst.onclick = () => {
           if (engTimerHandle) { clearInterval(engTimerHandle); engTimerHandle = null; }
-          engTimerRunning = false;
-          engTimerSecs = 15 * 60;
-          updateEngTimerDisplay();
+          engTimerRunning = false; engTimerSecs = 15 * 60; updateEngTimerDisplay();
           if (tgl) tgl.textContent = '▶ ابدأ الجلسة';
         };
       }
-    }
-
-    renderCourse();
-    calcSensitivity();
-
-    // ============ CSV IMPORT FOR REAL COMPARABLES ============
-    if ($('csvCompsInput')) {
-      $('csvCompsInput').addEventListener('change', (ev) => {
-        const file = ev.target.files && ev.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const text = String(reader.result || '').replace(/^\uFEFF/, '');
-          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-          if (lines.length < 2) { showToast('ملف CSV يجب أن يحتوي على صف عناوين وصف بيانات واحد على الأقل', true); return; }
-          const delim = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
-          const headers = lines[0].split(delim).map(h => h.trim().toLowerCase());
-          const pIdx = headers.findIndex(h => /price|سعر|amount|قيمة/.test(h));
-          const aIdx = headers.findIndex(h => /area|مساحة|sqm|متر/.test(h));
-          const nIdx = headers.findIndex(h => /name|label|عنوان|وصف|اسم/.test(h));
-          const adjIdx = headers.findIndex(h => /adj|تعديل/.test(h));
-          if (pIdx === -1 || aIdx === -1) {
-            showToast('يجب أن يتضمن CSV عمودين للسعر (price/سعر) والمساحة (area/مساحة)', true);
-            return;
-          }
-          let added = 0;
-          for (let i = 1; i < lines.length; i++) {
-            const cols = lines[i].split(delim).map(c => c.trim().replace(/^"|"$/g, ''));
-            const price = Number(cols[pIdx].replace(/[^0-9.\-]/g, ''));
-            const area = Number(cols[aIdx].replace(/[^0-9.\-]/g, ''));
-            if (price > 0 && area > 0) {
-              comps.push({
-                label: nIdx !== -1 ? cols[nIdx] : `CSV #${added + 1}`,
-                price,
-                area,
-                adjPct: adjIdx !== -1 ? (Number(cols[adjIdx]) || 0) : 0
-              });
-              added++;
-            }
-          }
-          if (added > 0) {
-            renderComps();
-            calcComps();
-            renderCompsScatter();
-            runFullAnalysis();
-            showToast(`تم استيراد ${added} صفقة حقيقية وتحليلها ✓`);
-          } else {
-            showToast('لم يتم العثور على صفوف صالحة داخل الملف', true);
-          }
-          ev.target.value = '';
-        };
-        reader.readAsText(file, 'utf-8');
-      });
     }
 
     // ============ SCATTER PLOT + OLS REGRESSION LINE ============
