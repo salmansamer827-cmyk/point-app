@@ -2051,9 +2051,19 @@
 
     let _engAudioEl = null;
 
+    function getNativeTTS() {
+      try {
+        return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) || null;
+      } catch (_) { return null; }
+    }
+
     function stopEngSpeech() {
       engPlayingAll = false;
       engPlayQueue = [];
+      try {
+        const tts = getNativeTTS();
+        if (tts && typeof tts.stop === 'function') tts.stop();
+      } catch (_) {}
       try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       try {
         if (_engAudioEl) {
@@ -2081,7 +2091,7 @@
         if (_engAudioEl) { _engAudioEl.pause(); _engAudioEl = null; }
         const q = encodeURIComponent((text || '').slice(0, 190));
         const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en-US&client=tw-ob&q=${q}`;
-        const a = new Audio(url);
+        const a = new Audio(); a.referrerPolicy = 'no-referrer'; a.src = url;
         a.playbackRate = Math.max(0.6, Math.min(1.5, rate || 1.0));
         _engAudioEl = a;
         a.onended = () => { _engAudioEl = null; if (onEnd) onEnd(); };
@@ -2106,13 +2116,34 @@
 
     function speakEnUS(text, rateOverride, onEnd, pitchOverride) {
       const rate = rateOverride || engRate || 1.0;
+      const pitch = pitchOverride || 1.0;
+
+      // 1) Native Android / Capacitor TTS plugin (100% offline, zero CORS blocks)
+      const nativeTTS = getNativeTTS();
+      if (nativeTTS && typeof nativeTTS.speak === 'function') {
+        nativeTTS.speak({
+          text: String(text || ''),
+          lang: 'en-US',
+          rate: Math.max(0.5, Math.min(1.5, rate)),
+          pitch: Math.max(0.7, Math.min(1.4, pitch)),
+          volume: 1.0,
+          category: 'ambient'
+        }).then(() => {
+          if (onEnd) onEnd();
+        }).catch(() => {
+          playTTSAudioFallback(text, rate, onEnd);
+        });
+        return;
+      }
+
+      // 2) Browser Web Speech API (Chrome / Desktop / Safari)
       if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'en-US';
           u.rate = rate;
-          u.pitch = pitchOverride || 1.0;
+          u.pitch = pitch;
           const v = pickUSVoice();
           if (v) u.voice = v;
           u.onend = () => { if (onEnd) onEnd(); };
@@ -2121,7 +2152,8 @@
           return;
         } catch (_) {}
       }
-      // Android WebView fallback: plays real American English audio stream
+
+      // 3) Final fallback: HTML5 Audio stream (with no-referrer)
       playTTSAudioFallback(text, rate, onEnd);
     }
 
