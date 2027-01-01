@@ -288,6 +288,7 @@
           <div id="buySellCard" class="hidden bg-slate-950/85 border border-slate-800 rounded-xl p-2.5 space-y-2">
             <div id="buySellGauge"></div>
             <div id="buySellDual" class="grid grid-cols-2 gap-1.5 text-[9px] text-center"></div>
+            <div id="gaugeBreakdown" class="grid grid-cols-4 gap-1 text-[8px] text-center pt-1"></div>
             <div class="pt-1.5 border-t border-slate-800">
               <p class="text-[9px] font-bold text-slate-300 text-center mb-1">الرسم البياني الحقيقي لتطوّر الثروة والملكية (10 سنوات)</p>
               <div id="equityLineChart"></div>
@@ -3109,6 +3110,201 @@
     };
 
     applyDeedAndBuild();
+
+    // ============ MASTER 8-FACTOR UNIFIED INDICATOR (100 PTS TOTAL) ============
+    function computeMasterScore() {
+      const r = collectFullReport();
+      const m = typeof getMetaProps === 'function' ? getMetaProps() : { deedKey: 'tapu_full', deed: { label: 'طابو صرف', mult: 1.0 } };
+
+      // 1) Valuation vs Asking (deed-adjusted fair value) — 20 pts
+      let pVal = 0;
+      const adjFair = r.fairVal > 0 ? r.fairVal * m.deed.mult : 0;
+      const adjDiffPct = (adjFair > 0 && r.ask > 0) ? ((r.ask - adjFair) / adjFair) * 100 : null;
+      if (adjDiffPct !== null) {
+        if (adjDiffPct <= -5) pVal = 20;
+        else if (adjDiffPct <= 5) pVal = 15;
+        else if (adjDiffPct <= 15) pVal = 8;
+        else pVal = 2;
+      }
+
+      // 2) Comps Statistical Quality (n & CV%) — 10 pts
+      let pComps = 0;
+      if (r.compStats) {
+        if (r.compStats.n >= 3 && r.compStats.cv <= 15) pComps = 10;
+        else if (r.compStats.n >= 3 && r.compStats.cv <= 25) pComps = 7;
+        else if (r.compStats.n >= 2 && r.compStats.cv <= 20) pComps = 6;
+        else pComps = 3;
+      }
+
+      // 3) Cash Flow & DSCR — 15 pts
+      let pDscr = 0;
+      if (r.noi > 0) {
+        if (r.loan === 0 && r.annualCF > 0) pDscr = 15;
+        else if (r.dscr >= 1.25 && r.annualCF >= 0) pDscr = 15;
+        else if (r.dscr >= 1.0) pDscr = 8;
+      }
+
+      // 4) Investment Return (NPV / IRR 5Y) — 15 pts
+      let pIrr = 0;
+      if (r.p5) {
+        if (r.p5.npv > 0 && r.p5.irr !== null && r.p5.irr >= r.discRate) pIrr = 15;
+        else if (r.coc >= 5) pIrr = 8;
+      }
+
+      // 5) Break-Even Occupancy — 10 pts
+      let pBE = 0;
+      if (r.breakEven !== null) {
+        if (r.breakEven <= 75) pBE = 10;
+        else if (r.breakEven <= 85) pBE = 7;
+        else if (r.breakEven <= 95) pBE = 4;
+      }
+
+      // 6) Stress Test Survival & Monte Carlo Risk — 10 pts
+      let pRisk = 0;
+      const stressLightOk = r.stress && r.stress[1] ? r.stress[1].sCF >= 0 : false;
+      const mcOk = r.mc ? r.mc.lossProb <= 15 : false;
+      const mcMid = r.mc ? r.mc.lossProb <= 30 : false;
+      if (stressLightOk) pRisk += 5;
+      if (mcOk) pRisk += 5;
+      else if (mcMid) pRisk += 3;
+
+      // 7) Title Deed Legal Strength — 10 pts
+      let pDeed = 10;
+      if (m.deedKey === 'pending') pDeed = 6;
+      else if (m.deedKey === 'mushaa') pDeed = 4;
+      else if (m.deedKey === 'agri') pDeed = 1;
+
+      // 8) Due Diligence Checklist — 10 pts
+      const pDD = Math.round((r.riskRaw / 100) * 10);
+
+      const total = Math.min(100, pVal + pComps + pDscr + pIrr + pBE + pRisk + pDeed + pDD);
+      const factors = [
+        { k: 'السعر', v: pVal, max: 20 },
+        { k: 'المقارنات', v: pComps, max: 10 },
+        { k: 'DSCR', v: pDscr, max: 15 },
+        { k: 'NPV/IRR', v: pIrr, max: 15 },
+        { k: 'التعادل', v: pBE, max: 10 },
+        { k: 'المخاطر', v: pRisk, max: 10 },
+        { k: 'السند', v: pDeed, max: 10 },
+        { k: 'الفحص', v: pDD, max: 10 }
+      ];
+      return { r, m, adjFair, adjDiffPct, total, factors };
+    }
+
+    function fmtAxisShort(v) {
+      const a = Math.abs(v);
+      const s = v < 0 ? '-' : '';
+      if (a >= 1e9) return s + (a / 1e9).toFixed(1) + 'B';
+      if (a >= 1e6) return s + (a / 1e6).toFixed(0) + 'M';
+      if (a >= 1e3) return s + (a / 1e3).toFixed(0) + 'k';
+      return s + Math.round(a);
+    }
+
+    renderBuySellCharts = function() {
+      const card = $('buySellCard');
+      const gBox = $('buySellGauge');
+      const dBox = $('buySellDual');
+      const bBox = $('gaugeBreakdown');
+      const cBox = $('equityLineChart');
+      if (!card || !gBox || !dBox || !cBox) return;
+
+      const ms = computeMasterScore();
+      const r = ms.r;
+      if (r.price <= 0 && r.vals.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+
+      const score = ms.total;
+      let buyerAction = 'تفاوض / احتفاظ', sellerAction = 'احتفاظ بالتأجير', color = '#fbbf24', zone = 'hold';
+      if (score >= 70) { buyerAction = 'شراء قوي ✓'; sellerAction = 'احتفاظ (أصل مدرّ ومربح)'; color = '#34d399'; zone = 'buy'; }
+      else if (score < 45) { buyerAction = 'تجنّب الشراء ⛔'; sellerAction = 'بيع (السعر مرتفع أو العائد ضعيف)'; color = '#fb7185'; zone = 'sell'; }
+      if (ms.adjDiffPct !== null && ms.adjDiffPct > 12) sellerAction = `بيع مناسب (+${ms.adjDiffPct.toFixed(0)}% فوق العادل)`;
+      else if (ms.adjDiffPct !== null && ms.adjDiffPct < -8) buyerAction = `فرصة شراء (−${Math.abs(ms.adjDiffPct).toFixed(0)}% تحت العادل)`;
+
+      const angleDeg = 180 - (score / 100) * 180;
+      const rad = (angleDeg * Math.PI) / 180;
+      const cx = 130, cy = 96, radLen = 62;
+      const nx = (cx + radLen * Math.cos(rad)).toFixed(1);
+      const ny = (cy - radLen * Math.sin(rad)).toFixed(1);
+
+      gBox.innerHTML = `
+        <svg viewBox="0 0 260 114" dir="ltr" class="w-full max-w-[260px] mx-auto block">
+          <path d="M 48 96 A 82 82 0 0 1 115 15" fill="none" stroke="#fb7185" stroke-width="14" stroke-linecap="round" opacity="0.88" />
+          <path d="M 118 14 A 82 82 0 0 1 178 29" fill="none" stroke="#fbbf24" stroke-width="14" opacity="0.88" />
+          <path d="M 181 31 A 82 82 0 0 1 212 96" fill="none" stroke="#34d399" stroke-width="14" stroke-linecap="round" opacity="0.88" />
+          <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" />
+          <circle cx="${cx}" cy="${cy}" r="6" fill="${color}" stroke="#0f172a" stroke-width="2" />
+          <text x="34" y="110" text-anchor="middle" fill="#fb7185" font-size="9" font-weight="bold">بيع / تجنّب</text>
+          <text x="130" y="110" text-anchor="middle" fill="${color}" font-size="13" font-weight="bold">${score}/100</text>
+          <text x="226" y="110" text-anchor="middle" fill="#34d399" font-size="9" font-weight="bold">شراء قوي</text>
+        </svg>`;
+
+      dBox.innerHTML = `
+        <div class="rounded-lg p-1.5 border ${zone === 'buy' ? 'border-emerald-400/40 bg-emerald-500/10' : (zone === 'sell' ? 'border-rose-400/40 bg-rose-500/10' : 'border-amber-400/40 bg-amber-500/10')}">
+          <p class="text-[8px] text-slate-400">للمشتري</p>
+          <p class="font-extrabold" style="color:${color}">${buyerAction}</p>
+        </div>
+        <div class="rounded-lg p-1.5 border border-slate-700 bg-slate-900/80">
+          <p class="text-[8px] text-slate-400">للمالك</p>
+          <p class="font-extrabold text-white">${sellerAction}</p>
+        </div>`;
+
+      if (bBox) {
+        bBox.innerHTML = ms.factors.map(f => {
+          const ratio = f.v / f.max;
+          const cls = ratio >= 0.75 ? 'border-emerald-500/35 text-emerald-300' : (ratio >= 0.4 ? 'border-amber-500/35 text-amber-300' : 'border-rose-500/35 text-rose-300');
+          return `<div class="rounded-lg py-1 px-0.5 bg-slate-900/75 border ${cls}">
+            <p class="text-[7px] text-slate-400 truncate">${f.k}</p>
+            <p class="font-extrabold mono">${f.v}/${f.max}</p>
+          </div>`;
+        }).join('');
+      }
+
+      // RTL-safe 10-Year Equity Line Chart with proper left/right padding & short M/B/k labels
+      const appPct = (Number($('invAppPct').value) || 0) / 100;
+      const pts = [];
+      let cumCF = 0;
+      pts.push({ y: 0, fv: r.price, loan: r.loan, net: r.price - r.loan });
+      r.amort.forEach(a => {
+        cumCF += a.yCF;
+        const fv = r.price * Math.pow(1 + appPct, a.y);
+        pts.push({ y: a.y, fv, loan: a.endBal, net: (fv - a.endBal) + cumCF });
+      });
+      const allVals = pts.flatMap(p => [p.fv, p.loan, p.net]);
+      const minV = Math.min(0, ...allVals);
+      const maxV = Math.max(1, ...allVals);
+      const span = Math.max(1, maxV - minV);
+      const px = (y) => 46 + (y / 10) * 234;
+      const py = (v) => 108 - ((v - minV) / span) * 86;
+      const poly = (key) => pts.map(p => `${px(p.y).toFixed(1)},${py(p[key]).toFixed(1)}`).join(' ');
+      const yZero = py(0).toFixed(1);
+
+      cBox.innerHTML = `
+        <svg viewBox="0 0 306 134" dir="ltr" class="w-full h-32">
+          <line x1="46" y1="22" x2="280" y2="22" stroke="#1e293b" stroke-width="1" />
+          <line x1="46" y1="65" x2="280" y2="65" stroke="#1e293b" stroke-width="1" />
+          <line x1="46" y1="${yZero}" x2="280" y2="${yZero}" stroke="#475569" stroke-width="1" />
+          <polyline fill="none" stroke="#34d399" stroke-width="2.1" points="${poly('fv')}" />
+          <polyline fill="none" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="4 3" points="${poly('loan')}" />
+          <polyline fill="none" stroke="#22d3ee" stroke-width="2.4" points="${poly('net')}" />
+          <circle cx="${px(10).toFixed(1)}" cy="${py(pts[10].net).toFixed(1)}" r="3.5" fill="#22d3ee" />
+          <text x="41" y="25" text-anchor="end" fill="#94a3b8" font-size="8">${fmtAxisShort(maxV)}</text>
+          <text x="41" y="68" text-anchor="end" fill="#94a3b8" font-size="8">${fmtAxisShort((maxV + minV) / 2)}</text>
+          <text x="41" y="111" text-anchor="end" fill="#94a3b8" font-size="8">${fmtAxisShort(minV)}</text>
+          <text x="46" y="126" text-anchor="middle" fill="#94a3b8" font-size="8">0</text>
+          <text x="163" y="126" text-anchor="middle" fill="#94a3b8" font-size="8">5Y</text>
+          <text x="280" y="126" text-anchor="middle" fill="#94a3b8" font-size="8">10Y</text>
+        </svg>
+        <div class="flex items-center justify-center gap-3 text-[8px] pt-0.5">
+          <span class="flex items-center gap-1 text-emerald-300"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span>قيمة العقار</span>
+          <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>صافي الملكية+التدفق</span>
+          <span class="flex items-center gap-1 text-rose-300"><span class="w-2.5 h-0.5 bg-rose-400 inline-block"></span>رصيد القرض</span>
+        </div>`;
+    };
+
+    renderBuySellCharts();
 </script>
 </body>
 </html>
