@@ -2049,10 +2049,19 @@
       if (el) el.textContent = formatTimer(engTimerSecs);
     }
 
+    let _engAudioEl = null;
+
     function stopEngSpeech() {
       engPlayingAll = false;
       engPlayQueue = [];
       try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      try {
+        if (_engAudioEl) {
+          _engAudioEl.pause();
+          _engAudioEl.currentTime = 0;
+          _engAudioEl = null;
+        }
+      } catch (_) {}
     }
 
     function pickUSVoice() {
@@ -2067,26 +2076,53 @@
       } catch (_) { return null; }
     }
 
-    function speakEnUS(text, rateOverride, onEnd, pitchOverride) {
-      if (!window.speechSynthesis) {
-        showToast('محرك الصوت غير مدعوم في هذا المتصفح', true);
-        if (onEnd) onEnd();
-        return;
-      }
+    function playTTSAudioFallback(text, rate, onEnd) {
       try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-US';
-        u.rate = rateOverride || engRate || 1.0;
-        u.pitch = pitchOverride || 1.0;
-        const v = pickUSVoice();
-        if (v) u.voice = v;
-        u.onend = () => { if (onEnd) onEnd(); };
-        u.onerror = () => { if (onEnd) onEnd(); };
-        window.speechSynthesis.speak(u);
+        if (_engAudioEl) { _engAudioEl.pause(); _engAudioEl = null; }
+        const q = encodeURIComponent((text || '').slice(0, 190));
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en-US&client=tw-ob&q=${q}`;
+        const a = new Audio(url);
+        a.playbackRate = Math.max(0.6, Math.min(1.5, rate || 1.0));
+        _engAudioEl = a;
+        a.onended = () => { _engAudioEl = null; if (onEnd) onEnd(); };
+        a.onerror = () => {
+          _engAudioEl = null;
+          showToast('تعذّر تشغيل الصوت — تأكد من الاتصال بالإنترنت أو افتح النسخة في Chrome', true);
+          if (onEnd) onEnd();
+        };
+        const p = a.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            _engAudioEl = null;
+            showToast('اضغط مرة أخرى لتشغيل الصوت (تحقق من الإنترنت)', true);
+            if (onEnd) onEnd();
+          });
+        }
       } catch (_) {
+        showToast('تعذّر تشغيل الصوت في هذا الجهاز', true);
         if (onEnd) onEnd();
       }
+    }
+
+    function speakEnUS(text, rateOverride, onEnd, pitchOverride) {
+      const rate = rateOverride || engRate || 1.0;
+      if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = rate;
+          u.pitch = pitchOverride || 1.0;
+          const v = pickUSVoice();
+          if (v) u.voice = v;
+          u.onend = () => { if (onEnd) onEnd(); };
+          u.onerror = () => { playTTSAudioFallback(text, rate, onEnd); };
+          window.speechSynthesis.speak(u);
+          return;
+        } catch (_) {}
+      }
+      // Android WebView fallback: plays real American English audio stream
+      playTTSAudioFallback(text, rate, onEnd);
     }
 
     function playEngQueue() {
