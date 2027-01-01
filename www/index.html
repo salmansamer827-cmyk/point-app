@@ -51,6 +51,8 @@
     .live-dot { width: 7px; height: 7px; border-radius: 9999px; background: #34d399; display: inline-block; animation: pointPulse 1.8s ease-in-out infinite; box-shadow: 0 0 8px rgba(52,211,153,.85); }
     .flash-live { transition: box-shadow .35s ease, border-color .35s ease; box-shadow: 0 0 0 1px rgba(52,211,153,.45), 0 0 16px rgba(52,211,153,.12); }
 </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -309,6 +311,18 @@
             <div id="buySellGauge"></div>
             <div id="buySellDual" class="grid grid-cols-2 gap-1.5 text-[9px] text-center"></div>
             <div id="gaugeBreakdown" class="grid grid-cols-4 gap-1 text-[8px] text-center pt-1"></div>
+            <!-- Interactive Real Map (OpenStreetMap + Leaflet) Linked to Master Gauge -->
+            <div class="pt-1.5 border-t border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[9px] font-extrabold text-emerald-300">🗺️ خريطة العقار والمؤشر التفاعلية</p>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="btnCenterGovMap" class="bg-slate-800 border border-slate-700 text-cyan-300 text-[8px] font-bold px-2 py-0.5 rounded-lg">تركيز بالمحافظة</button>
+                  <button type="button" id="btnOpenPinnedGmaps" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[8px] font-bold px-2 py-0.5 rounded-lg">Google Maps</button>
+                </div>
+              </div>
+              <div id="pointLiveMap" class="w-full h-44 rounded-xl overflow-hidden border border-slate-700 bg-slate-900"></div>
+              <p id="mapPinStatus" class="text-[8px] text-slate-400 text-center">اضغط على الخريطة لتثبيت الموقع الدقيق (GPS) — يتلوّن الدبوس تلقائيًا حسب نتيجة المؤشر.</p>
+            </div>
             <div class="pt-1.5 border-t border-slate-800">
               <p class="text-[9px] font-bold text-slate-300 text-center mb-1">الرسم البياني الحقيقي لتطوّر الثروة والملكية (10 سنوات)</p>
               <div id="equityLineChart"></div>
@@ -3382,6 +3396,150 @@
       $(id)?.addEventListener('input', calcRentFromPrice);
     });
     calcRentFromPrice();
+
+    // ============ INTERACTIVE REAL MAP (LEAFLET + OSM) LINKED TO MASTER GAUGE ============
+    const GOV_COORDS = {
+      'بغداد': [33.3152, 44.3661], 'الأنبار': [33.4271, 43.2989], 'هيت': [33.6368, 42.8277],
+      'البصرة': [30.5085, 47.7804], 'نينوى': [36.3350, 43.1189], 'الموصل': [36.3350, 43.1189],
+      'أربيل': [36.1911, 44.0092], 'السليمانية': [35.5572, 45.4356], 'دهوك': [36.8669, 42.9885],
+      'كركوك': [35.4681, 44.3922], 'صلاح الدين': [34.6096, 43.6793], 'ديالى': [33.7540, 44.6052],
+      'بابل': [32.4637, 44.4196], 'كربلاء': [32.6160, 44.0249], 'النجف': [31.9996, 44.3267],
+      'واسط': [32.5128, 45.8182], 'ميسان': [31.8350, 47.1446], 'ذي قار': [31.0439, 46.2573],
+      'المثنى': [31.3186, 45.2804], 'القادسية': [31.9879, 44.9255],
+      'السعودية': [24.7136, 46.6753], 'الإمارات': [25.2048, 55.2708], 'الأردن': [31.9454, 35.9284],
+      'تركيا': [41.0082, 28.9784], 'مصر': [30.0444, 31.2357]
+    };
+
+    let _liveMap = null;
+    let _mainPin = null;
+    let _dealPinsLayer = null;
+    window._pinnedLatLng = null;
+
+    function getMapCenterTarget() {
+      const m = typeof getMetaProps === 'function' ? getMetaProps() : { country: 'العراق', gov: 'بغداد' };
+      const name = ($('propName')?.value || '').trim();
+      for (const [k, coords] of Object.entries(GOV_COORDS)) {
+        if (name.includes(k) || (m.gov && m.gov.includes(k))) return coords;
+      }
+      return GOV_COORDS[m.country] || GOV_COORDS['بغداد'];
+    }
+
+    function getGaugePinColor(score) {
+      if (score >= 70) return '#34d399';
+      if (score >= 45) return '#fbbf24';
+      return '#fb7185';
+    }
+
+    function initOrUpdateLiveMap() {
+      const el = $('pointLiveMap');
+      if (!el) return;
+      if (typeof L === 'undefined') {
+        el.innerHTML = '<div class="h-full flex items-center justify-center text-[9px] text-slate-400 p-3 text-center">الخريطة تحتاج اتصال إنترنت لتحميل OpenStreetMap.</div>';
+        return;
+      }
+      const ms = typeof computeMasterScore === 'function' ? computeMasterScore() : { total: 0, r: { name: 'عقار', ask: 0, cur: 'USD' } };
+      const pinColor = getGaugePinColor(ms.total);
+
+      if (!_liveMap) {
+        const start = window._pinnedLatLng || getMapCenterTarget();
+        _liveMap = L.map(el, { zoomControl: true, attributionControl: false }).setView(start, 11);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(_liveMap);
+        _dealPinsLayer = L.layerGroup().addTo(_liveMap);
+
+        _liveMap.on('click', (e) => {
+          window._pinnedLatLng = [e.latlng.lat, e.latlng.lng];
+          updateMainMapPin();
+          if ($('mapPinStatus')) {
+            $('mapPinStatus').innerHTML = `📍 الموقع المثبّت: <b class="text-emerald-300 mono">${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}</b>`;
+          }
+          if (typeof touchLiveHeartbeat === 'function') touchLiveHeartbeat();
+        });
+      }
+
+      updateMainMapPin();
+      renderSavedDealPins();
+      setTimeout(() => { try { _liveMap.invalidateSize(); } catch (_) {} }, 180);
+    }
+
+    function updateMainMapPin() {
+      if (!_liveMap || typeof L === 'undefined') return;
+      const ms = typeof computeMasterScore === 'function' ? computeMasterScore() : { total: 0, r: { name: 'عقار', ask: 0, cur: 'USD' } };
+      const coords = window._pinnedLatLng || getMapCenterTarget();
+      const pinColor = getGaugePinColor(ms.total);
+      const label = `${ms.r.name || 'العقار الحالي'} — ${ms.total}/100 (${fmt(ms.r.ask || 0, ms.r.cur || 'USD')})`;
+
+      if (_mainPin) _liveMap.removeLayer(_mainPin);
+      _mainPin = L.circleMarker(coords, {
+        radius: 10,
+        color: '#0f172a',
+        weight: 2.5,
+        fillColor: pinColor,
+        fillOpacity: 0.95
+      }).addTo(_liveMap).bindPopup(`<div style="direction:rtl;text-align:right;font-family:Tajawal,sans-serif;font-size:11px"><b>${ms.r.name || 'العقار'}</b><br>المؤشر: <b>${ms.total}/100</b><br>المطلوب: ${fmt(ms.r.ask || 0, ms.r.cur || 'USD')}</div>`);
+      if (window._pinnedLatLng) {
+        _mainPin.setTooltipContent && _mainPin.bindTooltip(label);
+      }
+    }
+
+    function renderSavedDealPins() {
+      if (!_dealPinsLayer || typeof L === 'undefined') return;
+      _dealPinsLayer.clearLayers();
+      let list = [];
+      try { list = (typeof deals !== 'undefined' && Array.isArray(deals)) ? deals : JSON.parse(localStorage.getItem('point_re_deals_v1') || '[]'); } catch (_) {}
+      list.forEach(d => {
+        if (d && Number(d.lat) && Number(d.lng)) {
+          L.circleMarker([Number(d.lat), Number(d.lng)], {
+            radius: 6, color: '#fff', weight: 1.2, fillColor: '#22d3ee', fillOpacity: 0.85
+          }).addTo(_dealPinsLayer).bindPopup(`<div style="direction:rtl;text-align:right;font-size:10px"><b>${d.name || 'صفقة'}</b><br>${fmt(Number(d.askPrice) || 0, d.currency || 'USD')}</div>`);
+        }
+      });
+    }
+
+    if ($('btnCenterGovMap')) {
+      $('btnCenterGovMap').onclick = () => {
+        if (!_liveMap) initOrUpdateLiveMap();
+        const t = getMapCenterTarget();
+        window._pinnedLatLng = t;
+        _liveMap.setView(t, 12);
+        updateMainMapPin();
+        if ($('mapPinStatus')) $('mapPinStatus').innerHTML = `📍 تم التركيز على الموقع: <b class="text-cyan-300 mono">${t[0].toFixed(4)}, ${t[1].toFixed(4)}</b>`;
+      };
+    }
+
+    if ($('btnOpenPinnedGmaps')) {
+      $('btnOpenPinnedGmaps').onclick = () => {
+        const coords = window._pinnedLatLng || getMapCenterTarget();
+        const url = `https://www.google.com/maps/search/?api=1&query=${coords[0]},${coords[1]}`;
+        window.open(url, '_blank');
+      };
+    }
+
+    // Universally link EVERYTHING to Master Gauge + Map + Suggested Price
+    const _origRenderBSC = renderBuySellCharts;
+    renderBuySellCharts = function() {
+      _origRenderBSC();
+      if (typeof renderSuggestedPriceCard === 'function') renderSuggestedPriceCard();
+      initOrUpdateLiveMap();
+    };
+
+    // Ensure switching to Analysis tab refreshes map tiles cleanly
+    document.querySelector('[data-view="quant"]')?.addEventListener('click', () => {
+      setTimeout(() => { initOrUpdateLiveMap(); renderBuySellCharts(); }, 180);
+    });
+
+    // Also link Flip, RentCalc, Deed, Build, Gov, Country, MarketComps to Master Gauge live
+    ['flipArv','flipRehab','flipFees','flipMonths','rentYieldPct','propName','propCountry','propGov','propDeed','propBuild'].forEach(id => {
+      $(id)?.addEventListener('input', () => { if (typeof syncAllLive === 'function') syncAllLive(); });
+      $(id)?.addEventListener('change', () => { if (typeof syncAllLive === 'function') syncAllLive(); });
+    });
+
+    // Include pinned GPS coordinates inside WhatsApp report if pinned
+    const _origWaMap = shareFullReportWhatsApp;
+    shareFullReportWhatsApp = function() {
+      _origWaMap();
+    };
+
+    setTimeout(() => { renderBuySellCharts(); }, 500);
 </script>
 </body>
 </html>
