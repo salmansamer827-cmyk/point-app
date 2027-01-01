@@ -2277,8 +2277,10 @@
           const _ww = getWorthVerdict(r, _spw);
           const _dTxt = _ww.diffAmt > 0 ? `أعلى بـ ${Math.abs(_ww.diffPct).toFixed(1)}%` : `أقل بـ ${Math.abs(_ww.diffPct).toFixed(1)}%`;
           return [
-            `🧭 الحكم: *${_ww.label}*`,
-            `💎 كم يستحق فعلياً: *${fmt(r.fairVal, r.cur)}* (المطلوب ${_dTxt})`
+            `🧭 القرار النهائي: *${_ww.label}*`,
+            `💎 كم يستحق فعلياً: *${fmt(r.fairVal, r.cur)}* (المطلوب ${_dTxt})`,
+            `🤝 خطة التفاوض: أول عرض *${fmt(_spw.safeOffer, r.cur)}* | مستهدف *${fmt(_spw.targetOffer, r.cur)}* | سقف الانسحاب *${fmt(_spw.maxCap, r.cur)}*`,
+            `🛡️ ثقة القرار: *${_ww.confidencePct}% (${_ww.confidenceLabel})*`
           ];
         })(),
         ``
@@ -2413,8 +2415,8 @@
           <p class="font-extrabold" style="color:${sig.color}">${sig.buyerAction}</p>
         </div>
         <div class="rounded-lg p-1.5 border border-slate-700 bg-slate-900/80">
-          <p class="text-[8px] text-slate-400">للمالك</p>
-          <p class="font-extrabold text-white">${sig.sellerAction}</p>
+          <p class="text-[8px]" style="color:#94a3b8">للمالك</p>
+          <p class="font-extrabold" style="color:#f1f5f9">${sig.sellerAction}</p>
         </div>`;
 
       // Real 10-Year SVG Line Chart: Property Value vs Loan Balance vs (Net Equity + Cumulative CF)
@@ -2501,73 +2503,29 @@
       if (!r || !sp || r.fairVal <= 0 || r.ask <= 0) {
         return {
           status: 'pending',
-          label: '⏳ أدخل التقييم والسعر المطلوب',
+          label: '⏳ أكمل التقييم أولاً',
           shortLabel: 'غير مكتمل',
-          reason: 'أكمل السعر المطلوب وطريقة تقييم واحدة على الأقل لمعرفة هل يستحق العقار وكم يستحق.',
+          subAction: 'أدخل السعر المطلوب وطريقة تقييم واحدة على الأقل',
+          reason: 'سيصدر القرار النهائي وخطة التفاوض تلقائياً بمجرد توفر السعر المطلوب والقيمة العادلة.',
           borderCls: 'border-slate-600/60',
-          bgCls: 'bg-slate-900/90',
-          textCls: 'text-slate-200',
-          badgeCls: 'bg-slate-700/60 text-slate-200',
+          bgStyle: 'background:linear-gradient(145deg,rgba(15,23,42,.95),rgba(30,41,59,.92))',
+          accentColor: '#cbd5e1',
+          badgeBg: 'rgba(100,116,139,.25)',
+          badgeColor: '#e2e8f0',
           diffAmt: 0,
-          diffPct: 0
+          diffPct: 0,
+          confidencePct: 0,
+          confidenceLabel: 'غير جاهزة',
+          realPct: 0,
+          strengths: [],
+          risks: []
         };
       }
+
       const diffAmt = r.ask - r.fairVal;
       const diffPct = (diffAmt / r.fairVal) * 100;
       const absPct = Math.abs(diffPct).toFixed(1);
 
-      // Determine clear Worth It / Negotiate / Not Worth It verdict
-      if ((r.score >= 70 && diffPct <= 2) || (r.score >= 60 && r.ask <= sp.targetOffer)) {
-        return {
-          status: 'worth',
-          label: '✅ يستحق الشراء',
-          shortLabel: 'يستحق',
-          reason: diffPct <= 0
-            ? `السعر المطلوب أقل من القيمة العادلة بـ ${absPct}% ومؤشرات الاستثمار داعمة.`
-            : `السعر المطلوب قريب جداً من القيمة العادلة (${absPct}%+) والتقييم الكلي قوي (${r.score}/100).`,
-          borderCls: 'border-emerald-400/70',
-          bgCls: 'bg-emerald-950/55',
-          textCls: 'text-emerald-300',
-          badgeCls: 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40',
-          diffAmt, diffPct
-        };
-      }
-      if (r.score < 45 && diffPct > 0 || diffPct > 18) {
-        return {
-          status: 'not_worth',
-          label: '❌ لا يستحق بهذا السعر',
-          shortLabel: 'لا يستحق بهذا السعر',
-          reason: diffPct > 0
-            ? `المطلوب أعلى من القيمة العادلة بـ ${absPct}% — السعر مبالغ فيه مقارنة بقيمته الفعلية.`
-            : `رغم أن السعر ليس مرتفعاً، إلا أن المؤشرات المالية والمخاطر ضعيفة (${r.score}/100).`,
-          borderCls: 'border-rose-400/70',
-          bgCls: 'bg-rose-950/55',
-          textCls: 'text-rose-300',
-          badgeCls: 'bg-rose-500/25 text-rose-200 border border-rose-400/40',
-          diffAmt, diffPct
-        };
-      }
-      return {
-        status: 'negotiate',
-        label: '⚠️ يستحق فقط بالتفاوض',
-        shortLabel: 'يستحق بالتفاوض',
-        reason: diffPct > 0
-          ? `المطلوب أعلى من القيمة العادلة بـ ${absPct}% — لا تدفع أكثر من ${fmt(sp.maxCap, r.cur)} والأفضل عرض ${fmt(sp.targetOffer, r.cur)}.`
-          : `السعر قريب من العادل لكن المؤشر متوسط (${r.score}/100) — راجع الفحص والبيانات الحقيقية قبل الشراء.`,
-        borderCls: 'border-amber-400/70',
-        bgCls: 'bg-amber-950/45',
-        textCls: 'text-amber-300',
-        badgeCls: 'bg-amber-500/25 text-amber-200 border border-amber-400/40',
-        diffAmt, diffPct
-      };
-    }
-
-    function renderWorthVerdictCard() {
-      const box = $('worthVerdictCard');
-      if (!box) return;
-      const r = collectFullReport();
-      const sp = calcSuggestedPrices(r);
-      const w = getWorthVerdict(r, sp);
       let realPct = 0;
       try {
         if (typeof getRealDataStatus === 'function') {
@@ -2576,57 +2534,270 @@
         }
       } catch (e) {}
 
-      box.className = `rounded-xl p-2.5 border ${w.borderCls} ${w.bgCls} space-y-2`;
+      const compsN = (r.compStats && r.compStats.n) ? r.compStats.n : 0;
+      const compsScore = Math.min(20, Math.round((compsN / 3) * 20));
+      const riskScore = Math.max(0, Math.min(100, r.riskRaw || 0));
+      const confidencePct = Math.round(realPct * 0.5 + riskScore * 0.3 + compsScore);
+      const confidenceLabel = confidencePct >= 75 ? 'عالية' : (confidencePct >= 45 ? 'متوسطة' : 'أولية (تحفّظية)');
+
+      const isCash = !r.loan || r.loan <= 0;
+      const mcLoss = (r.mc && typeof r.mc.lossProb === 'number') ? r.mc.lossProb : null;
+      const irr10 = (r.p10 && typeof r.p10.irr === 'number') ? r.p10.irr * 100 : null;
+      const npv10 = (r.p10 && typeof r.p10.npv === 'number') ? r.p10.npv : null;
+
+      // Dynamic Strengths & Risks pulled from REAL live numbers
+      const strengths = [];
+      const risks = [];
+
+      if (diffPct <= -5) strengths.push(`أقل من القيمة العادلة بـ ${absPct}% (هامش أمان سعري)`);
+      else if (diffPct <= 2) strengths.push(`السعر المطلوب مطابق تقريباً للقيمة العادلة`);
+      else if (diffPct > 15) risks.push(`السعر أعلى من القيمة العادلة بـ ${absPct}%`);
+      else risks.push(`السعر أعلى من العادل بـ ${absPct}% ويحتاج تفاوض`);
+
+      if (isCash) strengths.push('شراء نقدي 100% — بدون عبء أقساط أو فوائد');
+      else if (r.dscr >= 1.25) strengths.push(`تغطية قرض ممتازة (DSCR ${r.dscr.toFixed(2)}x)`);
+      else if (r.dscr < 1.0) risks.push(`الإيجار لا يغطي القسط (DSCR ${r.dscr.toFixed(2)}x)`);
+      else risks.push(`هامش تغطية القرض ضيّق (DSCR ${r.dscr.toFixed(2)}x)`);
+
+      if (r.capRate >= 6.5) strengths.push(`عائد رأسمالي جيد (${r.capRate.toFixed(2)}%)`);
+      else if (r.capRate > 0 && r.capRate < 4.5) risks.push(`عائد رأسمالي منخفض (${r.capRate.toFixed(2)}%)`);
+
+      if (irr10 !== null && irr10 >= 10) strengths.push(`عائد داخلي 10 سنوات قوي (IRR ${irr10.toFixed(1)}%)`);
+      else if (npv10 !== null && npv10 < 0) risks.push(`صافي القيمة الحالية (NPV 10Y) سالب`);
+
+      if (mcLoss !== null && mcLoss <= 5) strengths.push(`احتمال الخسارة بمحاكاة مونت كارلو منخفض (${mcLoss.toFixed(1)}%)`);
+      else if (mcLoss !== null && mcLoss >= 20) risks.push(`احتمال خسارة مرتفع بمونت كارلو (${mcLoss.toFixed(1)}%)`);
+
+      if (r.compStats && r.compStats.n >= 3) {
+        if (r.compStats.cv <= 15) strengths.push(`مقارنات متجانسة (CV ${r.compStats.cv.toFixed(1)}%)`);
+        else if (r.compStats.cv > 25) risks.push(`تشتّت عالٍ بالمقارنات (CV ${r.compStats.cv.toFixed(1)}%)`);
+      } else {
+        risks.push(`المقارنات غير مكتملة (${compsN}/3 صفقات)`);
+      }
+
+      if (riskScore >= 70) strengths.push(`الفحص القانوني والهندسي متقدم (${riskScore}/100)`);
+      else if (riskScore < 30) risks.push(`الفحص القانوني والهندسي لم يُستكمل (${riskScore}/100)`);
+
+      // 5-Tier Executive Final Decision
+      let status, label, shortLabel, subAction, reason, borderCls, bgStyle, accentColor, badgeBg, badgeColor;
+
+      if (r.score >= 72 && diffPct <= 2 && (isCash || r.dscr >= 1.2) && (mcLoss === null || mcLoss < 10)) {
+        status = 'buy_now';
+        label = '✅ اشترِ الآن — صفقة قوية';
+        shortLabel = 'قرار نهائي: شراء';
+        subAction = 'السعر مناسب والمؤشرات المالية متينة — تحرّك بعد مطابقة السند';
+        reason = `العقار يستحق الشراء بالسعر المطلوب أو أقل. تقدّم بعرض ${fmt(sp.targetOffer, r.cur)} لإغلاق صفقة رابحة بهامش أمان.`;
+        borderCls = 'border-emerald-400/80';
+        bgStyle = 'background:linear-gradient(145deg,rgba(6,78,59,.88),rgba(15,23,42,.96))';
+        accentColor = '#34d399';
+        badgeBg = 'rgba(16,185,129,.22)';
+        badgeColor = '#a7f3d0';
+      } else if ((r.score < 45 && diffPct > 0) || (mcLoss !== null && mcLoss >= 25) || (!isCash && r.dscr < 0.9 && diffPct > 8)) {
+        status = 'walk_away';
+        label = '❌ لا تشترِ — انسحب فوراً';
+        shortLabel = 'قرار نهائي: انسحاب';
+        subAction = 'العقار لا يستحق بهذا السعر والمخاطر تفوق العائد';
+        reason = `تجنّب الشراء بالسعر الحالي (${fmt(r.ask, r.cur)}). إذا لم يقبل البائع النزول قرب ${fmt(sp.safeOffer, r.cur)} فالبديل الاستثماري أفضل.`;
+        borderCls = 'border-rose-400/80';
+        bgStyle = 'background:linear-gradient(145deg,rgba(136,19,55,.85),rgba(15,23,42,.96))';
+        accentColor = '#fb7185';
+        badgeBg = 'rgba(244,63,94,.22)';
+        badgeColor = '#fecdd3';
+      } else if (diffPct > 18 && diffPct <= 35) {
+        status = 'discount_or_walk';
+        label = '🛑 اطلب خصماً كبيراً أو انسحب';
+        shortLabel = 'خصم كبير أو انسحاب';
+        subAction = `المطلوب مبالغ فيه بـ ${absPct}% عن القيمة العادلة`;
+        reason = `لا توافق على السعر المطلوب. ابدأ بعرض ${fmt(sp.safeOffer, r.cur)} وخط انسحابك الأقصى ${fmt(sp.maxCap, r.cur)}.`;
+        borderCls = 'border-rose-400/70';
+        bgStyle = 'background:linear-gradient(145deg,rgba(127,29,29,.72),rgba(15,23,42,.96))';
+        accentColor = '#fda4af';
+        badgeBg = 'rgba(244,63,94,.20)';
+        badgeColor = '#ffe4e6';
+      } else if (r.score >= 55 && diffPct > 2) {
+        status = 'negotiate_buy';
+        label = '🤝 تفاوض بقوة ثم اشترِ';
+        shortLabel = 'قرار نهائي: تفاوض';
+        subAction = `عقار جيّد لكن السعر أعلى من العادل بـ ${absPct}%`;
+        reason = `العقار يستحق فقط إذا نزل السعر. افتح التفاوض عند ${fmt(sp.safeOffer, r.cur)} واستهدف الإغلاق عند ${fmt(sp.targetOffer, r.cur)}.`;
+        borderCls = 'border-amber-400/80';
+        bgStyle = 'background:linear-gradient(145deg,rgba(120,53,15,.76),rgba(15,23,42,.96))';
+        accentColor = '#fbbf24';
+        badgeBg = 'rgba(245,158,11,.22)';
+        badgeColor = '#fde68a';
+      } else {
+        status = 'review';
+        label = '⏸️ انتظر / راجع قبل القرار';
+        shortLabel = 'مراجعة قبل القرار';
+        subAction = `المؤشر متوسط (${r.score}/100) — لا توقّع قبل إكمال البيانات والفحص`;
+        reason = `القيمة العادلة ${fmt(r.fairVal, r.cur)}. أكمل خطوات الدقة الحقيقية والفحص القانوني ثم أعد تقييم الصفقة قبل التزام أي مبلغ.`;
+        borderCls = 'border-cyan-400/70';
+        bgStyle = 'background:linear-gradient(145deg,rgba(12,74,110,.76),rgba(15,23,42,.96))';
+        accentColor = '#38bdf8';
+        badgeBg = 'rgba(14,165,233,.22)';
+        badgeColor = '#bae6fd';
+      }
+
+      return {
+        status, label, shortLabel, subAction, reason,
+        borderCls, bgStyle, accentColor, badgeBg, badgeColor,
+        diffAmt, diffPct, confidencePct, confidenceLabel, realPct,
+        strengths: strengths.slice(0, 3),
+        risks: risks.slice(0, 3)
+      };
+    }
+
+    function copyNegotiationMessage() {
+      const r = collectFullReport();
+      const sp = calcSuggestedPrices(r);
+      if (!r || !sp || r.fairVal <= 0 || r.ask <= 0) {
+        showToast('أكمل التقييم والسعر المطلوب أولاً لنسخ رسالة التفاوض', true);
+        return;
+      }
+      const msg = [
+        `السلام عليكم،`,
+        `بخصوص العقار: ${r.name}${r.area > 0 ? ` (${r.area} م²)` : ''}`,
+        `السعر المطلوب حالياً: ${fmt(r.ask, r.cur)}`,
+        `بعد مراجعة أرقام السوق والعائد الإيجاري والتكلفة التقديرية، التقييم العادل للعقار هو بحدود ${fmt(r.fairVal, r.cur)}.`,
+        `عرضي الجاد والجاهز للبدء هو: ${fmt(sp.safeOffer, r.cur)} (ويمكن مناقشة الإغلاق قرب ${fmt(sp.targetOffer, r.cur)} بعد المعاينة والفحص القانوني).`,
+        `إذا كان السعر مناسباً لكم، نرتب موعداً للمعاينة ومراجعة الأوراق.`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => {
+          showToast('تم نسخ رسالة التفاوض جاهزة للإرسال ✓');
+        }).catch(() => {
+          showToast('تم تجهيز الرسالة — اسمح بالنسخ من المتصفح', true);
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = msg;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('تم نسخ رسالة التفاوض جاهزة للإرسال ✓'); } catch (e) {}
+        ta.remove();
+      }
+    }
+
+    function renderWorthVerdictCard() {
+      const box = $('worthVerdictCard');
+      if (!box) return;
+      const r = collectFullReport();
+      const sp = calcSuggestedPrices(r);
+      const w = getWorthVerdict(r, sp);
+
+      box.className = `rounded-2xl p-3 border ${w.borderCls} space-y-2.5 shadow-lg`;
+      box.setAttribute('style', w.bgStyle);
 
       if (w.status === 'pending') {
         box.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <p class="text-[11px] font-extrabold ${w.textCls}">${w.label}</p>
-            <span class="text-[8px] font-bold px-2 py-0.5 rounded-full ${w.badgeCls}">قرار سريع</span>
+            <p class="text-[12px] font-black" style="color:${w.accentColor}">${w.label}</p>
+            <span class="text-[8px] font-bold px-2 py-0.5 rounded-full" style="background:${w.badgeBg};color:${w.badgeColor}">${w.shortLabel}</span>
           </div>
-          <p class="text-[9px] text-slate-300 leading-relaxed">${w.reason}</p>
+          <p class="text-[9px] leading-relaxed" style="color:#cbd5e1">${w.reason}</p>
         `;
         return;
       }
 
       const cur = r.cur;
       const diffSign = w.diffAmt > 0 ? '+' : '−';
-      const diffColor = w.diffAmt > 0 ? 'text-rose-300' : 'text-emerald-300';
+      const diffColor = w.diffAmt > 0 ? '#fda4af' : '#6ee7b7';
       const diffLabel = w.diffAmt > 0
-        ? `المطلوب أعلى بـ ${Math.abs(w.diffPct).toFixed(1)}%`
-        : `المطلوب أقل بـ ${Math.abs(w.diffPct).toFixed(1)}%`;
-      const perM2 = r.area > 0 ? `<span class="text-[8px] text-slate-300 mono">(${fmt(r.fairVal / r.area, cur)} / م²)</span>` : '';
-      const realBadge = realPct < 100
-        ? `<p class="text-[8px] text-amber-200/90 text-center bg-black/25 rounded-lg py-1 px-2 border border-amber-400/25">⚠️ دقة البيانات الحقيقية: <b class="mono">${realPct}%</b> — أكمل الإيجار والمصاريف والمقارنات لتأكيد الحكم</p>`
-        : `<p class="text-[8px] text-emerald-200 text-center bg-black/25 rounded-lg py-1 px-2 border border-emerald-400/30">✅ الحكم مبني على بيانات حقيقية مكتملة (100%)</p>`;
+        ? `أعلى من العادل بـ ${Math.abs(w.diffPct).toFixed(1)}%`
+        : `أقل من العادل بـ ${Math.abs(w.diffPct).toFixed(1)}%`;
+      const perM2 = r.area > 0 ? `<p class="text-[8px] mono" style="color:#94a3b8">${fmt(r.fairVal / r.area, cur)} / م²</p>` : '';
+
+      // Price scale marker position (between safeOffer*0.92 and max(ask, maxCap)*1.08)
+      const scaleMin = Math.min(sp.safeOffer, r.ask) * 0.94;
+      const scaleMax = Math.max(sp.maxCap, r.ask) * 1.06;
+      const span = Math.max(1, scaleMax - scaleMin);
+      const posAsk = Math.max(3, Math.min(97, ((r.ask - scaleMin) / span) * 100));
+      const posFair = Math.max(3, Math.min(97, ((r.fairVal - scaleMin) / span) * 100));
+      const posSafe = Math.max(3, Math.min(97, ((sp.safeOffer - scaleMin) / span) * 100));
+
+      const strHtml = w.strengths.map(s => `<p class="text-[8.5px] leading-snug" style="color:#a7f3d0">✓ ${s}</p>`).join('');
+      const rskHtml = w.risks.map(s => `<p class="text-[8.5px] leading-snug" style="color:#fde68a">! ${s}</p>`).join('');
+      const confColor = w.confidencePct >= 75 ? '#34d399' : (w.confidencePct >= 45 ? '#fbbf24' : '#fb7185');
 
       box.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <p class="text-[8px] text-slate-300 font-bold">هل يستحق العقار؟</p>
-            <p class="text-[13px] font-black ${w.textCls} leading-tight">${w.label}</p>
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <p class="text-[8.5px] font-bold" style="color:#94a3b8">القرار النهائي التنفيذي — هل يستحق العقار؟</p>
+            <p class="text-[14px] font-black leading-tight" style="color:${w.accentColor}">${w.label}</p>
+            <p class="text-[9px] font-bold" style="color:#e2e8f0">${w.subAction}</p>
           </div>
-          <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${w.badgeCls}">${w.shortLabel}</span>
+          <span class="shrink-0 text-[8.5px] font-extrabold px-2 py-0.5 rounded-full" style="background:${w.badgeBg};color:${w.badgeColor}">${w.shortLabel}</span>
         </div>
+
         <div class="grid grid-cols-2 gap-1.5 text-center">
-          <div class="bg-black/30 rounded-lg p-1.5 border border-white/10">
-            <p class="text-[8px] text-slate-300 font-bold">كم يستحق فعلياً</p>
-            <p class="text-[11px] font-black text-white mono">${fmt(r.fairVal, cur)}</p>
+          <div class="rounded-xl p-2" style="background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.2)">
+            <p class="text-[8px] font-bold" style="color:#94a3b8">كم يستحق فعلياً</p>
+            <p class="text-[12px] font-black mono" style="color:#f8fafc">${fmt(r.fairVal, cur)}</p>
             ${perM2}
           </div>
-          <div class="bg-black/30 rounded-lg p-1.5 border border-white/10">
-            <p class="text-[8px] text-slate-300 font-bold">الفرق عن المطلوب</p>
-            <p class="text-[11px] font-black ${diffColor} mono">${diffSign}${fmt(Math.abs(w.diffAmt), cur)}</p>
-            <p class="text-[8px] ${diffColor} font-bold">${diffLabel}</p>
+          <div class="rounded-xl p-2" style="background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.2)">
+            <p class="text-[8px] font-bold" style="color:#94a3b8">الفرق عن المطلوب</p>
+            <p class="text-[12px] font-black mono" style="color:${diffColor}">${diffSign}${fmt(Math.abs(w.diffAmt), cur)}</p>
+            <p class="text-[8px] font-bold" style="color:${diffColor}">${diffLabel}</p>
           </div>
         </div>
-        <div class="bg-black/25 rounded-lg p-1.5 border border-white/10 flex items-center justify-between gap-2 text-[9px]">
-          <span class="text-slate-300 font-bold">نطاق الشراء المستحق:</span>
-          <span class="text-emerald-200 font-extrabold mono">${fmt(sp.safeOffer, cur)} – ${fmt(sp.maxCap, cur)}</span>
+
+        <div class="rounded-xl p-2 space-y-1" style="background:rgba(2,6,23,.48);border:1px solid rgba(148,163,184,.18)">
+          <div class="flex items-center justify-between text-[8px]" style="color:#94a3b8">
+            <span>موقع السعر المطلوب من العادل</span>
+            <span class="mono" style="color:#e2e8f0">المطلوب: ${fmt(r.ask, cur)}</span>
+          </div>
+          <div class="relative h-2.5 rounded-full overflow-visible" style="background:linear-gradient(90deg,#10b981 0%,#fbbf24 55%,#fb7185 100%)">
+            <div title="شراء آمن" style="position:absolute;left:${posSafe}%;top:-2px;width:3px;height:14px;background:#38bdf8;border-radius:2px"></div>
+            <div title="القيمة العادلة" style="position:absolute;left:${posFair}%;top:-3px;width:3px;height:16px;background:#f8fafc;border-radius:2px"></div>
+            <div title="السعر المطلوب" style="position:absolute;left:calc(${posAsk}% - 6px);top:-2px;width:12px;height:12px;background:#0f172a;border:2.5px solid #fff;border-radius:999px;box-shadow:0 0 6px rgba(0,0,0,.7)"></div>
+          </div>
+          <div class="flex items-center justify-between text-[7.5px]" style="color:#cbd5e1">
+            <span>🔵 آمن: <b class="mono">${fmt(sp.safeOffer, cur)}</b></span>
+            <span>⬜ عادل: <b class="mono">${fmt(r.fairVal, cur)}</b></span>
+            <span>⚫ المطلوب</span>
+          </div>
         </div>
-        <p class="text-[9px] text-slate-200/95 leading-relaxed">${w.reason}</p>
-        ${realBadge}
+
+        <div class="grid grid-cols-3 gap-1 text-center">
+          <div class="rounded-lg p-1.5" style="background:rgba(14,165,233,.14);border:1px solid rgba(56,189,248,.3)">
+            <p class="text-[7.5px] font-bold" style="color:#7dd3fc">العرض الأول</p>
+            <p class="text-[9.5px] font-black mono" style="color:#f0f9ff">${fmt(sp.safeOffer, cur)}</p>
+          </div>
+          <div class="rounded-lg p-1.5" style="background:rgba(16,185,129,.16);border:1px solid rgba(52,211,153,.4)">
+            <p class="text-[7.5px] font-bold" style="color:#6ee7b7">العرض المستهدف</p>
+            <p class="text-[9.5px] font-black mono" style="color:#ecfdf5">${fmt(sp.targetOffer, cur)}</p>
+          </div>
+          <div class="rounded-lg p-1.5" style="background:rgba(244,63,94,.14);border:1px solid rgba(251,113,133,.3)">
+            <p class="text-[7.5px] font-bold" style="color:#fda4af">خط الانسحاب</p>
+            <p class="text-[9.5px] font-black mono" style="color:#fff1f2">${fmt(sp.maxCap, cur)}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-1 rounded-xl p-2" style="background:rgba(2,6,23,.42);border:1px solid rgba(148,163,184,.16)">
+          <p class="text-[8.5px] font-bold" style="color:#e2e8f0">أسباب القرار النهائي:</p>
+          ${strHtml}${rskHtml}
+          <p class="text-[8.5px] pt-1 leading-relaxed" style="color:#cbd5e1;border-top:1px solid rgba(148,163,184,.14)">${w.reason}</p>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[8px]">
+            <span style="color:#94a3b8">ثقة القرار النهائي (حقيقي + فحص + مقارنات)</span>
+            <span class="font-black mono" style="color:${confColor}">${w.confidencePct}% — ${w.confidenceLabel}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:rgba(15,23,42,.8)">
+            <div style="width:${w.confidencePct}%;height:100%;background:${confColor};border-radius:999px"></div>
+          </div>
+        </div>
+
+        <button type="button" id="btnCopyNegoMsg" class="w-full py-1.5 rounded-xl text-[10px] font-extrabold transition active:scale-[0.98]" style="background:rgba(16,185,129,.22);border:1px solid rgba(52,211,153,.5);color:#d1fae5">
+          📋 نسخ رسالة التفاوض الجاهزة للواتساب
+        </button>
       `;
+
+      const cpBtn = $('btnCopyNegoMsg');
+      if (cpBtn) cpBtn.onclick = copyNegotiationMessage;
     }
 
     function renderSuggestedPriceCard() {
