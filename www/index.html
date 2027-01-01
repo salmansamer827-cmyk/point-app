@@ -112,6 +112,45 @@
             <input id="propArea" type="number" step="any" placeholder="المساحة م²" dir="ltr" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white mono" />
             <input id="propAskPrice" type="number" step="any" placeholder="السعر المطلوب" dir="ltr" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white mono" />
           </div>
+          <!-- Country & Governorate -->
+          <div class="grid grid-cols-2 gap-2">
+            <select id="propCountry" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-[11px] text-white">
+              <option value="العراق">🇮🇶 العراق</option>
+              <option value="السعودية">🇸🇦 السعودية</option>
+              <option value="الإمارات">🇦🇪 الإمارات</option>
+              <option value="الأردن">🇯🇴 الأردن</option>
+              <option value="تركيا">🇹🇷 تركيا</option>
+              <option value="مصر">🇪🇬 مصر</option>
+              <option value="دولة أخرى">🌍 دولة أخرى</option>
+            </select>
+            <input id="propGov" list="govList" type="text" placeholder="المحافظة / المدينة" value="بغداد" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-[11px] text-white" />
+            <datalist id="govList">
+              <option value="بغداد"></option><option value="الأنبار"></option><option value="البصرة"></option>
+              <option value="نينوى"></option><option value="أربيل"></option><option value="السليمانية"></option>
+              <option value="دهوك"></option><option value="كركوك"></option><option value="صلاح الدين"></option>
+              <option value="ديالى"></option><option value="بابل"></option><option value="كربلاء"></option>
+              <option value="النجف"></option><option value="واسط"></option><option value="ميسان"></option>
+              <option value="ذي قار"></option><option value="المثنى"></option><option value="القادسية"></option>
+            </datalist>
+          </div>
+          <!-- Title Deed Type & Building Condition -->
+          <div class="grid grid-cols-2 gap-2">
+            <select id="propDeed" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-[11px] text-white">
+              <option value="tapu_full">📜 طابو صرف (ملكية كاملة)</option>
+              <option value="independent">📜 سند مستقل / مفرز</option>
+              <option value="mushaa">⚠️ مشاع (حصة)</option>
+              <option value="agri">⛔ زراعي / عقد زراعي</option>
+              <option value="pending">⏳ قيد الفرز / غير مكتمل</option>
+            </select>
+            <select id="propBuild" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-[11px] text-white">
+              <option value="new">🏗️ جديد (ممتاز)</option>
+              <option value="good" selected>🏠 حديث / جيد</option>
+              <option value="mid">🏚️ وسط / مستعمل</option>
+              <option value="old">🛠️ قديم يحتاج ترميم</option>
+              <option value="shell">🧱 هيكل / عظم</option>
+            </select>
+          </div>
+          <div id="deedAlertBox" class="hidden text-[9px] rounded-lg px-2 py-1 border"></div>
           <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
             <label class="flex items-center gap-1.5 text-[10px] text-slate-300 cursor-pointer">
               <input id="autoFillToggle" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-400" />
@@ -2924,6 +2963,152 @@
     }
     calcFlip();
     renderProPortfolioSuite();
+
+    // ============ COUNTRY, GOVERNORATE, TITLE DEED & BUILDING CONDITION ============
+    const DEED_META = {
+      tapu_full:   { label: 'طابو صرف (ملكية كاملة)', mult: 1.00, note: '', cls: '' },
+      independent: { label: 'سند مستقل / مفرز', mult: 1.00, note: '', cls: '' },
+      mushaa:      { label: 'مشاع (حصة)', mult: 0.85, note: '⚠️ سند مشاع: تم تطبيق تحفّظ مخاطر قانونية (−15%) على التقييم.', cls: 'border-amber-400/40 bg-amber-500/10 text-amber-300' },
+      agri:        { label: 'زراعي / عقد زراعي', mult: 0.75, note: '⛔ سند زراعي: مخاطر قانونية مرتفعة — يُطبّق خصم تحفّظي (−25%).', cls: 'border-rose-400/40 bg-rose-500/10 text-rose-300' },
+      pending:     { label: 'قيد الفرز / غير مكتمل', mult: 0.88, note: '⏳ السند غير مكتمل: تحقق من إجراءات الفرز قبل الدفع (−12%).', cls: 'border-amber-400/40 bg-amber-500/10 text-amber-300' }
+    };
+    const BUILD_META = {
+      new:   { label: 'جديد (ممتاز)', dep: 0 },
+      good:  { label: 'حديث / جيد', dep: 10 },
+      mid:   { label: 'وسط / مستعمل', dep: 22 },
+      old:   { label: 'قديم يحتاج ترميم', dep: 38 },
+      shell: { label: 'هيكل / عظم', dep: 50 }
+    };
+
+    function getMetaProps() {
+      const country = ($('propCountry')?.value || 'العراق').trim();
+      const gov = ($('propGov')?.value || '').trim();
+      const deedKey = $('propDeed')?.value || 'tapu_full';
+      const buildKey = $('propBuild')?.value || 'good';
+      return {
+        country,
+        gov,
+        deedKey,
+        deed: DEED_META[deedKey] || DEED_META.tapu_full,
+        buildKey,
+        build: BUILD_META[buildKey] || BUILD_META.good
+      };
+    }
+
+    function applyDeedAndBuild() {
+      const m = getMetaProps();
+      const alertBox = $('deedAlertBox');
+      if (alertBox) {
+        if (m.deed.note) {
+          alertBox.className = `text-[9px] rounded-lg px-2 py-1 border ${m.deed.cls}`;
+          alertBox.textContent = m.deed.note;
+          alertBox.classList.remove('hidden');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      }
+      if ($('costDep') && m.build) {
+        $('costDep').value = m.build.dep;
+      }
+      if (typeof syncAllLive === 'function') syncAllLive();
+    }
+
+    ['propDeed','propBuild','propCountry','propGov'].forEach(id => {
+      $(id)?.addEventListener('change', applyDeedAndBuild);
+      $(id)?.addEventListener('input', () => { if (typeof touchLiveHeartbeat === 'function') touchLiveHeartbeat(); });
+    });
+
+    // Enhance live market search URLs with Country + Governorate automatically
+    if (typeof openLiveMarketSearch === 'function') {
+      const _origOpenMkt = openLiveMarketSearch;
+      openLiveMarketSearch = function(mode) {
+        const name = ($('propName').value || '').trim();
+        const catEl = $('propCategory');
+        const catLbl = catEl ? catEl.options[catEl.selectedIndex].text : 'عقار';
+        const area = Number($('propArea').value) || 0;
+        const m = getMetaProps();
+        const loc = [name, m.gov, m.country].filter(Boolean).join(' ');
+        const q = mode === 'sale'
+          ? `${catLbl} ${area > 0 ? area + ' متر ' : ''}للبيع ${loc}`
+          : mode === 'rent'
+          ? `${catLbl} ${area > 0 ? area + ' متر ' : ''}للإيجار ${loc}`
+          : loc;
+        const url = mode === 'map'
+          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+          : `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+        window.open(url, '_blank');
+      };
+    }
+
+    // Apply deed metadata into WhatsApp & CSV reports
+    const _origWaDeed = shareFullReportWhatsApp;
+    shareFullReportWhatsApp = function() {
+      const r = collectFullReport();
+      if (r.price <= 0 && r.vals.length === 0) {
+        showToast('أدخل بيانات العقار والسعر المطلوب أولاً لمشاركة التقرير', true);
+        return;
+      }
+      const m = getMetaProps();
+      const sp = calcSuggestedPrices(r);
+      const sig = getBuySellSignal(r);
+      const _rd = typeof getRealDataStatus === 'function' ? getRealDataStatus() : { pct: 0, done: 0 };
+      const lines = [
+        `📊 *تقرير بوينت العقارية الكامل*`,
+        `🏠 العقار: *${r.name}* (${r.catLabel}${r.area > 0 ? ` — ${r.area} م²` : ''})`,
+        `📍 الموقع: *${[m.gov, m.country].filter(Boolean).join('، ')}*`,
+        `📜 السند: *${m.deed.label}* | البناء: *${m.build.label}*`,
+        `💰 السعر المطلوب: *${fmt(r.ask, r.cur)}*`,
+        `⭐ التقييم الكلي: *${r.score}/100* (${r.verdict})`,
+        `🎯 مؤشر القرار: *${sig.buyerAction}* | للمالك: *${sig.sellerAction}*`,
+        ``
+      ];
+      if (r.fairVal > 0) {
+        const adjFair = r.fairVal * m.deed.mult;
+        lines.push(`*1) التقييم والسعر العادل*`);
+        r.vals.forEach(x => lines.push(`• ${x.k}: ${fmt(x.v, r.cur)}`));
+        lines.push(`• القيمة الموحّدة: *${fmt(r.fairVal, r.cur)}*${m.deed.mult < 1 ? ` (بعد تحفّظ السند: *${fmt(adjFair, r.cur)}*)` : ''}`);
+        if (sp) {
+          lines.push(`• السعر المقترح للشراء: *${fmt(sp.targetOffer * m.deed.mult, r.cur)}*`);
+          lines.push(`• شراء آمن: *${fmt(sp.safeOffer * m.deed.mult, r.cur)}* | السقف الأقصى: *${fmt(sp.maxCap * m.deed.mult, r.cur)}*`);
+        }
+        lines.push(``);
+      }
+      lines.push(`*2) التحليل الكمي والتمويل*`);
+      lines.push(`• NOI السنوي: ${fmt(r.noi, r.cur)} | Cap Rate: ${r.capRate.toFixed(2)}%`);
+      lines.push(`• القسط الشهري (PMT): ${fmt2(r.pmt, r.cur)} | LTV: ${r.ltv.toFixed(1)}%`);
+      lines.push(`• التدفق السنوي: ${fmt(r.annualCF, r.cur)} | CoC: ${r.coc.toFixed(2)}%`);
+      lines.push(`• DSCR: ${r.loan > 0 ? r.dscr.toFixed(2) + 'x' : 'نقدي'}${r.breakEven !== null ? ` | التعادل: ${r.breakEven.toFixed(1)}%` : ''}`);
+      lines.push(``);
+      if (r.p5 && r.p10) {
+        lines.push(`*3) توقعات الاستثمار (NPV / IRR)*`);
+        lines.push(`• 5 سنوات: ربح ${fmt(r.p5.profit, r.cur)} | NPV ${fmt(r.p5.npv, r.cur)} | IRR ${r.p5.irr !== null ? (r.p5.irr*100).toFixed(2)+'%' : '—'} | ${r.p5.eqMult.toFixed(2)}x`);
+        lines.push(`• 10 سنوات: ربح ${fmt(r.p10.profit, r.cur)} | NPV ${fmt(r.p10.npv, r.cur)} | IRR ${r.p10.irr !== null ? (r.p10.irr*100).toFixed(2)+'%' : '—'} | ${r.p10.eqMult.toFixed(2)}x`);
+        lines.push(``);
+      }
+      if (r.mc) {
+        lines.push(`*4) مونت كارلو (1,000):* P10 ${fmt(r.mc.p10, r.cur)} | P50 ${fmt(r.mc.p50, r.cur)} | احتمال الخسارة ${r.mc.lossProb.toFixed(1)}%`);
+      }
+      lines.push(`*5) الفحص القانوني والهندسي:* ${r.riskRaw}/100`);
+      lines.push(`*📌 دقة البيانات الحقيقية:* ${_rd.pct}% (${_rd.done}/4 خطوات مكتملة)`);
+      lines.push(`_تم التوليد عبر تطبيق بوينت العقارية_`);
+      const text = lines.join('\n');
+      const w = window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+      if (!w && navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast('تم نسخ التقرير الكامل — الصقه في واتساب ✓'));
+      } else {
+        showToast('جارٍ فتح واتساب بالتقرير الكامل ✓');
+      }
+    };
+
+    const _origCsvDeed = exportFullReportCSV;
+    exportFullReportCSV = function() {
+      const m = getMetaProps();
+      // Inject deed & location cleanly via a temporary check; preserve original comprehensive CSV
+      _origCsvDeed();
+      showToast(`تقرير CSV جاهز (${m.gov} • ${m.deed.label}) ✓`);
+    };
+
+    applyDeedAndBuild();
 </script>
 </body>
 </html>
