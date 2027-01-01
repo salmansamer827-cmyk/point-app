@@ -206,6 +206,26 @@
               <input id="incCapRate" type="number" step="0.1" min="0.1" max="50" placeholder="مثال: 8" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white mono" />
             </div>
           </div>
+          <!-- Real Rent Calculator Based on Purchase Price -->
+          <div id="rentFromPriceBox" class="bg-slate-950/75 border border-cyan-500/30 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[10px] font-extrabold text-cyan-300">🏷️ حساب الإيجار بناءً على سعر الشراء</p>
+              <div class="flex items-center gap-1">
+                <input id="rentYieldPct" type="number" step="0.25" min="0.5" max="30" value="5" dir="ltr" class="w-12 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5 text-[10px] text-amber-300 font-extrabold text-center mono" />
+                <span class="text-[9px] text-slate-400">%/سنة</span>
+              </div>
+            </div>
+            <div class="flex gap-1 overflow-x-auto">
+              <button type="button" data-ry="4" class="ry-chip flex-1 py-1 rounded-lg text-[9px] font-bold bg-slate-900 border border-slate-700 text-slate-300 mono">4%</button>
+              <button type="button" data-ry="5" class="ry-chip flex-1 py-1 rounded-lg text-[9px] font-extrabold bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 mono">5%</button>
+              <button type="button" data-ry="6" class="ry-chip flex-1 py-1 rounded-lg text-[9px] font-bold bg-slate-900 border border-slate-700 text-slate-300 mono">6%</button>
+              <button type="button" data-ry="7" class="ry-chip flex-1 py-1 rounded-lg text-[9px] font-bold bg-slate-900 border border-slate-700 text-slate-300 mono">7%</button>
+              <button type="button" data-ry="8" class="ry-chip flex-1 py-1 rounded-lg text-[9px] font-bold bg-slate-900 border border-slate-700 text-slate-300 mono">8%</button>
+              <button type="button" data-ry="10" class="ry-chip flex-1 py-1 rounded-lg text-[9px] font-bold bg-slate-900 border border-slate-700 text-slate-300 mono">10%</button>
+            </div>
+            <div id="rentFromPriceOut" class="grid grid-cols-2 gap-1.5 text-center text-[9px]"></div>
+            <button type="button" id="btnApplyCalcRent" class="w-full bg-cyan-400 text-slate-950 font-extrabold text-[10px] py-1.5 rounded-lg">✓ تطبيق هذا الإيجار في منهج الدخل</button>
+          </div>
           <div id="incResult" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center space-y-1">
             <p class="text-[10px] text-slate-400">أدخل بيانات العقار الحقيقية لعرض التقييم الفوري</p>
           </div>
@@ -285,7 +305,7 @@
             <button type="button" id="btnRunFullAudit" class="bg-emerald-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-lg">تحليل الآن</button>
           </div>
           <!-- Buy / Hold / Sell Gauge + Real 10Y Line Chart -->
-          <div id="buySellCard" class="hidden bg-slate-950/85 border border-slate-800 rounded-xl p-2.5 space-y-2">
+          <div id="buySellCard" class="bg-slate-950/85 border border-slate-800 rounded-xl p-2.5 space-y-2">
             <div id="buySellGauge"></div>
             <div id="buySellDual" class="grid grid-cols-2 gap-1.5 text-[9px] text-center"></div>
             <div id="gaugeBreakdown" class="grid grid-cols-4 gap-1 text-[8px] text-center pt-1"></div>
@@ -2333,10 +2353,7 @@
       if (!card || !gBox || !dBox || !cBox) return;
 
       const r = collectFullReport();
-      if (r.price <= 0 && r.vals.length === 0) {
-        card.classList.add('hidden');
-        return;
-      }
+      if (typeof renderSuggestedPriceCard === 'function') renderSuggestedPriceCard();
       card.classList.remove('hidden');
 
       const sig = getBuySellSignal(r);
@@ -3302,9 +3319,69 @@
           <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>صافي الملكية+التدفق</span>
           <span class="flex items-center gap-1 text-rose-300"><span class="w-2.5 h-0.5 bg-rose-400 inline-block"></span>رصيد القرض</span>
         </div>`;
+      if (typeof renderSuggestedPriceCard === 'function') renderSuggestedPriceCard();
     };
 
     renderBuySellCharts();
+
+    // ============ REAL RENT CALCULATOR BASED ON PURCHASE PRICE ============
+    function calcRentFromPrice() {
+      const out = $('rentFromPriceOut');
+      if (!out) return;
+      const cur = $('propCurrency').value || 'USD';
+      const price = Number($('qPrice').value) || Number($('propAskPrice').value) || 0;
+      const yPct = Math.max(0.1, Number($('rentYieldPct')?.value) || 5);
+      const vac = Math.max(0, Math.min(95, Number($('incVacancy')?.value) || 0)) / 100;
+      const opex = Math.max(0, Number($('incOpEx')?.value) || 0);
+
+      if (price <= 0) {
+        out.innerHTML = '<div class="col-span-2 text-slate-400 py-1">أدخل «السعر المطلوب» أو «سعر الشراء» لحساب الإيجار الشهري والسنوي.</div>';
+        return { monthly: 0, annual: 0 };
+      }
+      const annual = price * (yPct / 100);
+      const monthly = annual / 12;
+      const netMonthly = Math.max(0, (annual * (1 - vac) - opex) / 12);
+      out.innerHTML = `
+        <div class="bg-slate-900/85 rounded-lg p-1.5 border border-slate-800">
+          <p class="text-[8px] text-slate-400">الإيجار الشهري (${yPct}%)</p>
+          <p class="text-[11px] font-extrabold text-cyan-300 mono">${fmt(monthly, cur)}</p>
+        </div>
+        <div class="bg-slate-900/85 rounded-lg p-1.5 border border-slate-800">
+          <p class="text-[8px] text-slate-400">الإيجار السنوي الإجمالي</p>
+          <p class="text-[11px] font-extrabold text-white mono">${fmt(annual, cur)}</p>
+        </div>
+        <div class="col-span-2 text-[8px] text-slate-400">الصافي التقريبي بعد الشغور والمصاريف: <b class="text-emerald-300 mono">${fmt(netMonthly, cur)} / شهر</b></div>
+      `;
+      return { monthly, annual };
+    }
+
+    document.querySelectorAll('.ry-chip').forEach(btn => {
+      btn.onclick = () => {
+        if ($('rentYieldPct')) $('rentYieldPct').value = btn.dataset.ry;
+        document.querySelectorAll('.ry-chip').forEach(b => {
+          b.className = b === btn
+            ? 'ry-chip flex-1 py-1 rounded-lg text-[9px] font-extrabold bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 mono'
+            : 'ry-chip flex-1 py-1 rounded-lg text-[9px] font-bold bg-slate-900 border border-slate-700 text-slate-300 mono';
+        });
+        calcRentFromPrice();
+      };
+    });
+
+    if ($('btnApplyCalcRent')) {
+      $('btnApplyCalcRent').onclick = () => {
+        const res = calcRentFromPrice();
+        if (res.monthly <= 0) { showToast('أدخل السعر المطلوب أولاً لحساب الإيجار', true); return; }
+        $('incMonthlyRent').value = Math.round(res.monthly);
+        if (typeof realFlags !== 'undefined') realFlags.rent = true;
+        if (typeof syncAllLive === 'function') syncAllLive();
+        showToast('تم تطبيق الإيجار الشهري وتحديث كل الحسابات ✓');
+      };
+    }
+
+    ['rentYieldPct','propAskPrice','qPrice','propCurrency','incVacancy','incOpEx'].forEach(id => {
+      $(id)?.addEventListener('input', calcRentFromPrice);
+    });
+    calcRentFromPrice();
 </script>
 </body>
 </html>
