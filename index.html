@@ -155,7 +155,7 @@
           <div id="deedAlertBox" class="hidden text-[9px] rounded-lg px-2 py-1 border"></div>
           <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
             <label class="flex items-center gap-1.5 text-[10px] text-slate-300 cursor-pointer">
-              <input id="autoFillToggle" type="checkbox"  data-was-checked  class="w-3.5 h-3.5 accent-emerald-400" />
+              <input id="autoFillToggle" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-400" />
               تعبئة وتحليل رياضي تلقائي
             </label>
             <button type="button" id="btnAutoFillNow" class="bg-gradient-to-l from-cyan-400 to-emerald-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-lg">⚡ احسب الكل تلقائياً</button>
@@ -308,6 +308,7 @@
           </div>
           <!-- Buy / Hold / Sell Gauge + Real 10Y Line Chart -->
           <div id="buySellCard" class="bg-slate-950/85 border border-slate-800 rounded-xl p-2.5 space-y-2">
+            <div id="worthVerdictCard" class="rounded-xl p-2.5 border border-slate-700 bg-slate-900/90 space-y-2"></div>
             <div id="buySellGauge"></div>
             <div id="buySellDual" class="grid grid-cols-2 gap-1.5 text-[9px] text-center"></div>
             <div id="gaugeBreakdown" class="grid grid-cols-4 gap-1 text-[8px] text-center pt-1"></div>
@@ -2270,6 +2271,16 @@
         `💰 السعر المطلوب: *${fmt(r.ask, r.cur)}*`,
         `⭐ التقييم الكلي: *${r.score}/100* (${r.verdict})`,
         `🎯 مؤشر القرار: *${getBuySellSignal(r).buyerAction}* | للمالك: *${getBuySellSignal(r).sellerAction}*`,
+        ...(function(){
+          const _spw = calcSuggestedPrices(r);
+          if (!_spw || r.fairVal <= 0) return [];
+          const _ww = getWorthVerdict(r, _spw);
+          const _dTxt = _ww.diffAmt > 0 ? `أعلى بـ ${Math.abs(_ww.diffPct).toFixed(1)}%` : `أقل بـ ${Math.abs(_ww.diffPct).toFixed(1)}%`;
+          return [
+            `🧭 الحكم: *${_ww.label}*`,
+            `💎 كم يستحق فعلياً: *${fmt(r.fairVal, r.cur)}* (المطلوب ${_dTxt})`
+          ];
+        })(),
         ``
       ];
       if (r.fairVal > 0) {
@@ -2486,6 +2497,138 @@
       return { baseFair, maxCap, targetOffer, safeOffer, dscrCapPrice, gapAmt, gapPct };
     }
 
+    function getWorthVerdict(r, sp) {
+      if (!r || !sp || r.fairVal <= 0 || r.ask <= 0) {
+        return {
+          status: 'pending',
+          label: '⏳ أدخل التقييم والسعر المطلوب',
+          shortLabel: 'غير مكتمل',
+          reason: 'أكمل السعر المطلوب وطريقة تقييم واحدة على الأقل لمعرفة هل يستحق العقار وكم يستحق.',
+          borderCls: 'border-slate-600/60',
+          bgCls: 'bg-slate-900/90',
+          textCls: 'text-slate-200',
+          badgeCls: 'bg-slate-700/60 text-slate-200',
+          diffAmt: 0,
+          diffPct: 0
+        };
+      }
+      const diffAmt = r.ask - r.fairVal;
+      const diffPct = (diffAmt / r.fairVal) * 100;
+      const absPct = Math.abs(diffPct).toFixed(1);
+
+      // Determine clear Worth It / Negotiate / Not Worth It verdict
+      if ((r.score >= 70 && diffPct <= 2) || (r.score >= 60 && r.ask <= sp.targetOffer)) {
+        return {
+          status: 'worth',
+          label: '✅ يستحق الشراء',
+          shortLabel: 'يستحق',
+          reason: diffPct <= 0
+            ? `السعر المطلوب أقل من القيمة العادلة بـ ${absPct}% ومؤشرات الاستثمار داعمة.`
+            : `السعر المطلوب قريب جداً من القيمة العادلة (${absPct}%+) والتقييم الكلي قوي (${r.score}/100).`,
+          borderCls: 'border-emerald-400/70',
+          bgCls: 'bg-emerald-950/55',
+          textCls: 'text-emerald-300',
+          badgeCls: 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40',
+          diffAmt, diffPct
+        };
+      }
+      if (r.score < 45 && diffPct > 0 || diffPct > 18) {
+        return {
+          status: 'not_worth',
+          label: '❌ لا يستحق بهذا السعر',
+          shortLabel: 'لا يستحق بهذا السعر',
+          reason: diffPct > 0
+            ? `المطلوب أعلى من القيمة العادلة بـ ${absPct}% — السعر مبالغ فيه مقارنة بقيمته الفعلية.`
+            : `رغم أن السعر ليس مرتفعاً، إلا أن المؤشرات المالية والمخاطر ضعيفة (${r.score}/100).`,
+          borderCls: 'border-rose-400/70',
+          bgCls: 'bg-rose-950/55',
+          textCls: 'text-rose-300',
+          badgeCls: 'bg-rose-500/25 text-rose-200 border border-rose-400/40',
+          diffAmt, diffPct
+        };
+      }
+      return {
+        status: 'negotiate',
+        label: '⚠️ يستحق فقط بالتفاوض',
+        shortLabel: 'يستحق بالتفاوض',
+        reason: diffPct > 0
+          ? `المطلوب أعلى من القيمة العادلة بـ ${absPct}% — لا تدفع أكثر من ${fmt(sp.maxCap, r.cur)} والأفضل عرض ${fmt(sp.targetOffer, r.cur)}.`
+          : `السعر قريب من العادل لكن المؤشر متوسط (${r.score}/100) — راجع الفحص والبيانات الحقيقية قبل الشراء.`,
+        borderCls: 'border-amber-400/70',
+        bgCls: 'bg-amber-950/45',
+        textCls: 'text-amber-300',
+        badgeCls: 'bg-amber-500/25 text-amber-200 border border-amber-400/40',
+        diffAmt, diffPct
+      };
+    }
+
+    function renderWorthVerdictCard() {
+      const box = $('worthVerdictCard');
+      if (!box) return;
+      const r = collectFullReport();
+      const sp = calcSuggestedPrices(r);
+      const w = getWorthVerdict(r, sp);
+      let realPct = 0;
+      try {
+        if (typeof getRealDataStatus === 'function') {
+          const rs = getRealDataStatus();
+          realPct = Math.round((rs.done / rs.total) * 100);
+        }
+      } catch (e) {}
+
+      box.className = `rounded-xl p-2.5 border ${w.borderCls} ${w.bgCls} space-y-2`;
+
+      if (w.status === 'pending') {
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-extrabold ${w.textCls}">${w.label}</p>
+            <span class="text-[8px] font-bold px-2 py-0.5 rounded-full ${w.badgeCls}">قرار سريع</span>
+          </div>
+          <p class="text-[9px] text-slate-300 leading-relaxed">${w.reason}</p>
+        `;
+        return;
+      }
+
+      const cur = r.cur;
+      const diffSign = w.diffAmt > 0 ? '+' : '−';
+      const diffColor = w.diffAmt > 0 ? 'text-rose-300' : 'text-emerald-300';
+      const diffLabel = w.diffAmt > 0
+        ? `المطلوب أعلى بـ ${Math.abs(w.diffPct).toFixed(1)}%`
+        : `المطلوب أقل بـ ${Math.abs(w.diffPct).toFixed(1)}%`;
+      const perM2 = r.area > 0 ? `<span class="text-[8px] text-slate-300 mono">(${fmt(r.fairVal / r.area, cur)} / م²)</span>` : '';
+      const realBadge = realPct < 100
+        ? `<p class="text-[8px] text-amber-200/90 text-center bg-black/25 rounded-lg py-1 px-2 border border-amber-400/25">⚠️ دقة البيانات الحقيقية: <b class="mono">${realPct}%</b> — أكمل الإيجار والمصاريف والمقارنات لتأكيد الحكم</p>`
+        : `<p class="text-[8px] text-emerald-200 text-center bg-black/25 rounded-lg py-1 px-2 border border-emerald-400/30">✅ الحكم مبني على بيانات حقيقية مكتملة (100%)</p>`;
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[8px] text-slate-300 font-bold">هل يستحق العقار؟</p>
+            <p class="text-[13px] font-black ${w.textCls} leading-tight">${w.label}</p>
+          </div>
+          <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full ${w.badgeCls}">${w.shortLabel}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 text-center">
+          <div class="bg-black/30 rounded-lg p-1.5 border border-white/10">
+            <p class="text-[8px] text-slate-300 font-bold">كم يستحق فعلياً</p>
+            <p class="text-[11px] font-black text-white mono">${fmt(r.fairVal, cur)}</p>
+            ${perM2}
+          </div>
+          <div class="bg-black/30 rounded-lg p-1.5 border border-white/10">
+            <p class="text-[8px] text-slate-300 font-bold">الفرق عن المطلوب</p>
+            <p class="text-[11px] font-black ${diffColor} mono">${diffSign}${fmt(Math.abs(w.diffAmt), cur)}</p>
+            <p class="text-[8px] ${diffColor} font-bold">${diffLabel}</p>
+          </div>
+        </div>
+        <div class="bg-black/25 rounded-lg p-1.5 border border-white/10 flex items-center justify-between gap-2 text-[9px]">
+          <span class="text-slate-300 font-bold">نطاق الشراء المستحق:</span>
+          <span class="text-emerald-200 font-extrabold mono">${fmt(sp.safeOffer, cur)} – ${fmt(sp.maxCap, cur)}</span>
+        </div>
+        <p class="text-[9px] text-slate-200/95 leading-relaxed">${w.reason}</p>
+        ${realBadge}
+      `;
+    }
+
     function renderSuggestedPriceCard() {
       const box = $('suggestedPriceCard');
       if (!box) return;
@@ -2531,8 +2674,10 @@
     renderBuySellCharts = function() {
       _origRenderBuySell();
       renderSuggestedPriceCard();
+      renderWorthVerdictCard();
     };
     renderSuggestedPriceCard();
+    renderWorthVerdictCard();
 
     // ============ 4-STEP 100% REAL DATA VERIFICATION TRACKER ============
     const realFlags = { rent: false, opex: false, pay: false };
@@ -3540,19 +3685,6 @@
     };
 
     setTimeout(() => { renderBuySellCharts(); }, 500);
-
-async function loadRealEstateSource(urlOrFile) {
-  const data = typeof urlOrFile === 'string'
-    ? await (await fetch(urlOrFile, { cache: 'no-store' })).json()
-    : JSON.parse(await urlOrFile.text());
-  if (!data || typeof data.noi !== 'number' || typeof data.capRate !== 'number' || data.capRate <= 0) {
-    throw new Error('بيانات المصدر غير مكتملة أو غير حقيقية');
-  }
-  const valueFromCapRate = data.noi / data.capRate;
-  const dscr = data.debtService > 0 ? data.noi / data.debtService : null;
-  return { ...data, valueFromCapRate, dscr };
-}
-window.loadRealEstateSource = loadRealEstateSource;
 </script>
 </body>
 </html>
