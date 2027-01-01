@@ -3540,6 +3540,19 @@
     };
 
     setTimeout(() => { renderBuySellCharts(); }, 500);
+
+async function loadRealEstateSource(urlOrFile) {
+  const data = typeof urlOrFile === 'string'
+    ? await (await fetch(urlOrFile, { cache: 'no-store' })).json()
+    : JSON.parse(await urlOrFile.text());
+  if (!data || typeof data.noi !== 'number' || typeof data.capRate !== 'number' || data.capRate <= 0) {
+    throw new Error('بيانات المصدر غير مكتملة أو غير حقيقية');
+  }
+  const valueFromCapRate = data.noi / data.capRate;
+  const dscr = data.debtService > 0 ? data.noi / data.debtService : null;
+  return { ...data, valueFromCapRate, dscr };
+}
+window.loadRealEstateSource = loadRealEstateSource;
 </script>
 </body>
 </html>
