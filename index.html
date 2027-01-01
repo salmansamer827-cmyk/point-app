@@ -1903,11 +1903,106 @@
       }
     ];
 
-    const ENG_STORE_KEY = 'point_english_fluency_v2';
+    const ENG_DIALOGUES = {
+      1: {
+        title: 'حوار 1 (A2): في المقهى والتعارف',
+        lines: [
+          { sp: 'A', en: "Hey! Is this seat taken?", ar: "مرحباً! هل هذا المقعد محجوز؟" },
+          { sp: 'B', en: "No, not at all. Go right ahead.", ar: "لا أبداً، تفضل." },
+          { sp: 'A', en: "Thanks! I'm Salman. Are you from around here?", ar: "شكراً! أنا سلمان. هل أنت من هذه المنطقة؟" },
+          { sp: 'B', en: "Nice to meet you, Salman. Yeah, I live just two blocks away.", ar: "تشرفت بمعرفتك يا سلمان. نعم، أسكن على بعد شارعين فقط." },
+          { sp: 'A', en: "That's awesome. What do you usually order here?", ar: "رائع. ماذا تطلب عادةً هنا؟" },
+          { sp: 'B', en: "Their iced coffee is really good. You should try it.", ar: "القهوة المثلجة لديهم ممتازة جداً. أنصحك بتجربتها." }
+        ]
+      },
+      2: {
+        title: 'حوار 2 (B2): تفاوض عقاري واقعي',
+        lines: [
+          { sp: 'A', en: "Thanks for showing me the house. I really like the layout.", ar: "شكراً لإطلاعي على البيت. أعجبني التصميم كثيراً." },
+          { sp: 'B', en: "I'm glad you like it. The owner is asking fifty thousand.", ar: "يسعدني أنه أعجبك. المالك يطلب خمسين ألفاً." },
+          { sp: 'A', en: "Based on the rent and expenses, the fair value is closer to forty-seven.", ar: "بناءً على الإيجار والمصاريف، القيمة العادلة أقرب إلى سبعة وأربعين ألفاً." },
+          { sp: 'B', en: "I understand your numbers. What offer are you prepared to make today?", ar: "أفهم أرقامك. ما العرض الذي أنت مستعد لتقديمه اليوم؟" },
+          { sp: 'A', en: "I can offer forty-one thousand in cash, ready to close after inspection.", ar: "يمكنني عرض واحد وأربعين ألفاً نقداً، جاهز للإغلاق بعد المعاينة." },
+          { sp: 'B', en: "Let me talk to the owner and get back to you by tomorrow.", ar: "دعني أتحدث مع المالك وأرد عليك غداً." }
+        ]
+      },
+      3: {
+        title: 'حوار 3 (C1): نقاش استثماري وتحليلي',
+        lines: [
+          { sp: 'A', en: "The headline return looks solid, yet the financing cost eats up the cash flow.", ar: "العائد الرئيسي يبدو جيداً، لكن تكلفة التمويل تلتهم التدفق النقدي." },
+          { sp: 'B', en: "Fair point. Still, wouldn't long-term appreciation offset that gap?", ar: "نقطة وجيهة. ومع ذلك، ألا يعوّض ارتفاع القيمة طويل الأجل هذا الفارق؟" },
+          { sp: 'A', en: "To some extent, yes — provided you can weather higher vacancy without selling.", ar: "إلى حد ما نعم — بشرط أن تتحمل شغوراً أعلى دون الاضطرار للبيع." },
+          { sp: 'B', en: "So you're suggesting we stress-test the downside before committing capital.", ar: "إذن أنت تقترح أن نختبر ضغط السيناريو السلبي قبل التزام رأس المال." },
+          { sp: 'A', en: "Exactly. Margin of safety matters far more than optimistic forecasts.", ar: "بالضبط. هامش الأمان أهم بكثير من التوقعات المتفائلة." }
+        ]
+      },
+      4: {
+        title: 'حوار 4 (C2): حوار نقدي رفيع المستوى',
+        lines: [
+          { sp: 'A', en: "People often conflate complexity with sophistication, especially in financial modeling.", ar: "غالباً يخلط الناس بين التعقيد والرقي، خصوصاً في النمذجة المالية." },
+          { sp: 'B', en: "True, though simplicity can veer into oversimplification when key risks are ignored.", ar: "صحيح، لكن البساطة قد تنزلق إلى التبسيط المخلّ إذا أُغفلت المخاطر الرئيسية." },
+          { sp: 'A', en: "That's the paradox: rigor without clutter, and clarity without distortion.", ar: "تلك هي المفارقة: صرامة بلا فوضى، ووضوح بلا تشويه." },
+          { sp: 'B', en: "In other words, discipline in what we measure is just as vital as what we omit.", ar: "بعبارة أخرى، الانضباط فيما نقيسه لا يقل أهمية عما نختار استبعاده." }
+        ]
+      }
+    };
+
+    const ENG_VOCAB = {
+      1: [
+        { w: 'Actually', ar: 'في الواقع / بصراحة', ex: 'Actually, I prefer to study in the morning.' },
+        { w: 'Usually', ar: 'عادةً', ex: 'I usually walk for twenty minutes every evening.' },
+        { w: 'Schedule', ar: 'جدول زمني', ex: 'Let me check my schedule and call you back.' },
+        { w: 'Affordable', ar: 'بسعر مناسب / معقول', ex: 'This apartment is clean and affordable.' },
+        { w: 'Available', ar: 'متاح / متوفر', ex: 'Is this house still available for rent?' },
+        { w: 'Neighborhood', ar: 'الحي / المنطقة', ex: 'It is a quiet neighborhood close to schools.' },
+        { w: 'Agreement', ar: 'اتفاق', ex: 'We finally reached a fair agreement.' },
+        { w: 'Confirm', ar: 'يؤكد', ex: 'Please confirm the time before you leave.' },
+        { w: 'Explain', ar: 'يشرح', ex: 'Could you explain that word slowly?' },
+        { w: 'Improve', ar: 'يحسّن / يتطوّر', ex: 'Daily listening helps improve my accent.' }
+      ],
+      2: [
+        { w: 'Figure out', ar: 'يكتشف / يجد حلاً', ex: 'Let us figure out the exact monthly cost.' },
+        { w: 'Turn down', ar: 'يرفض (عرضاً)', ex: 'They turned down the first offer immediately.' },
+        { w: 'Look into', ar: 'يبحث في / يحقق في', ex: 'I will look into the property deed tomorrow.' },
+        { w: 'Set aside', ar: 'يدّخر / يخصص جانباً', ex: 'Set aside ten percent for maintenance costs.' },
+        { w: 'Pay off', ar: 'يؤتي ثماره / يسدد', ex: 'Your daily practice will pay off over time.' },
+        { w: 'Fair value', ar: 'القيمة العادلة', ex: 'Never pay far above fair market value.' },
+        { w: 'Expense', ar: 'مصروف / نفقة', ex: 'Track every small expense every month.' },
+        { w: 'Negotiate', ar: 'يتفاوض', ex: 'Always stay calm when you negotiate.' },
+        { w: 'Takeaway', ar: 'الخلاصة / الفائدة الرئيسية', ex: 'What is the main takeaway from this report?' },
+        { w: 'Reliable', ar: 'موثوق / يُعتمد عليه', ex: 'Reliable data prevents bad decisions.' }
+      ],
+      3: [
+        { w: 'Nevertheless', ar: 'ومع ذلك / بالرغم من ذلك', ex: 'The price is high; nevertheless, demand is strong.' },
+        { w: 'Substantial', ar: 'كبير / جوهري', ex: 'We noticed a substantial drop in vacancy.' },
+        { w: 'Offset', ar: 'يعوّض', ex: 'Higher rent can offset rising maintenance fees.' },
+        { w: 'Reservation', ar: 'تحفّظ / شك', ex: 'I have serious reservations about this estimate.' },
+        { w: 'Constraint', ar: 'قيد / محدد', ex: 'Budget is the biggest constraint in this project.' },
+        { w: 'Assume', ar: 'يفترض', ex: 'Do not assume prices will rise forever.' },
+        { w: 'Verify', ar: 'يتحقق من', ex: 'Always verify rental income with real contracts.' },
+        { w: 'Leverage', ar: 'رافعة مالية / استثمار', ex: 'Excessive leverage amplifies losses fast.' },
+        { w: 'Compelling', ar: 'مقنع / جذاب جداً', ex: 'She presented a compelling argument for waiting.' },
+        { w: 'Preliminary', ar: 'أولي / تمهيدي', ex: 'These are only preliminary figures.' }
+      ],
+      4: [
+        { w: 'Nuance', ar: 'فارق دقيق', ex: 'Tone carries a nuance that literal text misses.' },
+        { w: 'Pragmatic', ar: 'عملي / واقعي', ex: 'A pragmatic investor focuses on cash flow first.' },
+        { w: 'Scrutinize', ar: 'يدقق بعمق', ex: 'Scrutinize every assumption before signing.' },
+        { w: 'Dichotomy', ar: 'ثنائية / تقسيم حدّي', ex: 'Renting versus buying is often a false dichotomy.' },
+        { w: 'Substantiate', ar: 'يثبت بالدليل', ex: 'Can you substantiate that claim with data?' },
+        { w: 'Ambiguity', ar: 'غموض / التباس', ex: 'Clear contracts eliminate costly ambiguity.' },
+        { w: 'Frugal', ar: 'مقتصد بحكمة', ex: 'Being frugal preserves capital for true bargains.' },
+        { w: 'Trade-off', ar: 'مفاضلة / توازن بين خيارين', ex: 'Higher yield usually involves a liquidity trade-off.' },
+        { w: 'Paradox', ar: 'مفارقة', ex: 'Simplicity through discipline is a rare paradox.' },
+        { w: 'Omit', ar: 'يحذف / يستبعد', ex: 'Omit unnecessary details to sharpen your point.' }
+      ]
+    };
+
+    const ENG_STORE_KEY = 'point_english_fluency_v3';
     let engTimerHandle = null;
     let engTimerSecs = 15 * 60;
     let engTimerRunning = false;
-    let engViewTab = 'course'; // 'course' | 'roadmap'
+    let engViewTab = 'course'; // 'course' | 'dialog' | 'vocab' | 'roadmap'
     let engRate = 1.0;
     let engOpenLesson = '1-1';
     let engPlayingAll = false;
@@ -1920,7 +2015,7 @@
 
     function loadEngState() {
       try {
-        const raw = localStorage.getItem(ENG_STORE_KEY) || localStorage.getItem('point_english_fluency_v1');
+        const raw = localStorage.getItem(ENG_STORE_KEY) || localStorage.getItem('point_english_fluency_v2') || localStorage.getItem('point_english_fluency_v1');
         if (raw) {
           const st = JSON.parse(raw);
           if (st.lastDay !== getTodayISO()) {
@@ -1934,13 +2029,8 @@
         }
       } catch (_) {}
       return {
-        activeStage: 1,
-        completed: [],
-        lessonsDone: [],
-        quizDone: {},
-        daysDone: 0,
-        lastDay: getTodayISO(),
-        countedToday: false,
+        activeStage: 1, completed: [], lessonsDone: [], quizDone: {},
+        daysDone: 0, lastDay: getTodayISO(), countedToday: false,
         daily: { listening: false, vocab: false, output: false }
       };
     }
@@ -1950,8 +2040,7 @@
     }
 
     function formatTimer(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
+      const m = Math.floor(sec / 60), s = sec % 60;
       return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
     }
 
@@ -1978,7 +2067,7 @@
       } catch (_) { return null; }
     }
 
-    function speakEnUS(text, rateOverride, onEnd) {
+    function speakEnUS(text, rateOverride, onEnd, pitchOverride) {
       if (!window.speechSynthesis) {
         showToast('محرك الصوت غير مدعوم في هذا المتصفح', true);
         if (onEnd) onEnd();
@@ -1989,7 +2078,7 @@
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'en-US';
         u.rate = rateOverride || engRate || 1.0;
-        u.pitch = 1.0;
+        u.pitch = pitchOverride || 1.0;
         const v = pickUSVoice();
         if (v) u.voice = v;
         u.onend = () => { if (onEnd) onEnd(); };
@@ -2000,19 +2089,16 @@
       }
     }
 
-    function playLessonQueue() {
-      if (!engPlayingAll || !engPlayQueue.length) {
-        engPlayingAll = false;
-        return;
-      }
-      const nextText = engPlayQueue.shift();
-      speakEnUS(nextText, engRate, () => {
-        if (engPlayingAll && engPlayQueue.length) {
-          setTimeout(playLessonQueue, 950);
-        } else {
-          engPlayingAll = false;
-        }
-      });
+    function playEngQueue() {
+      if (!engPlayingAll || !engPlayQueue.length) { engPlayingAll = false; return; }
+      const item = engPlayQueue.shift();
+      const txt = (typeof item === 'string') ? item : item.text;
+      const pitch = (typeof item === 'string') ? 1.0 : (item.pitch || 1.0);
+      const rate = (typeof item === 'string') ? engRate : (item.rate || engRate);
+      speakEnUS(txt, rate, () => {
+        if (engPlayingAll && engPlayQueue.length) setTimeout(playEngQueue, 850);
+        else engPlayingAll = false;
+      }, pitch);
     }
 
     function renderEnglishRoadmap() {
@@ -2025,36 +2111,41 @@
       const lessonsPct = Math.round((lessonsCount / totalLessons) * 100);
       const dailyDone = [st.daily.listening, st.daily.vocab, st.daily.output].filter(Boolean).length;
 
-      const courseHtml = `
-        <div class="rounded-2xl p-2.5 space-y-2" style="background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.32)">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-[9.5px] font-extrabold" style="color:#7dd3fc">🔊 سرعة النطق الأمريكي (en-US)</p>
-            <div class="flex items-center gap-1">
-              ${[0.75, 1.0, 1.25].map(r => `<button type="button" data-eng-rate="${r}" class="px-2 py-0.5 rounded-lg text-[8.5px] font-extrabold mono" style="${engRate === r ? 'background:#38bdf8;color:#0f172a' : 'background:rgba(2,6,23,.65);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)'}">${r}x</button>`).join('')}
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <a href="https://learningenglish.voanews.com" target="_blank" rel="noopener" class="text-center py-1 rounded-lg text-[8.5px] font-bold" style="background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#bae6fd">🇺🇸 VOA Learning English</a>
-            <a href="https://www.ted.com/talks" target="_blank" rel="noopener" class="text-center py-1 rounded-lg text-[8.5px] font-bold" style="background:rgba(244,63,94,.14);border:1px solid rgba(251,113,133,.35);color:#fecdd3">🎙️ TED Talks</a>
-          </div>
-        </div>
-
+      const stagePickerHtml = `
         <div class="grid grid-cols-4 gap-1">
           ${ENGLISH_STAGES.map(s => `
             <button type="button" data-eng-activate="${s.id}" class="py-1.5 rounded-xl text-[9px] font-extrabold" style="${st.activeStage === s.id ? `background:${s.color};color:#0f172a` : 'background:rgba(15,23,42,.88);color:#e2e8f0;border:1px solid rgba(148,163,184,.28)'}">
               م${s.id} • ${s.id === 1 ? 'A2' : (s.id === 2 ? 'B2' : (s.id === 3 ? 'C1' : 'C2'))}
             </button>`).join('')}
         </div>
+      `;
 
-        <div class="rounded-2xl p-2.5 space-y-2" style="background:${active.bg};border:1.5px solid ${active.border}">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <p class="text-[11px] font-black" style="color:${active.color}">${active.title}</p>
-              <p class="text-[8.5px]" style="color:#e2e8f0">${active.level} • ${active.lessons.length} دروس صوتية • ${active.duration}</p>
+      const pronouncerHtml = `
+        <div class="rounded-2xl p-2.5 space-y-1.5" style="background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.32)">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[9.5px] font-extrabold" style="color:#7dd3fc">🎙️ انطق أي كلمة أو جملة أمريكية فوراً</p>
+            <div class="flex items-center gap-1">
+              ${[0.75, 1.0, 1.25].map(r => `<button type="button" data-eng-rate="${r}" class="px-1.5 py-0.5 rounded-md text-[8px] font-extrabold mono" style="${engRate === r ? 'background:#38bdf8;color:#0f172a' : 'background:rgba(2,6,23,.65);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)'}">${r}x</button>`).join('')}
             </div>
-            <button type="button" id="btnStopEngAudio" class="px-2 py-0.5 rounded-lg text-[8px] font-bold" style="background:rgba(244,63,94,.22);border:1px solid rgba(251,113,133,.45);color:#fecdd3">⏹ إيقاف الصوت</button>
           </div>
+          <input id="engCustomText" type="text" dir="ltr" placeholder="Type any English word or sentence..." class="w-full rounded-xl px-2.5 py-1.5 text-[10.5px] font-semibold" style="background:rgba(2,6,23,.72);border:1px solid rgba(148,163,184,.3);color:#f8fafc" />
+          <div class="grid grid-cols-4 gap-1">
+            <button type="button" id="btnEngSpeakCustom" class="py-1 rounded-lg text-[8.5px] font-extrabold" style="background:rgba(56,189,248,.22);border:1px solid rgba(56,189,248,.45);color:#e0f2fe">🔊 انطقها</button>
+            <button type="button" id="btnEngSpeakSlow" class="py-1 rounded-lg text-[8.5px] font-bold" style="background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.4);color:#fde68a">🐢 بطيء</button>
+            <button type="button" id="btnEngSpeakRep3" class="py-1 rounded-lg text-[8.5px] font-bold" style="background:rgba(16,185,129,.22);border:1px solid rgba(52,211,153,.45);color:#d1fae5">🔁 ×3</button>
+            <button type="button" id="btnStopEngAudio" class="py-1 rounded-lg text-[8.5px] font-bold" style="background:rgba(244,63,94,.2);border:1px solid rgba(251,113,133,.4);color:#fecdd3">⏹ إيقاف</button>
+          </div>
+        </div>
+      `;
 
+      const courseHtml = `
+        ${pronouncerHtml}
+        ${stagePickerHtml}
+        <div class="rounded-2xl p-2.5 space-y-2" style="background:${active.bg};border:1.5px solid ${active.border}">
+          <div>
+            <p class="text-[11px] font-black" style="color:${active.color}">${active.title}</p>
+            <p class="text-[8.5px]" style="color:#e2e8f0">${active.level} • ${active.lessons.length} دروس صوتية كاملة داخل التطبيق</p>
+          </div>
           <div class="space-y-2">
             ${active.lessons.map((ls, li) => {
               const isOpen = engOpenLesson === ls.id;
@@ -2076,7 +2167,8 @@
                             <p class="text-[9px]" style="color:#cbd5e1">${it.ar}</p>
                             <div class="flex items-center gap-1 pt-0.5">
                               <button type="button" data-eng-say="${ls.id}:${idx}:0" class="px-2 py-0.5 rounded-md text-[8.5px] font-bold" style="background:rgba(56,189,248,.22);border:1px solid rgba(56,189,248,.45);color:#e0f2fe">🔊 استمع</button>
-                              <button type="button" data-eng-say="${ls.id}:${idx}:1" class="px-2 py-0.5 rounded-md text-[8.5px] font-bold" style="background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.4);color:#fde68a">🐢 بطيء 0.7x</button>
+                              <button type="button" data-eng-say="${ls.id}:${idx}:1" class="px-2 py-0.5 rounded-md text-[8.5px] font-bold" style="background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.4);color:#fde68a">🐢 بطيء</button>
+                              <button type="button" data-eng-say="${ls.id}:${idx}:3" class="px-2 py-0.5 rounded-md text-[8.5px] font-bold" style="background:rgba(16,185,129,.2);border:1px solid rgba(52,211,153,.4);color:#d1fae5">🔁 ×3</button>
                             </div>
                           </div>
                         `).join('')}
@@ -2088,7 +2180,6 @@
               `;
             }).join('')}
           </div>
-
           <div class="rounded-xl p-2.5 space-y-2" style="background:rgba(2,6,23,.58);border:1px solid rgba(192,132,252,.35)">
             <p class="text-[9.5px] font-extrabold" style="color:#e9d5ff">🧠 اختبار سريع — المرحلة ${active.id}</p>
             ${active.quiz.map((qz, qi) => {
@@ -2114,11 +2205,68 @@
         </div>
       `;
 
+      const dlg = ENG_DIALOGUES[active.id] || ENG_DIALOGUES[1];
+      const dialogHtml = `
+        ${pronouncerHtml}
+        ${stagePickerHtml}
+        <div class="rounded-2xl p-2.5 space-y-2" style="background:${active.bg};border:1.5px solid ${active.border}">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-black" style="color:${active.color}">💬 ${dlg.title}</p>
+            <button type="button" id="btnPlayFullDialog" class="px-2.5 py-1 rounded-lg text-[8.5px] font-extrabold" style="background:rgba(16,185,129,.28);border:1px solid rgba(52,211,153,.6);color:#d1fae5">▶ تشغيل الحوار</button>
+          </div>
+          <p class="text-[8.5px]" style="color:#cbd5e1">بصوتين مختلفين (A / B) لتقليد المحادثة الأمريكية الواقعية بالكامل داخل التطبيق.</p>
+          <div class="space-y-1.5">
+            ${dlg.lines.map((ln, idx) => `
+              <div class="rounded-xl p-2 space-y-1" style="background:${ln.sp === 'A' ? 'rgba(2,6,23,.65)' : 'rgba(30,41,59,.75)'};border:1px solid ${ln.sp === 'A' ? 'rgba(56,189,248,.32)' : 'rgba(251,191,36,.32)'}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[8px] font-black px-1.5 py-0.5 rounded" style="background:${ln.sp === 'A' ? 'rgba(56,189,248,.22);color:#7dd3fc' : 'rgba(251,191,36,.22);color:#fde68a'}">المتحدث ${ln.sp}</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-eng-dlg="${idx}:0" class="px-1.5 py-0.5 rounded text-[8px] font-bold" style="background:rgba(56,189,248,.2);color:#e0f2fe">🔊</button>
+                    <button type="button" data-eng-dlg="${idx}:1" class="px-1.5 py-0.5 rounded text-[8px] font-bold" style="background:rgba(251,191,36,.2);color:#fde68a">🐢</button>
+                  </div>
+                </div>
+                <p class="text-[10.5px] font-bold leading-snug" dir="ltr" style="color:#f8fafc;text-align:left">${ln.en}</p>
+                <p class="text-[9px]" style="color:#cbd5e1">${ln.ar}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const vlist = ENG_VOCAB[active.id] || ENG_VOCAB[1];
+      const vocabHtml = `
+        ${pronouncerHtml}
+        ${stagePickerHtml}
+        <div class="rounded-2xl p-2.5 space-y-2" style="background:${active.bg};border:1.5px solid ${active.border}">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-black" style="color:${active.color}">📚 مفردات المرحلة ${active.id} الصوتية (${vlist.length})</p>
+            <button type="button" id="btnPlayAllVocab" class="px-2.5 py-1 rounded-lg text-[8.5px] font-extrabold" style="background:rgba(16,185,129,.28);border:1px solid rgba(52,211,153,.6);color:#d1fae5">▶ تشغيل الكل</button>
+          </div>
+          <div class="space-y-1.5">
+            ${vlist.map((vc, idx) => `
+              <div class="rounded-xl p-2 space-y-1" style="background:rgba(2,6,23,.65);border:1px solid rgba(148,163,184,.2)">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-black" dir="ltr" style="color:${active.color}">${vc.w}</span>
+                    <span class="text-[9.5px] font-bold mr-1.5" style="color:#f8fafc">— ${vc.ar}</span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-eng-vcword="${idx}" class="px-1.5 py-0.5 rounded text-[8px] font-bold" style="background:rgba(56,189,248,.22);color:#e0f2fe">🔊 الكلمة</button>
+                    <button type="button" data-eng-vcex="${idx}" class="px-1.5 py-0.5 rounded text-[8px] font-bold" style="background:rgba(16,185,129,.22);color:#d1fae5">🎧 الجملة</button>
+                  </div>
+                </div>
+                <p class="text-[9.5px]" dir="ltr" style="color:#cbd5e1;text-align:left">${vc.ex}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
       const roadmapHtml = `
         <div class="rounded-2xl p-2.5 space-y-2" style="background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.25)">
           <div class="flex items-center justify-between">
             <p class="text-[10px] font-extrabold" style="color:#e2e8f0">✅ مهام اليوم (${dailyDone}/3)</p>
-            <span class="text-[8px] mono" style="color:#94a3b8">${st.lastDay}</span>
+            <span class="text-[8px] mono" style="color:#94a3b8">${st.lastDay} • أيام الإنجاز: ${st.daysDone || 0}</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 text-[9px]">
             <button type="button" data-eng-daily="listening" class="py-1.5 px-1 rounded-xl font-bold border" style="${st.daily.listening ? 'background:rgba(16,185,129,.22);border-color:rgba(52,211,153,.6);color:#a7f3d0' : 'background:rgba(2,6,23,.55);border-color:rgba(148,163,184,.25);color:#cbd5e1'}">${st.daily.listening ? '✓ ' : ''}🎧 الاستماع</button>
@@ -2167,45 +2315,54 @@
         </div>
       `;
 
+      const bodyHtml = engViewTab === 'course' ? courseHtml
+        : (engViewTab === 'dialog' ? dialogHtml
+        : (engViewTab === 'vocab' ? vocabHtml : roadmapHtml));
+
       panel.innerHTML = `
         <div class="rounded-2xl p-3 space-y-2.5" style="background:linear-gradient(145deg,rgba(15,23,42,.95),rgba(12,74,110,.55));border:1px solid rgba(56,189,248,.4)">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <p class="text-[12px] font-black" style="color:#7dd3fc">🇺🇸 كورس الإنجليزية الأمريكية الصوتي</p>
-              <p class="text-[9px]" style="color:#cbd5e1">16 درساً صوتياً + اختبارات + خارطة <b class="mono">0 → C2</b> (يعمل بدون إنترنت)</p>
+              <p class="text-[12px] font-black" style="color:#7dd3fc">🇺🇸 استوديو الإنجليزية الأمريكية الصوتي</p>
+              <p class="text-[9px]" style="color:#cbd5e1">16 درساً + 4 حوارات + 40 مفردة + ناطق حرّ (كلّه بالصوت وبدون إنترنت)</p>
             </div>
             <span class="shrink-0 text-[9px] font-extrabold px-2 py-0.5 rounded-full mono" style="background:rgba(56,189,248,.2);color:#e0f2fe;border:1px solid rgba(56,189,248,.4)">${lessonsCount}/${totalLessons}</span>
           </div>
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-[8.5px]">
-              <span style="color:#94a3b8">تقدّم الدروس الصوتية</span>
-              <span class="font-bold mono" style="color:#34d399">${lessonsPct}%</span>
-            </div>
-            <div class="w-full h-2 rounded-full overflow-hidden" style="background:rgba(2,6,23,.7)">
-              <div style="width:${lessonsPct}%;height:100%;background:linear-gradient(90deg,#38bdf8,#34d399);border-radius:999px"></div>
-            </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:rgba(2,6,23,.7)">
+            <div style="width:${lessonsPct}%;height:100%;background:linear-gradient(90deg,#38bdf8,#34d399);border-radius:999px"></div>
           </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-eng-view="course" class="py-1.5 rounded-xl text-[9.5px] font-extrabold" style="${engViewTab === 'course' ? 'background:#38bdf8;color:#0f172a' : 'background:rgba(2,6,23,.55);color:#e2e8f0;border:1px solid rgba(148,163,184,.3)'}">🎧 الدروس الصوتية (16)</button>
-            <button type="button" data-eng-view="roadmap" class="py-1.5 rounded-xl text-[9.5px] font-extrabold" style="${engViewTab === 'roadmap' ? 'background:#fbbf24;color:#0f172a' : 'background:rgba(2,6,23,.55);color:#e2e8f0;border:1px solid rgba(148,163,184,.3)'}">🗺️ الخطة والمؤقّت</button>
+          <div class="grid grid-cols-4 gap-1">
+            <button type="button" data-eng-view="course" class="py-1.5 rounded-xl text-[8.5px] font-extrabold" style="${engViewTab === 'course' ? 'background:#38bdf8;color:#0f172a' : 'background:rgba(2,6,23,.55);color:#e2e8f0;border:1px solid rgba(148,163,184,.3)'}">🎧 الدروس</button>
+            <button type="button" data-eng-view="dialog" class="py-1.5 rounded-xl text-[8.5px] font-extrabold" style="${engViewTab === 'dialog' ? 'background:#34d399;color:#0f172a' : 'background:rgba(2,6,23,.55);color:#e2e8f0;border:1px solid rgba(148,163,184,.3)'}">💬 حوارات</button>
+            <button type="button" data-eng-view="vocab" class="py-1.5 rounded-xl text-[8.5px] font-extrabold" style="${engViewTab === 'vocab' ? 'background:#c084fc;color:#0f172a' : 'background:rgba(2,6,23,.55);color:#e2e8f0;border:1px solid rgba(148,163,184,.3)'}">📚 مفردات</button>
+            <button type="button" data-eng-view="roadmap" class="py-1.5 rounded-xl text-[8.5px] font-extrabold" style="${engViewTab === 'roadmap' ? 'background:#fbbf24;color:#0f172a' : 'background:rgba(2,6,23,.55);color:#e2e8f0;border:1px solid rgba(148,163,184,.3)'}">🗺️ الخطة</button>
           </div>
         </div>
-        ${engViewTab === 'course' ? courseHtml : roadmapHtml}
+        ${bodyHtml}
       `;
 
       // Wire sub-view switcher
       panel.querySelectorAll('[data-eng-view]').forEach(btn => {
-        btn.onclick = () => { engViewTab = btn.dataset.engView; renderEnglishRoadmap(); };
+        btn.onclick = () => { stopEngSpeech(); engViewTab = btn.dataset.engView; renderEnglishRoadmap(); };
       });
-
       // Wire speed rate
       panel.querySelectorAll('[data-eng-rate]').forEach(btn => {
         btn.onclick = () => { engRate = Number(btn.dataset.engRate); renderEnglishRoadmap(); };
       });
-
-      // Stop audio
-      const stopBtn = $('btnStopEngAudio');
-      if (stopBtn) stopBtn.onclick = () => { stopEngSpeech(); showToast('تم إيقاف الصوت'); };
+      // Wire free pronouncer
+      const getCustomTxt = () => {
+        const el = $('engCustomText');
+        const v = el ? el.value.trim() : '';
+        if (!v) showToast('اكتب كلمة أو جملة إنجليزية أولاً', true);
+        return v;
+      };
+      if ($('btnEngSpeakCustom')) $('btnEngSpeakCustom').onclick = () => { const t = getCustomTxt(); if (t) speakEnUS(t, engRate); };
+      if ($('btnEngSpeakSlow')) $('btnEngSpeakSlow').onclick = () => { const t = getCustomTxt(); if (t) speakEnUS(t, 0.7); };
+      if ($('btnEngSpeakRep3')) $('btnEngSpeakRep3').onclick = () => {
+        const t = getCustomTxt(); if (!t) return;
+        stopEngSpeech(); engPlayQueue = [t, t, t]; engPlayingAll = true; playEngQueue();
+      };
+      if ($('btnStopEngAudio')) $('btnStopEngAudio').onclick = () => { stopEngSpeech(); showToast('تم إيقاف الصوت'); };
 
       // Open/close lesson
       panel.querySelectorAll('[data-eng-open]').forEach(btn => {
@@ -2215,21 +2372,20 @@
           renderEnglishRoadmap();
         };
       });
-
-      // Play single sentence
+      // Play single sentence / slow / 3x repeat
       panel.querySelectorAll('[data-eng-say]').forEach(btn => {
         btn.onclick = () => {
           stopEngSpeech();
-          const [lid, idxStr, isSlow] = btn.dataset.engSay.split(':');
+          const [lid, idxStr, mode] = btn.dataset.engSay.split(':');
           const ls = active.lessons.find(l => l.id === lid);
-          if (!ls) return;
-          const it = ls.items[Number(idxStr)];
-          if (!it) return;
-          speakEnUS(it.en, isSlow === '1' ? 0.7 : engRate);
+          if (!ls || !ls.items[Number(idxStr)]) return;
+          const txt = ls.items[Number(idxStr)].en;
+          if (mode === '1') speakEnUS(txt, 0.7);
+          else if (mode === '3') { engPlayQueue = [txt, txt, txt]; engPlayingAll = true; playEngQueue(); }
+          else speakEnUS(txt, engRate);
         };
       });
-
-      // Play full lesson (Shadowing queue)
+      // Play full lesson queue
       panel.querySelectorAll('[data-eng-playall]').forEach(btn => {
         btn.onclick = () => {
           stopEngSpeech();
@@ -2238,10 +2394,41 @@
           engPlayQueue = ls.items.map(it => it.en);
           engPlayingAll = true;
           showToast('بدأ تشغيل الدرس — كرّر بصوتك خلفه 🎙️');
-          playLessonQueue();
+          playEngQueue();
         };
       });
-
+      // Play dialogue lines & full dialogue (Speaker A pitch 1.0, Speaker B pitch 1.18)
+      panel.querySelectorAll('[data-eng-dlg]').forEach(btn => {
+        btn.onclick = () => {
+          stopEngSpeech();
+          const [idxStr, isSlow] = btn.dataset.engDlg.split(':');
+          const ln = dlg.lines[Number(idxStr)];
+          if (!ln) return;
+          speakEnUS(ln.en, isSlow === '1' ? 0.7 : engRate, null, ln.sp === 'A' ? 0.96 : 1.18);
+        };
+      });
+      if ($('btnPlayFullDialog')) $('btnPlayFullDialog').onclick = () => {
+        stopEngSpeech();
+        engPlayQueue = dlg.lines.map(ln => ({ text: ln.en, pitch: ln.sp === 'A' ? 0.96 : 1.18, rate: engRate }));
+        engPlayingAll = true;
+        showToast('بدأ تشغيل الحوار بصوتين 🎧');
+        playEngQueue();
+      };
+      // Play vocab word / example / all
+      panel.querySelectorAll('[data-eng-vcword]').forEach(btn => {
+        btn.onclick = () => { stopEngSpeech(); const vc = vlist[Number(btn.dataset.engVcword)]; if (vc) speakEnUS(vc.w, engRate); };
+      });
+      panel.querySelectorAll('[data-eng-vcex]').forEach(btn => {
+        btn.onclick = () => { stopEngSpeech(); const vc = vlist[Number(btn.dataset.engVcex)]; if (vc) speakEnUS(vc.ex, engRate); };
+      });
+      if ($('btnPlayAllVocab')) $('btnPlayAllVocab').onclick = () => {
+        stopEngSpeech();
+        engPlayQueue = [];
+        vlist.forEach(vc => { engPlayQueue.push(vc.w); engPlayQueue.push(vc.ex); });
+        engPlayingAll = true;
+        showToast('بدأ تشغيل جميع مفردات المرحلة 📚');
+        playEngQueue();
+      };
       // Mark lesson done
       panel.querySelectorAll('[data-eng-lsdone]').forEach(btn => {
         btn.onclick = () => {
@@ -2249,158 +2436,78 @@
           const cur = loadEngState();
           if (cur.lessonsDone.includes(lid)) cur.lessonsDone = cur.lessonsDone.filter(x => x !== lid);
           else { cur.lessonsDone.push(lid); showToast('أحسنت! تم إتمام الدرس ✓'); }
-          saveEngState(cur);
-          renderEnglishRoadmap();
+          saveEngState(cur); renderEnglishRoadmap();
         };
       });
-
       // Quiz answer
       panel.querySelectorAll('[data-eng-quiz]').forEach(btn => {
         btn.onclick = () => {
           const [qKey, oiStr] = btn.dataset.engQuiz.split(':');
-          const qi = Number(qKey.split('-')[1]);
-          const oi = Number(oiStr);
-          const cur = loadEngState();
-          cur.quizDone[qKey] = oi;
-          saveEngState(cur);
+          const qi = Number(qKey.split('-')[1]), oi = Number(oiStr);
+          const cur = loadEngState(); cur.quizDone[qKey] = oi; saveEngState(cur);
           if (active.quiz[qi] && oi === active.quiz[qi].ans) showToast('إجابة صحيحة! 👏');
           else showToast('إجابة غير صحيحة — راجع الدرس فوق', true);
           renderEnglishRoadmap();
         };
       });
-
-      // Wire daily checklist
+      // Daily checklist
       panel.querySelectorAll('[data-eng-daily]').forEach(btn => {
         btn.onclick = () => {
           const key = btn.dataset.engDaily;
-          const cur = loadEngState();
-          cur.daily[key] = !cur.daily[key];
+          const cur = loadEngState(); cur.daily[key] = !cur.daily[key];
           if (cur.daily.listening && cur.daily.vocab && cur.daily.output && !cur.countedToday) {
-            cur.daysDone = (cur.daysDone || 0) + 1;
-            cur.countedToday = true;
+            cur.daysDone = (cur.daysDone || 0) + 1; cur.countedToday = true;
             showToast('أحسنت! أتممت مهام الإنجليزية لليوم ✓');
           }
-          saveEngState(cur);
-          renderEnglishRoadmap();
+          saveEngState(cur); renderEnglishRoadmap();
         };
       });
-
-      // Wire stage activation
+      // Stage activation
       panel.querySelectorAll('[data-eng-activate]').forEach(btn => {
         btn.onclick = () => {
-          const cur = loadEngState();
-          const newId = Number(btn.dataset.engActivate);
+          stopEngSpeech();
+          const cur = loadEngState(), newId = Number(btn.dataset.engActivate);
           cur.activeStage = newId;
           const stObj = ENGLISH_STAGES.find(s => s.id === newId);
           if (stObj && stObj.lessons.length) engOpenLesson = stObj.lessons[0].id;
-          saveEngState(cur);
-          renderEnglishRoadmap();
+          saveEngState(cur); renderEnglishRoadmap();
         };
       });
-
-      // Wire stage completion
+      // Stage completion
       panel.querySelectorAll('[data-eng-complete]').forEach(btn => {
         btn.onclick = () => {
-          const id = Number(btn.dataset.engComplete);
-          const cur = loadEngState();
+          const id = Number(btn.dataset.engComplete), cur = loadEngState();
           if (cur.completed.includes(id)) cur.completed = cur.completed.filter(x => x !== id);
-          else {
-            cur.completed.push(id);
-            if (id < 4) cur.activeStage = id + 1;
-            showToast(`ممتاز! تم إتمام المرحلة ${id} 🎉`);
-          }
-          saveEngState(cur);
-          renderEnglishRoadmap();
+          else { cur.completed.push(id); if (id < 4) cur.activeStage = id + 1; showToast(`ممتاز! تم إتمام المرحلة ${id} 🎉`); }
+          saveEngState(cur); renderEnglishRoadmap();
         };
       });
-
-      // Wire timer presets
+      // Timer
       panel.querySelectorAll('[data-eng-mins]').forEach(btn => {
         btn.onclick = () => {
           if (engTimerHandle) { clearInterval(engTimerHandle); engTimerHandle = null; }
-          engTimerRunning = false;
-          engTimerSecs = Number(btn.dataset.engMins) * 60;
-          updateEngTimerDisplay();
-          const tgl = $('btnEngTimerToggle');
-          if (tgl) tgl.textContent = '▶ ابدأ الجلسة';
+          engTimerRunning = false; engTimerSecs = Number(btn.dataset.engMins) * 60; updateEngTimerDisplay();
+          const tgl = $('btnEngTimerToggle'); if (tgl) tgl.textContent = '▶ ابدأ الجلسة';
         };
       });
-
       const tgl = $('btnEngTimerToggle');
-      if (tgl) {
-        tgl.onclick = () => {
-          if (engTimerRunning) {
-            clearInterval(engTimerHandle); engTimerHandle = null; engTimerRunning = false;
-            tgl.textContent = '▶ متابعة الجلسة';
-          } else {
-            engTimerRunning = true; tgl.textContent = '⏸ إيقاف مؤقت';
-            engTimerHandle = setInterval(() => {
-              if (engTimerSecs > 0) { engTimerSecs--; updateEngTimerDisplay(); }
-              else {
-                clearInterval(engTimerHandle); engTimerHandle = null; engTimerRunning = false;
-                tgl.textContent = '▶ ابدأ الجلسة';
-                showToast('انتهت جلسة التدريب اليومي! 👏');
-              }
-            }, 1000);
-          }
-        };
-      }
-
-      const rst = $('btnEngTimerReset');
-      if (rst) {
-        rst.onclick = () => {
-          if (engTimerHandle) { clearInterval(engTimerHandle); engTimerHandle = null; }
-          engTimerRunning = false; engTimerSecs = 15 * 60; updateEngTimerDisplay();
-          if (tgl) tgl.textContent = '▶ ابدأ الجلسة';
-        };
-      }
-    }
-
-    // ============ SCATTER PLOT + OLS REGRESSION LINE ============
-    function renderCompsScatter() {
-      const box = $('compsScatterBox'), wrap = $('compsScatterSvg');
-      if (!box || !wrap) return;
-      const valid = comps
-        .filter(c => Number(c.price) > 0 && Number(c.area) > 0)
-        .map(c => ({ area: Number(c.area), price: Number(c.price) * (1 + (Number(c.adjPct) || 0) / 100) }));
-      if (valid.length < 3) { box.classList.add('hidden'); return; }
-      const xs = valid.map(v => v.area), ys = valid.map(v => v.price);
-      const minX = Math.min(...xs), maxX = Math.max(...xs), spanX = Math.max(1, maxX - minX);
-      const minY = Math.min(...ys), maxY = Math.max(...ys), spanY = Math.max(1, maxY - minY);
-      const n = valid.length;
-      const xBar = xs.reduce((a, b) => a + b, 0) / n;
-      const yBar = ys.reduce((a, b) => a + b, 0) / n;
-      let sxx = 0, sxy = 0;
-      for (const v of valid) { sxx += Math.pow(v.area - xBar, 2); sxy += (v.area - xBar) * (v.price - yBar); }
-      const slope = sxx > 0 ? sxy / sxx : 0;
-      const intercept = yBar - slope * xBar;
-
-      const px = (x) => 24 + ((x - minX) / spanX) * 252;
-      const py = (y) => 112 - ((y - minY) / spanY) * 92;
-
-      const dots = valid.map(v => `<circle cx="${px(v.area).toFixed(1)}" cy="${py(v.price).toFixed(1)}" r="4" fill="#22d3ee" opacity="0.9" />`).join('');
-      const y1 = intercept + slope * minX, y2 = intercept + slope * maxX;
-      const line = sxx > 0 ? `<line x1="${px(minX).toFixed(1)}" y1="${py(Math.max(minY, Math.min(maxY, y1))).toFixed(1)}" x2="${px(maxX).toFixed(1)}" y2="${py(Math.max(minY, Math.min(maxY, y2))).toFixed(1)}" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3" />` : '';
-
-      const subjArea = Number($('propArea').value) || 0;
-      let subjDot = '';
-      if (subjArea > 0 && sxx > 0 && subjArea >= minX * 0.5 && subjArea <= maxX * 1.5) {
-        const sp = intercept + slope * subjArea;
-        if (sp >= minY * 0.5 && sp <= maxY * 1.5) {
-          subjDot = `<circle cx="${Math.max(24, Math.min(276, px(subjArea))).toFixed(1)}" cy="${Math.max(18, Math.min(114, py(sp))).toFixed(1)}" r="5" fill="#34d399" stroke="#fff" stroke-width="1.2" />`;
+      if (tgl) tgl.onclick = () => {
+        if (engTimerRunning) {
+          clearInterval(engTimerHandle); engTimerHandle = null; engTimerRunning = false; tgl.textContent = '▶ متابعة الجلسة';
+        } else {
+          engTimerRunning = true; tgl.textContent = '⏸ إيقاف مؤقت';
+          engTimerHandle = setInterval(() => {
+            if (engTimerSecs > 0) { engTimerSecs--; updateEngTimerDisplay(); }
+            else { clearInterval(engTimerHandle); engTimerHandle = null; engTimerRunning = false; tgl.textContent = '▶ ابدأ الجلسة'; showToast('انتهت جلسة التدريب اليومي! 👏'); }
+          }, 1000);
         }
-      }
-
-      box.classList.remove('hidden');
-      wrap.innerHTML = `<svg viewBox="0 0 296 128" class="w-full h-32">
-        <line x1="24" y1="112" x2="276" y2="112" stroke="#334155" stroke-width="1" />
-        <line x1="24" y1="18" x2="24" y2="112" stroke="#334155" stroke-width="1" />
-        ${line}${dots}${subjDot}
-        <text x="24" y="124" fill="#94a3b8" font-size="8">${Math.round(minX)}م²</text>
-        <text x="276" y="124" text-anchor="end" fill="#94a3b8" font-size="8">${Math.round(maxX)}م²</text>
-        <text x="2" y="24" fill="#94a3b8" font-size="8">${Math.round(maxY / 1000)}k</text>
-        <text x="2" y="112" fill="#94a3b8" font-size="8">${Math.round(minY / 1000)}k</text>
-      </svg>`;
+      };
+      const rst = $('btnEngTimerReset');
+      if (rst) rst.onclick = () => {
+        if (engTimerHandle) { clearInterval(engTimerHandle); engTimerHandle = null; }
+        engTimerRunning = false; engTimerSecs = 15 * 60; updateEngTimerDisplay();
+        if (tgl) tgl.textContent = '▶ ابدأ الجلسة';
+      };
     }
 
     const _origCalcComps = calcComps;
