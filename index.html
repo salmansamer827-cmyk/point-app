@@ -3557,11 +3557,9 @@
 
       const ms = computeMasterScore();
       const r = ms.r;
-      if (r.price <= 0 && r.vals.length === 0) {
-        card.classList.add('hidden');
-        return;
-      }
       card.classList.remove('hidden');
+      if (typeof renderWorthVerdictCard === 'function') renderWorthVerdictCard();
+      if (typeof renderSuggestedPriceCard === 'function') renderSuggestedPriceCard();
 
       const score = ms.total;
       let buyerAction = 'تفاوض / احتفاظ', sellerAction = 'احتفاظ بالتأجير', color = '#fbbf24', zone = 'hold';
@@ -3594,8 +3592,8 @@
           <p class="font-extrabold" style="color:${color}">${buyerAction}</p>
         </div>
         <div class="rounded-lg p-1.5 border border-slate-700 bg-slate-900/80">
-          <p class="text-[8px] text-slate-400">للمالك</p>
-          <p class="font-extrabold text-white">${sellerAction}</p>
+          <p class="text-[8px]" style="color:#94a3b8">للمالك</p>
+          <p class="font-extrabold" style="color:#f1f5f9">${sellerAction}</p>
         </div>`;
 
       if (bBox) {
@@ -3856,6 +3854,8 @@
     };
 
     setTimeout(() => { renderBuySellCharts(); }, 500);
-</script>
+
+    try { renderWorthVerdictCard(); } catch(e) {}
+  </script>
 </body>
 </html>
