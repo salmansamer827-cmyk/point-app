@@ -2530,7 +2530,7 @@
       try {
         if (typeof getRealDataStatus === 'function') {
           const rs = getRealDataStatus();
-          realPct = Math.round((rs.done / rs.total) * 100);
+          realPct = (typeof rs.pct === 'number') ? Math.round(rs.pct) : Math.round((rs.done / 4) * 100);
         }
       } catch (e) {}
 
