@@ -603,7 +603,7 @@
         <div id="balancedPortfolioCard" class="glass rounded-2xl p-3 space-y-2.5 border border-emerald-500/30">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-[11px] font-extrabold text-emerald-300">📊 المحفظة الاستثمارية المتوازنة (5 فئات)</h3>
+              <h3 class="text-[11px] font-extrabold text-emerald-300">📊 المحفظة الاستثمارية المتوازنة (6 فئات)</h3>
               <p class="text-[8.5px] text-slate-400">قابلة للتعديل والحفظ محلياً — توزيع متوازن للنمو والدخل والتحوط</p>
             </div>
             <span id="bpTotalPctBadge" class="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 mono">100%</span>
@@ -627,6 +627,13 @@
 
           <div id="bpAssetsList" class="space-y-1.5"></div>
           <div id="bpReMatchBox" class="bg-slate-950/70 border border-cyan-500/25 rounded-xl p-2 text-[9px] text-slate-300"></div>
+          <div class="bg-slate-950/75 border border-rose-500/25 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[9px] font-extrabold text-rose-300">🛟 كفاية صندوق الطوارئ (المصروف الشهري $)</span>
+              <input id="bpMonthlyExp" type="number" min="0" step="100" value="1500" dir="ltr" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5 text-[9.5px] font-extrabold text-white text-center mono" />
+            </div>
+            <div id="bpEfCoverageBox" class="text-[8.5px] text-slate-300"></div>
+          </div>
 
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" id="btnBpSave" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-[9px] py-1.5 rounded-lg">💾 حفظ</button>
@@ -4350,10 +4357,11 @@
     try { loadRcForLocation(); } catch (_) {}
 
     // ============ BALANCED 5-ASSET INVESTMENT PORTFOLIO ============
-    const BP_STORE_KEY = 'point_balanced_portfolio_v1';
+    const BP_STORE_KEY = 'point_balanced_portfolio_v2';
     const BP_DEFAULT = {
       capital: 100000,
-      weights: { us: 35, re: 25, crypto: 20, gold: 15, silver: 5 }
+      monthlyExp: 1500,
+      weights: { us: 35, re: 25, crypto: 10, gold: 15, silver: 5, ef: 10 }
     };
     const BP_ASSETS = [
       {
@@ -4390,6 +4398,13 @@
         tickers: 'معادن ثمينة وصناعية',
         color: '#cbd5e1',
         desc: 'أصل تحوط وصناعي مكمل للذهب، يضيف حساسية أعلى لحركات أسواق المعادن الثمينة.'
+      },
+      {
+        key: 'ef',
+        name: 'صندوق الطوارئ',
+        tickers: 'كاش / سيولة فورية',
+        color: '#fb7185',
+        desc: 'سيولة نقدية جاهزة لتغطية المصاريف الطارئة واقتناص فرص الشراء وقت هبوط السوق دون بيع الأصول بخسارة.'
       }
     ];
 
@@ -4401,12 +4416,14 @@
           if (d && Number(d.capital) >= 0 && d.weights) {
             return {
               capital: Number(d.capital),
+              monthlyExp: Number(d.monthlyExp ?? 1500),
               weights: {
                 us: Number(d.weights.us ?? 35),
                 re: Number(d.weights.re ?? 25),
-                crypto: Number(d.weights.crypto ?? 20),
+                crypto: Number(d.weights.crypto ?? 10),
                 gold: Number(d.weights.gold ?? 15),
-                silver: Number(d.weights.silver ?? 5)
+                silver: Number(d.weights.silver ?? 5),
+                ef: Number(d.weights.ef ?? 10)
               }
             };
           }
@@ -4528,8 +4545,33 @@
           matchBox.innerHTML = `🏠 <b class="text-cyan-300">حصة العقارات الحالية:</b> <b class="mono text-white">${bpFmtUsd(reBudget)}</b> (${bpState.weights.re}%). أدخل عقاراً بالدولار في تبويب «التقييم» لمقارنته تلقائياً بميزانيتك.`;
         }
       }
+
+      // Emergency Fund coverage calculation
+      const efBox = $('bpEfCoverageBox');
+      const efExpEl = $('bpMonthlyExp');
+      if (efExpEl && document.activeElement !== efExpEl) efExpEl.value = bpState.monthlyExp ?? 1500;
+      if (efBox) {
+        const efAmt = bpState.capital * ((Number(bpState.weights.ef) || 0) / 100);
+        const mExp = Math.max(0, Number(bpState.monthlyExp) || 0);
+        if (mExp <= 0) {
+          efBox.innerHTML = `رصيد الطوارئ الحالي: <b class="mono text-white">${bpFmtUsd(efAmt)}</b> — أدخل مصروفك الشهري لحساب عدد أشهر التغطية.`;
+        } else {
+          const months = efAmt / mExp;
+          let status = '❌ غير كافٍ (يُنصح برفعه إلى 6 أشهر)';
+          let stColor = '#fb7185';
+          if (months >= 6) { status = '✅ آمن وممتاز (6+ أشهر تغطية)'; stColor = '#34d399'; }
+          else if (months >= 3) { status = '⚠️ مقبول مبدئياً (الأفضل 6 أشهر)'; stColor = '#fbbf24'; }
+          efBox.innerHTML = `رصيد الصندوق: <b class="mono text-white">${bpFmtUsd(efAmt)}</b> • يغطي <b class="mono" style="color:${stColor}">${months.toFixed(1)} شهر</b> — <span style="color:${stColor}" class="font-bold">${status}</span>`;
+        }
+      }
     }
 
+    if ($('bpMonthlyExp')) {
+      $('bpMonthlyExp').oninput = () => {
+        bpState.monthlyExp = Math.max(0, Number($('bpMonthlyExp').value) || 0);
+        renderBalancedPortfolio();
+      };
+    }
     if ($('bpCapital')) {
       $('bpCapital').oninput = () => {
         bpState.capital = Math.max(0, Number($('bpCapital').value) || 0);
