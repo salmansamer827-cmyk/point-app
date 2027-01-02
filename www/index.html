@@ -599,6 +599,42 @@
           </div>
         </div>
 
+        <!-- Balanced 5-Asset Integrated Investment Portfolio -->
+        <div id="balancedPortfolioCard" class="glass rounded-2xl p-3 space-y-2.5 border border-emerald-500/30">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-[11px] font-extrabold text-emerald-300">📊 المحفظة الاستثمارية المتوازنة (5 فئات)</h3>
+              <p class="text-[8.5px] text-slate-400">قابلة للتعديل والحفظ محلياً — توزيع متوازن للنمو والدخل والتحوط</p>
+            </div>
+            <span id="bpTotalPctBadge" class="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 mono">100%</span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-[9.5px] font-bold text-slate-300 shrink-0">رأس المال ($):</span>
+            <input id="bpCapital" type="number" min="0" step="1000" value="100000" dir="ltr" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-extrabold text-amber-300 text-center mono" />
+          </div>
+          <div class="grid grid-cols-4 gap-1">
+            <button type="button" data-bp-cap="25000" class="bp-cap-chip bg-slate-900 border border-slate-700 text-slate-300 text-[9px] font-bold py-1 rounded-lg mono">$25K</button>
+            <button type="button" data-bp-cap="50000" class="bp-cap-chip bg-slate-900 border border-slate-700 text-slate-300 text-[9px] font-bold py-1 rounded-lg mono">$50K</button>
+            <button type="button" data-bp-cap="100000" class="bp-cap-chip bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[9px] font-extrabold py-1 rounded-lg mono">$100K</button>
+            <button type="button" data-bp-cap="250000" class="bp-cap-chip bg-slate-900 border border-slate-700 text-slate-300 text-[9px] font-bold py-1 rounded-lg mono">$250K</button>
+          </div>
+
+          <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2 flex items-center justify-center gap-3">
+            <svg id="bpDonutSvg" viewBox="0 0 120 120" class="w-28 h-28 shrink-0"></svg>
+            <div id="bpLegend" class="flex-1 space-y-1 text-[9px]"></div>
+          </div>
+
+          <div id="bpAssetsList" class="space-y-1.5"></div>
+          <div id="bpReMatchBox" class="bg-slate-950/70 border border-cyan-500/25 rounded-xl p-2 text-[9px] text-slate-300"></div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="btnBpSave" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-[9px] py-1.5 rounded-lg">💾 حفظ</button>
+            <button type="button" id="btnBpCopy" class="bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-extrabold text-[9px] py-1.5 rounded-lg">📋 نسخ الخطة</button>
+            <button type="button" id="btnBpReset" class="bg-slate-900 border border-slate-700 text-slate-300 font-bold text-[9px] py-1.5 rounded-lg">↺ افتراضي</button>
+          </div>
+        </div>
+
         <!-- Side-by-Side Deal Comparison Matrix -->
         <div id="dealCompareCard" class="hidden glass rounded-2xl p-3 space-y-2 border-cyan-400/25">
           <h3 class="text-[11px] font-extrabold text-cyan-300">🏆 مقارنة الصفقات المحفوظة جنبًا إلى جنب</h3>
@@ -4312,6 +4348,244 @@
       if (bb) { bb.addEventListener('change', renderProRentTiers); bb.addEventListener('input', renderProRentTiers); }
     } catch (_) {}
     try { loadRcForLocation(); } catch (_) {}
+
+    // ============ BALANCED 5-ASSET INVESTMENT PORTFOLIO ============
+    const BP_STORE_KEY = 'point_balanced_portfolio_v1';
+    const BP_DEFAULT = {
+      capital: 100000,
+      weights: { us: 35, re: 25, crypto: 20, gold: 15, silver: 5 }
+    };
+    const BP_ASSETS = [
+      {
+        key: 'us',
+        name: 'الأسهم الأمريكية',
+        tickers: 'AAPL, NVDA, TSLA',
+        color: '#38bdf8',
+        desc: 'محرك النمو الأساسي للمحفظة على المدى الطويل، مع التركيز على الشركات القيادية ذات السيولة العالية.'
+      },
+      {
+        key: 're',
+        name: 'العقارات',
+        tickers: 'بغداد / أصول مدرة للدخل',
+        color: '#34d399',
+        desc: 'لتوليد تدفقات نقدية دورية (إيجارات) وحفظ قيمة رأس المال بأصول ملموسة، ملكية مباشرة أو حصص.'
+      },
+      {
+        key: 'crypto',
+        name: 'العملات الرقمية',
+        tickers: 'BTC, ETH, SOL',
+        color: '#a78bfa',
+        desc: 'الجزء المخصص للنمو المتسارع (Beta العالي)، مع حصر التوزيع في الأصول الأساسية عالية السيولة.'
+      },
+      {
+        key: 'gold',
+        name: 'الذهب',
+        tickers: 'PAXG أو سبائك',
+        color: '#fbbf24',
+        desc: 'صمام الأمان والتحوط ضد التضخم وتقلبات العملات.'
+      },
+      {
+        key: 'silver',
+        name: 'الفضة',
+        tickers: 'معادن ثمينة وصناعية',
+        color: '#cbd5e1',
+        desc: 'أصل تحوط وصناعي مكمل للذهب، يضيف حساسية أعلى لحركات أسواق المعادن الثمينة.'
+      }
+    ];
+
+    function bpLoad() {
+      try {
+        const raw = localStorage.getItem(BP_STORE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d && Number(d.capital) >= 0 && d.weights) {
+            return {
+              capital: Number(d.capital),
+              weights: {
+                us: Number(d.weights.us ?? 35),
+                re: Number(d.weights.re ?? 25),
+                crypto: Number(d.weights.crypto ?? 20),
+                gold: Number(d.weights.gold ?? 15),
+                silver: Number(d.weights.silver ?? 5)
+              }
+            };
+          }
+        }
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(BP_DEFAULT));
+    }
+
+    let bpState = bpLoad();
+
+    function bpFmtUsd(v) {
+      return '$' + Math.round(Number(v) || 0).toLocaleString('en-US');
+    }
+
+    function bpSyncCapChips() {
+      document.querySelectorAll('.bp-cap-chip').forEach(b => {
+        const active = Number(b.dataset.bpCap) === Number(bpState.capital);
+        b.className = active
+          ? 'bp-cap-chip bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[9px] font-extrabold py-1 rounded-lg mono'
+          : 'bp-cap-chip bg-slate-900 border border-slate-700 text-slate-300 text-[9px] font-bold py-1 rounded-lg mono';
+      });
+    }
+
+    function renderBalancedPortfolio() {
+      const capEl = $('bpCapital');
+      if (!capEl) return;
+      if (document.activeElement !== capEl) capEl.value = bpState.capital;
+      bpSyncCapChips();
+
+      const totalPct = BP_ASSETS.reduce((s, a) => s + Math.max(0, Number(bpState.weights[a.key]) || 0), 0);
+      const badge = $('bpTotalPctBadge');
+      if (badge) {
+        const ok = Math.abs(totalPct - 100) < 0.01;
+        badge.textContent = ok ? '100% ✓' : `${totalPct.toFixed(1)}%`;
+        badge.className = ok
+          ? 'text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 mono'
+          : 'text-[9px] font-black px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 mono';
+      }
+
+      // Donut SVG
+      const svg = $('bpDonutSvg');
+      if (svg) {
+        const r = 44, cx = 60, cy = 60, circ = 2 * Math.PI * r;
+        let offset = 0;
+        const denom = totalPct > 0 ? totalPct : 100;
+        const slices = BP_ASSETS.map(a => {
+          const w = Math.max(0, Number(bpState.weights[a.key]) || 0);
+          const len = (w / denom) * circ;
+          const seg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${a.color}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" />`;
+          offset += len;
+          return seg;
+        }).join('');
+        svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1e293b" stroke-width="16" />${slices}
+          <text x="${cx}" y="${cy - 3}" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">رأس المال</text>
+          <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="900" font-family="monospace">${bpFmtUsd(bpState.capital)}</text>`;
+      }
+
+      // Legend
+      const leg = $('bpLegend');
+      if (leg) {
+        leg.innerHTML = BP_ASSETS.map(a => {
+          const w = Math.max(0, Number(bpState.weights[a.key]) || 0);
+          const amt = bpState.capital * (w / 100);
+          return `<div class="flex items-center justify-between gap-1.5">
+            <span class="flex items-center gap-1.5 truncate"><i class="w-2 h-2 rounded-full shrink-0" style="background:${a.color}"></i><b class="text-slate-200 truncate">${a.name}</b></span>
+            <span class="mono text-[8.5px] shrink-0" style="color:${a.color}">${w}% • ${bpFmtUsd(amt)}</span>
+          </div>`;
+        }).join('');
+      }
+
+      // Asset cards
+      const list = $('bpAssetsList');
+      if (list) {
+        list.innerHTML = BP_ASSETS.map(a => {
+          const w = Math.max(0, Number(bpState.weights[a.key]) || 0);
+          const amt = bpState.capital * (w / 100);
+          return `<div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[10px] font-extrabold text-white flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${a.color}"></span>
+                  ${a.name}
+                  <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 mono" style="color:${a.color}" dir="ltr">${a.tickers}</span>
+                </p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <input type="number" step="1" min="0" max="100" data-bp-w="${a.key}" value="${w}" dir="ltr" class="w-11 bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-[9.5px] text-center font-extrabold text-white mono" />
+                <span class="text-[9px] text-slate-400">%</span>
+                <span class="text-[10px] font-black mono min-w-[54px] text-left" style="color:${a.color}">${bpFmtUsd(amt)}</span>
+              </div>
+            </div>
+            <p class="text-[8.5px] text-slate-400 leading-relaxed">${a.desc}</p>
+          </div>`;
+        }).join('');
+
+        list.querySelectorAll('[data-bp-w]').forEach(inp => {
+          inp.oninput = () => {
+            bpState.weights[inp.dataset.bpW] = Math.max(0, Math.min(100, Number(inp.value) || 0));
+            renderBalancedPortfolio();
+          };
+        });
+      }
+
+      // Live link to current evaluated property in Real Estate tab
+      const matchBox = $('bpReMatchBox');
+      if (matchBox) {
+        const reBudget = bpState.capital * ((Number(bpState.weights.re) || 0) / 100);
+        const curPropName = ($('propName') && $('propName').value.trim()) || 'العقار الحالي';
+        const curAsk = Number(($('propAskPrice') && $('propAskPrice').value) || ($('qPrice') && $('qPrice').value) || 0);
+        const curSym = ($('propCurrency') && $('propCurrency').value) || 'USD';
+        if (curAsk > 0 && curSym === 'USD') {
+          const diff = reBudget - curAsk;
+          if (diff >= 0) {
+            matchBox.innerHTML = `🏠 <b class="text-emerald-300">ربط مباشر بالتقييم:</b> «${curPropName}» (${bpFmtUsd(curAsk)}) ضمن ميزانية العقارات المخصصة (${bpFmtUsd(reBudget)}) — يتبقى <b class="mono text-white">${bpFmtUsd(diff)}</b>.`;
+          } else {
+            matchBox.innerHTML = `⚠️ <b class="text-amber-300">ربط مباشر بالتقييم:</b> «${curPropName}» (${bpFmtUsd(curAsk)}) يتجاوز حصة العقارات (${bpFmtUsd(reBudget)}) بـ <b class="mono text-rose-300">${bpFmtUsd(Math.abs(diff))}</b> (يمكن التمويل أو الشراكة/رفع رأس المال).`;
+          }
+        } else {
+          matchBox.innerHTML = `🏠 <b class="text-cyan-300">حصة العقارات الحالية:</b> <b class="mono text-white">${bpFmtUsd(reBudget)}</b> (${bpState.weights.re}%). أدخل عقاراً بالدولار في تبويب «التقييم» لمقارنته تلقائياً بميزانيتك.`;
+        }
+      }
+    }
+
+    if ($('bpCapital')) {
+      $('bpCapital').oninput = () => {
+        bpState.capital = Math.max(0, Number($('bpCapital').value) || 0);
+        renderBalancedPortfolio();
+      };
+    }
+    document.querySelectorAll('.bp-cap-chip').forEach(btn => {
+      btn.onclick = () => {
+        bpState.capital = Number(btn.dataset.bpCap) || 100000;
+        if ($('bpCapital')) $('bpCapital').value = bpState.capital;
+        renderBalancedPortfolio();
+      };
+    });
+    if ($('btnBpSave')) {
+      $('btnBpSave').onclick = () => {
+        try {
+          localStorage.setItem(BP_STORE_KEY, JSON.stringify(bpState));
+          showToast('تم حفظ خطة المحفظة المتوازنة ✓');
+        } catch (_) {
+          showToast('تعذر حفظ المحفظة محلياً', true);
+        }
+      };
+    }
+    if ($('btnBpReset')) {
+      $('btnBpReset').onclick = () => {
+        bpState = JSON.parse(JSON.stringify(BP_DEFAULT));
+        try { localStorage.removeItem(BP_STORE_KEY); } catch (_) {}
+        if ($('bpCapital')) $('bpCapital').value = bpState.capital;
+        renderBalancedPortfolio();
+        showToast('تمت إعادة التوزيع الافتراضي ($100,000) ✓');
+      };
+    }
+    if ($('btnBpCopy')) {
+      $('btnBpCopy').onclick = () => {
+        const lines = [
+          `خطة المحفظة الاستثمارية المتوازنة — بوينت العقارية`,
+          `رأس المال الكلي: ${bpFmtUsd(bpState.capital)}`,
+          ''
+        ];
+        BP_ASSETS.forEach(a => {
+          const w = Math.max(0, Number(bpState.weights[a.key]) || 0);
+          lines.push(`• ${a.name} (${w}% — ${bpFmtUsd(bpState.capital * w / 100)}): ${a.tickers}`);
+        });
+        const txt = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('تم نسخ خطة المحفظة للحافظة ✓')).catch(() => showToast('تعذر النسخ التلقائي', true));
+        } else {
+          showToast('تم تجهيز الخطة', false);
+        }
+      };
+    }
+    ['propAskPrice', 'propName', 'propCurrency'].forEach(id => {
+      $(id)?.addEventListener('input', renderBalancedPortfolio);
+      $(id)?.addEventListener('change', renderBalancedPortfolio);
+    });
+    try { renderBalancedPortfolio(); } catch (_) {}
   </script>
 </body>
 </html>
