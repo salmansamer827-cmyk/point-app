@@ -198,14 +198,17 @@
             <div>
               <label class="text-[10px] text-slate-400">نسبة الشغور %</label>
               <input id="incVacancy" type="number" step="0.5" min="0" max="100" placeholder="0" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white mono" />
+                <p class="text-[8px] text-slate-400 mt-0.5">كم % من السنة يبقى فارغاً؟ (7% ≈ 26 يوماً بالسنة)</p>
             </div>
             <div>
               <label class="text-[10px] text-slate-400">مصاريف تشغيل سنوية</label>
               <input id="incOpEx" type="number" step="any" placeholder="0" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white mono" />
+                <p class="text-[8px] text-amber-300/90 mt-0.5">ما تصرفه سنوياً على البيت (صيانة/حراسة/إدارة) — وليس NOI</p>
             </div>
             <div>
               <label class="text-[10px] text-slate-400">معدل الرسملة (Cap Rate %)</label>
               <input id="incCapRate" type="number" step="0.1" min="0.1" max="50" placeholder="مثال: 8" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white mono" />
+                <p class="text-[8px] text-slate-400 mt-0.5">العائد السنوي المطلوب لو اشتريت كاش (كلما ارتفع انخفض السعر)</p>
             </div>
           </div>
           <!-- Real Rent Calculator Based on Purchase Price -->
@@ -374,6 +377,7 @@
             <div>
               <label class="text-[10px] text-slate-400">صافي دخل تشغيلي سنوي (NOI)</label>
               <input id="qNoi" type="number" step="any" placeholder="يُملأ تلقائياً من التقييم" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white mono" />
+                <p class="text-[8px] text-emerald-300/90 mt-0.5">الصافي الذي يبقى بجيبك سنوياً من الإيجار (قبل أي قرض)</p>
             </div>
           </div>
           <button type="button" id="btnSyncFromVal" class="w-full glass border border-emerald-400/35 text-emerald-300 text-[10px] font-bold py-2 rounded-xl">سحب القيم تلقائياً من تبويب التقييم</button>
@@ -550,13 +554,16 @@
           <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
             <div id="courseProgBar" class="h-full bg-gradient-to-l from-amber-400 to-emerald-400 transition-all duration-300" style="width:0%"></div>
           </div>
-          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
-            <button type="button" id="btnGuideCourse" class="gmode-btn py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40">الدورة الكاملة (8 وحدات)</button>
-            <button type="button" id="btnGuideRef" class="gmode-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900/70 text-slate-300 border border-slate-700">المرجع السريع</button>
+          <div class="grid grid-cols-3 gap-1 pt-0.5">
+            <button type="button" id="btnGuideCourse" class="gmode-btn py-1.5 rounded-xl text-[10px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40">الدورة (8)</button>
+            <button type="button" id="btnGuideRef" class="gmode-btn py-1.5 rounded-xl text-[10px] font-bold bg-slate-900/70 text-slate-300 border border-slate-700">المرجع السريع</button>
+            <button type="button" id="btnGuideGloss" class="gmode-btn py-1.5 rounded-xl text-[10px] font-bold bg-slate-900/70 text-cyan-300 border border-slate-700">📖 المصطلحات</button>
           </div>
         </div>
 
         <div id="guideCoursePanel" class="space-y-2"></div>
+
+        <div id="guideGlossPanel" class="hidden space-y-2"></div>
 
         <div id="guideRefPanel" class="hidden space-y-2.5">
           <div class="glass rounded-2xl p-3 space-y-1.5 text-[11px] leading-relaxed">
@@ -1627,20 +1634,61 @@
       });
     }
 
-    if ($('btnGuideCourse') && $('btnGuideRef')) {
-      $('btnGuideCourse').onclick = () => {
-        $('guideCoursePanel').classList.remove('hidden');
-        $('guideRefPanel').classList.add('hidden');
-        $('btnGuideCourse').className = 'gmode-btn py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40';
-        $('btnGuideRef').className = 'gmode-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900/70 text-slate-300 border border-slate-700';
-      };
-      $('btnGuideRef').onclick = () => {
-        $('guideCoursePanel').classList.add('hidden');
-        $('guideRefPanel').classList.remove('hidden');
-        $('btnGuideRef').className = 'gmode-btn py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40';
-        $('btnGuideCourse').className = 'gmode-btn py-1.5 rounded-xl text-[11px] font-bold bg-slate-900/70 text-slate-300 border border-slate-700';
-      };
+    const GLOSSARY_TERMS = [
+      { term: 'NOI', ar: 'صافي الدخل التشغيلي', simple: 'الفلوس الصافية التي تبقى في جيبك من الإيجار خلال السنة بعد خصم الشغور ومصاريف البيت (وقبل أقساط القرض).', ex: 'إيجار 6,000,000 − شغور 420,000 − مصاريف 580,000 = 5,000,000 دينار/سنة.', good: 'يجب أن يكون موجباً ومبنياً على إيجار حقيقي.' },
+      { term: 'OpEx', ar: 'المصاريف التشغيلية', simple: 'الفلوس التي تصرفها سنوياً للحفاظ على العقار: صيانة، حراسة، إدارة، تأمين، خدمات، وضرائب.', ex: 'صيانة سنوية 400,000 + كهرباء مشتركة 180,000 = 580,000 دينار.', good: 'انتبه: هذا ما تدفعه، وليس ربحك الصافي (NOI).' },
+      { term: 'Vacancy (الشغور)', ar: 'نسبة الشغور', simple: 'نسبة الوقت في السنة التي يبقى فيها العقار فارغاً بدون مستأجر (مثلاً بين مستأجرين أو أثناء الصيانة).', ex: '7% شغور تعني أن البيت فارغ تقريباً 25–26 يوماً في السنة.', good: 'سكني مرغوب: 3%–7% | سوق متوسط: 7%–10%.' },
+      { term: 'Cap Rate', ar: 'معدل الرسملة (العائد السنوي)', simple: 'كم بالمئة يرجع لك العقار صافياً في السنة لو اشتريته كاش بدون قرض.', ex: 'NOI = 5,000,000 ÷ السعر 75,000,000 = 6.67% سنوياً.', good: 'سكني: 6%–9% | تجاري: 7%–10%+.' },
+      { term: 'Cash-on-Cash (CoC)', ar: 'العائد على النقد المدفوع', simple: 'كم بالمئة يربحك الكاش الفعلي الذي دفعته من جيبك (الدفعة المقدمة + التسجيل).', ex: 'دفعت كاش 20,000$ وربحت صافياً 2,000$/سنة = 10%.', good: 'كلما زاد عن Cap Rate مع قرض جيد كان أفضل.' },
+      { term: 'DSCR', ar: 'تغطية القسط من الإيجار', simple: 'هل الإيجار الصافي يكفي لسداد قسط القرض الشهري ويزيد أم لا؟', ex: '1.25x تعني الإيجار يغطي القسط ويبقى 25% زيادة أمان.', good: '≥ 1.25x آمن | أقل من 1.0x خطر (تدفع من جيبك).' },
+      { term: 'LTV', ar: 'نسبة القرض إلى قيمة العقار', simple: 'كم بالمئة من سعر البيت أخذته قرضاً من البنك؟', ex: 'سعر 100,000$ وقرض 70,000$ = LTV 70%.', good: '70% أو أقل مريح وأكثر أماناً.' },
+      { term: 'PMT', ar: 'القسط الشهري', simple: 'المبلغ الثابت الذي تدفعه للبنك كل شهر لسداد أصل القرض والفائدة.', ex: 'لو اشتريت كاش 100% يكون PMT = 0.', good: 'تأكد أن صافي الإيجار يغطيه بسهولة.' },
+      { term: 'Break-Even (التعادل)', ar: 'نقطة التعادل للإشغال', simple: 'أقل نسبة إشغال تحتاجها حتى يغطي العقار مصاريفه وأقساطه بدون ما تخسر من جيبك.', ex: '20% تعني حتى لو تأجر العقار شهرين ونصف بالسنة فقط لا يخسر.', good: 'أقل من 75%–80% ممتاز ومريح.' },
+      { term: 'GRM', ar: 'مضاعف الإيجار', simple: 'كم سنة من الإيجار الإجمالي (قبل المصاريف) تساوي سعر العقار؟', ex: 'السعر 60,000 ÷ إيجار سنوي 5,000 = 12x.', good: 'كلما كان الرقم أصغر كانت الصفقة أرخص.' },
+      { term: 'NPV', ar: 'صافي القيمة الحالية', simple: 'كم تربح أو تخسر فعلياً بقيمة فلوس اليوم بعد حساب التضخم وتكلفة الفرصة البديلة.', ex: 'NPV موجب = صفقة رابحة فوق العائد المطلوب.', good: 'موجب (+) أفضل من الصفر.' },
+      { term: 'IRR', ar: 'العائد الداخلي السنوي', simple: 'متوسط ربحك السنوي الكلي الشامل (من الإيجار + ارتفاع سعر العقار عند البيع).', ex: 'IRR = 10% تعني كأنك تستثمر أموالك بفائدة مركبة 10% سنوياً.', good: 'كلما زاد عن عائد البنك/البديل كان أفضل.' },
+      { term: 'CV%', ar: 'نسبة التشتّت بالمقارنات', simple: 'هل أسعار البيوت القريبة التي أدخلتها متقاربة ومنطقية أم فيها خطأ (مثل صفر ناقص/زائد)؟', ex: '15% متجانس وجيد | 120% يعني غالباً يوجد خطأ في رقم!', good: 'أقل من 15%–20% ممتاز.' },
+      { term: 'Monte Carlo', ar: 'محاكاة مونت كارلو', simple: 'يجرّب التطبيق 1,000 مستقبل مختلف للعقار (سوق جيد، عادي، سيء) ليحسب لك احتمال الخسارة.', ex: 'احتمال الخسارة 0.4% يعني مخاطرة ضئيلة جداً.', good: 'أقل من 5%–10% آمن نسبياً.' }
+    ];
+
+    function renderGlossary() {
+      const box = $('guideGlossPanel');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="rounded-2xl p-2.5 space-y-1" style="background:rgba(12,74,110,.35);border:1px solid rgba(56,189,248,.4)">
+          <p class="text-[11px] font-black" style="color:#7dd3fc">📖 قاموس المصطلحات ببساطة</p>
+          <p class="text-[9px]" style="color:#e2e8f0">كل رقم في التطبيق مشروح بلغة يومية واضحة مع مثال عملي بالأرقام.</p>
+        </div>
+        ${GLOSSARY_TERMS.map(g => `
+          <div class="rounded-2xl p-2.5 space-y-1" style="background:rgba(15,23,42,.9);border:1px solid rgba(148,163,184,.22)">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black" style="color:#fbbf24">${g.ar}</span>
+              <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full mono" dir="ltr" style="background:rgba(56,189,248,.18);color:#7dd3fc">${g.term}</span>
+            </div>
+            <p class="text-[9.5px] leading-relaxed" style="color:#f1f5f9">${g.simple}</p>
+            <p class="text-[8.5px] rounded-lg p-1.5" style="background:rgba(2,6,23,.55);color:#cbd5e1"><b style="color:#6ee7b7">مثال:</b> ${g.ex}</p>
+            <p class="text-[8.5px]" style="color:#fde68a"><b>القاعدة:</b> ${g.good}</p>
+          </div>
+        `).join('')}
+      `;
     }
+
+    function setGuideSubTabClean(mode) {
+      const pCourse = $('guideCoursePanel'), pRef = $('guideRefPanel'), pGloss = $('guideGlossPanel');
+      const bCourse = $('btnGuideCourse'), bRef = $('btnGuideRef'), bGloss = $('btnGuideGloss');
+      const idle = 'gmode-btn py-1.5 rounded-xl text-[10px] font-bold bg-slate-900/70 text-slate-300 border border-slate-700';
+      if (pCourse) pCourse.classList.toggle('hidden', mode !== 'course');
+      if (pRef) pRef.classList.toggle('hidden', mode !== 'ref');
+      if (pGloss) pGloss.classList.toggle('hidden', mode !== 'gloss');
+      if (bCourse) bCourse.className = mode === 'course' ? 'gmode-btn py-1.5 rounded-xl text-[10px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40' : idle;
+      if (bRef) bRef.className = mode === 'ref' ? 'gmode-btn py-1.5 rounded-xl text-[10px] font-extrabold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40' : idle;
+      if (bGloss) bGloss.className = mode === 'gloss' ? 'gmode-btn py-1.5 rounded-xl text-[10px] font-extrabold bg-cyan-400/20 text-cyan-300 border border-cyan-400/40' : idle;
+      if (mode === 'gloss') renderGlossary();
+    }
+
+    if ($('btnGuideCourse')) $('btnGuideCourse').onclick = () => setGuideSubTabClean('course');
+    if ($('btnGuideRef')) $('btnGuideRef').onclick = () => setGuideSubTabClean('ref');
+    if ($('btnGuideGloss')) $('btnGuideGloss').onclick = () => setGuideSubTabClean('gloss');
 
     const _origCalcComps = calcComps;
     calcComps = function() { _origCalcComps(); renderCompsScatter(); };
