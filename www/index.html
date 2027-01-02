@@ -256,6 +256,45 @@
             <button type="button" id="btnApplyCalcRent" class="w-full bg-cyan-400 text-slate-950 font-extrabold text-[10px] py-1.5 rounded-lg">✓ تطبيق هذا الإيجار في منهج الدخل</button>
             <div id="proRentTiers" class="space-y-1.5 pt-1 border-t border-slate-800/80"></div>
           </div>
+          <!-- Real Location-Based Rent from 3 Comparables -->
+          <div id="rentCompsCard" class="bg-slate-950/75 border border-emerald-500/35 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[10px] font-extrabold text-emerald-300">📍 الإيجار الشهري حسب الموقع (من 3 مقارنات)</p>
+              <span id="rcLocBadge" class="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200">الموقع الحالي</span>
+            </div>
+            <p class="text-[8.5px] text-slate-400 leading-relaxed">أدخل حتى 3 عقارات مؤجّرة حقيقية في نفس المنطقة (المساحة م² + الإيجار الشهري) ليحسب التطبيق <b class="text-white">سعر إيجار المتر</b> ويقترح الإيجار العادل لمساحة عقارك بدقة — دون أي أرقام وهمية.</p>
+            <div class="grid grid-cols-12 gap-1 text-[8px] text-slate-400 px-1">
+              <span class="col-span-2 text-center">#</span>
+              <span class="col-span-4 text-center">المساحة (م²)</span>
+              <span class="col-span-4 text-center">الإيجار الشهري</span>
+              <span class="col-span-2 text-center">/م²</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="grid grid-cols-12 gap-1 items-center">
+                <span class="col-span-2 text-[8.5px] font-bold text-slate-300 text-center">مقارنة 1</span>
+                <input id="rcArea1" type="number" min="0" inputmode="decimal" placeholder="مثال 200" dir="ltr" class="col-span-4 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-white text-center mono" />
+                <input id="rcRent1" type="number" min="0" inputmode="decimal" placeholder="الإيجار" dir="ltr" class="col-span-4 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-emerald-300 font-bold text-center mono" />
+                <span id="rcPsm1" class="col-span-2 text-[8px] text-slate-400 text-center mono">—</span>
+              </div>
+              <div class="grid grid-cols-12 gap-1 items-center">
+                <span class="col-span-2 text-[8.5px] font-bold text-slate-300 text-center">مقارنة 2</span>
+                <input id="rcArea2" type="number" min="0" inputmode="decimal" placeholder="مثال 180" dir="ltr" class="col-span-4 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-white text-center mono" />
+                <input id="rcRent2" type="number" min="0" inputmode="decimal" placeholder="الإيجار" dir="ltr" class="col-span-4 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-emerald-300 font-bold text-center mono" />
+                <span id="rcPsm2" class="col-span-2 text-[8px] text-slate-400 text-center mono">—</span>
+              </div>
+              <div class="grid grid-cols-12 gap-1 items-center">
+                <span class="col-span-2 text-[8.5px] font-bold text-slate-300 text-center">مقارنة 3</span>
+                <input id="rcArea3" type="number" min="0" inputmode="decimal" placeholder="مثال 220" dir="ltr" class="col-span-4 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-white text-center mono" />
+                <input id="rcRent3" type="number" min="0" inputmode="decimal" placeholder="الإيجار" dir="ltr" class="col-span-4 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-emerald-300 font-bold text-center mono" />
+                <span id="rcPsm3" class="col-span-2 text-[8px] text-slate-400 text-center mono">—</span>
+              </div>
+            </div>
+            <div id="rcSummaryBox" class="grid grid-cols-3 gap-1 text-center"></div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnApplyRcRent" class="bg-gradient-to-l from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-[9.5px] py-1.5 rounded-lg">✓ تطبيق إيجار المقارنات</button>
+              <button type="button" id="btnSaveRcLoc" class="bg-slate-900 border border-emerald-500/40 text-emerald-300 font-bold text-[9.5px] py-1.5 rounded-lg">💾 حفظ لهذا الموقع</button>
+            </div>
+          </div>
           <div id="incResult" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center space-y-1">
             <p class="text-[10px] text-slate-400">أدخل بيانات العقار الحقيقية لعرض التقييم الفوري</p>
           </div>
@@ -3632,6 +3671,7 @@
       const cur = $('propCurrency').value || 'USD';
       const price = Number($('qPrice').value) || Number($('propAskPrice').value) || 0;
       const yPct = Math.max(0.1, Number($('rentYieldPct')?.value) || 5);
+      try { if (typeof syncRentYieldChipHighlight === 'function') syncRentYieldChipHighlight(); } catch (_) {}
       const vac = Math.max(0, Math.min(95, Number($('incVacancy')?.value) || 0)) / 100;
       const opex = Math.max(0, Number($('incOpEx')?.value) || 0);
 
@@ -3977,29 +4017,54 @@
         try {
           if ($('btnAutoFillNow')) $('btnAutoFillNow').click();
         } catch (_) {}
-        // 2) Pull matching real marketComps if available (never fabricates fake comps)
+
+        // 2) Location-based real rental comparables ALWAYS override generic benchmark rent when present
+        let usedRealRentComps = false;
+        let rcUsedCount = 0;
+        try {
+          if (typeof loadRcForLocation === 'function') loadRcForLocation();
+          if (typeof calcRentFromComps === 'function') {
+            const rc = calcRentFromComps();
+            if (rc && rc.count > 0 && rc.medianMonthly > 0) {
+              if ($('incMonthlyRent')) $('incMonthlyRent').value = rc.medianMonthly;
+              if (typeof realFlags !== 'undefined') realFlags.rent = true;
+              usedRealRentComps = true;
+              rcUsedCount = rc.count;
+            }
+          }
+        } catch (_) {}
+
+        // 3) Pull matching real marketComps if available (never fabricates fake comps)
         try {
           if (typeof pullMarketComps === 'function') pullMarketComps();
         } catch (_) {}
-        // 3) Recompute Vacancy + Rent + Income + Cost + Comps + Quant
+
+        // 4) Sync Rent-from-Price Yield + Active Chip + 3-Tier Estimator
         try {
           const ry = (typeof getRecommendedRentYield === 'function') ? getRecommendedRentYield() : 6;
           if ($('rentYieldPct')) $('rentYieldPct').value = ry;
+          if (typeof syncRentYieldChipHighlight === 'function') syncRentYieldChipHighlight();
           if (typeof renderProRentTiers === 'function') renderProRentTiers();
           if (typeof calcRentFromPrice === 'function') calcRentFromPrice();
         } catch (_) {}
+
+        // 5) Recompute Smart Vacancy + ALL 3 Valuation Methods + Quant + 1,000 Monte Carlo + Real Data Checklist
         try { if (typeof updateSmartVacancy === 'function') updateSmartVacancy(); } catch (_) {}
         try { if (typeof calcIncome === 'function') calcIncome(); } catch (_) {}
         try { if (typeof calcCost === 'function') calcCost(); } catch (_) {}
         try { if (typeof calcComps === 'function') calcComps(); } catch (_) {}
         try { if (typeof pullFromValuation === 'function') pullFromValuation(); } catch (_) {}
-        // 4) Run 1,000-scenario Monte Carlo Simulation + Stress Test
         try { if (typeof runMonteCarlo === 'function') runMonteCarlo(); } catch (_) {}
-        // 5) Run Full Analysis + Master Gauge + Executive Final Decision Card
         try { if (typeof runFullAnalysis === 'function') runFullAnalysis(); } catch (_) {}
+        try { if (typeof updateRealDataChecklist === 'function') updateRealDataChecklist(); } catch (_) {}
         try { if (typeof renderBuySellCharts === 'function') renderBuySellCharts(); } catch (_) {}
         try { if (typeof renderWorthVerdictCard === 'function') renderWorthVerdictCard(); } catch (_) {}
         try { if (typeof renderSuggestedPriceCard === 'function') renderSuggestedPriceCard(); } catch (_) {}
+        try {
+          if (usedRealRentComps) {
+            showToast(`تم المسح الشامل الكامل باستخدام إيجار الموقع الحقيقي (${rcUsedCount}/3 مقارنات) ✓`);
+          }
+        } catch (_) {}
 
         // 6) Switch straight to Analysis tab & scroll smoothly to the Final Decision card
         try {
@@ -4016,16 +4081,26 @@
     }
   
     // ============ PROFESSIONAL AUTO RENT-FROM-PRICE ESTIMATOR (3 TIERS) ============
+    function syncRentYieldChipHighlight() {
+      const val = Number($('rentYieldPct') && $('rentYieldPct').value);
+      document.querySelectorAll('.ry-chip').forEach(b => {
+        const match = Math.abs(Number(b.dataset.ry) - val) < 0.01;
+        b.className = match
+          ? 'ry-chip flex-1 py-1 rounded-lg text-[9px] font-extrabold bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 mono'
+          : 'ry-chip flex-1 py-1 rounded-lg text-[9px] font-bold bg-slate-900 border border-slate-700 text-slate-300 mono';
+      });
+    }
+
     function getRecommendedRentYield() {
-      const cat = ($('propCategory') && $('propCategory').value) || 'سكني';
-      const cond = ($('propCondition') && $('propCondition').value) || '';
+      const cat = String(($('propCategory') && $('propCategory').value) || 'residential').toLowerCase();
+      const cond = String(($('propBuild') && $('propBuild').value) || ($('propCondition') && $('propCondition').value) || '');
       let base = 6.0;
-      if (cat.includes('تجاري')) base = 8.5;
-      else if (cat.includes('مختلط')) base = 7.2;
-      else if (cat.includes('أرض')) base = 3.0;
-      else base = 6.0; // سكني
-      if (/جديد|new/i.test(cond)) base += 0.5;
-      else if (/قديم|هيكل|old|shell/i.test(cond)) base -= 0.5;
+      if (cat.includes('commercial') || cat.includes('تجاري')) base = 8.5;
+      else if (cat.includes('mixed') || cat.includes('مختلط')) base = 7.2;
+      else if (cat.includes('land') || cat.includes('أرض')) base = 3.0;
+      else base = 6.0;
+      if (/new|جديد|حديث/i.test(cond)) base += 0.5;
+      else if (/old|shell|قديم|هيكل|قيد/i.test(cond)) base -= 0.5;
       return Math.max(2.0, Number(base.toFixed(2)));
     }
 
@@ -4097,6 +4172,146 @@
       }
     });
     try { renderProRentTiers(); } catch (_) {}
+
+    // ============ LOCATION-BASED RENT FROM 3 REAL COMPARABLES ============
+    const RC_STORE_KEY = 'point_rent_comps_by_loc_v1';
+
+    function getRcLocKey() {
+      const country = String(($('propCountry') && $('propCountry').value) || 'العراق').trim();
+      const gov = String(($('propGov') && $('propGov').value) || '').trim();
+      const cat = String(($('propCategory') && $('propCategory').value) || 'residential').trim();
+      return `${country}::${gov || 'عام'}::${cat}`;
+    }
+
+    function getRcLocLabel() {
+      const gov = String(($('propGov') && $('propGov').value) || '').trim();
+      const country = String(($('propCountry') && $('propCountry').value) || 'العراق').trim();
+      return gov ? `${gov} • ${country}` : country;
+    }
+
+    function loadRcForLocation() {
+      try {
+        const all = JSON.parse(localStorage.getItem(RC_STORE_KEY) || '{}');
+        const rows = all[getRcLocKey()];
+        if (Array.isArray(rows) && rows.length === 3) {
+          [1, 2, 3].forEach((i, idx) => {
+            if ($('rcArea' + i)) $('rcArea' + i).value = rows[idx].a || '';
+            if ($('rcRent' + i)) $('rcRent' + i).value = rows[idx].r || '';
+          });
+        }
+      } catch (_) {}
+      calcRentFromComps();
+    }
+
+    function calcRentFromComps() {
+      const cur = ($('propCurrency') && $('propCurrency').value) || 'USD';
+      const targetArea = Number($('propArea') && $('propArea').value) || 0;
+      const badge = $('rcLocBadge');
+      if (badge) badge.textContent = getRcLocLabel();
+
+      const psms = [];
+      [1, 2, 3].forEach(i => {
+        const a = Number($('rcArea' + i) && $('rcArea' + i).value) || 0;
+        const r = Number($('rcRent' + i) && $('rcRent' + i).value) || 0;
+        const psmEl = $('rcPsm' + i);
+        if (a > 0 && r > 0) {
+          const psm = r / a;
+          psms.push(psm);
+          if (psmEl) psmEl.textContent = fmt(psm, cur);
+        } else {
+          if (psmEl) psmEl.textContent = '—';
+        }
+      });
+
+      const sumBox = $('rcSummaryBox');
+      if (!sumBox) return { medianMonthly: 0, count: 0 };
+
+      if (psms.length === 0) {
+        sumBox.innerHTML = `<div class="col-span-3 text-[8.5px] text-slate-400 py-1 bg-slate-900/60 rounded-lg border border-slate-800">أدخل مقارنة إيجارية واحدة على الأقل (موصى به 3 مقارنات) لحساب الإيجار الحقيقي لهذا الموقع.</div>`;
+        return { medianMonthly: 0, count: 0 };
+      }
+
+      const sorted = [...psms].sort((a, b) => a - b);
+      const meanPsm = psms.reduce((s, v) => s + v, 0) / psms.length;
+      const mid = Math.floor(sorted.length / 2);
+      const medianPsm = sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+      const minPsm = sorted[0];
+      const maxPsm = sorted[sorted.length - 1];
+
+      const areaUse = targetArea > 0 ? targetArea : 1;
+      const estMedian = Math.round(medianPsm * areaUse);
+      const estLow = Math.round(minPsm * areaUse);
+      const estHigh = Math.round(maxPsm * areaUse);
+      const labelUnit = targetArea > 0 ? `لـ ${targetArea} م²` : 'لكل 1 م²';
+
+      sumBox.innerHTML = `
+        <div class="bg-slate-900/85 border border-slate-800 rounded-lg p-1.5">
+          <p class="text-[7.5px] text-slate-400">الأدنى (${labelUnit})</p>
+          <p class="text-[9.5px] font-bold text-sky-300 mono">${fmt(estLow, cur)}</p>
+        </div>
+        <div class="bg-emerald-500/15 border border-emerald-400/50 rounded-lg p-1.5">
+          <p class="text-[7.5px] text-emerald-300 font-extrabold">الوسيط العادل (${psms.length}/3)</p>
+          <p class="text-[10.5px] font-black text-white mono">${fmt(estMedian, cur)}</p>
+          <p class="text-[7px] text-emerald-200 mono">${fmt(medianPsm, cur)}/م²</p>
+        </div>
+        <div class="bg-slate-900/85 border border-slate-800 rounded-lg p-1.5">
+          <p class="text-[7.5px] text-slate-400">الأعلى (${labelUnit})</p>
+          <p class="text-[9.5px] font-bold text-amber-300 mono">${fmt(estHigh, cur)}</p>
+        </div>
+      `;
+      return { medianMonthly: targetArea > 0 ? estMedian : 0, medianPsm, meanPsm, count: psms.length };
+    }
+
+    if ($('btnSaveRcLoc')) {
+      $('btnSaveRcLoc').onclick = () => {
+        try {
+          const all = JSON.parse(localStorage.getItem(RC_STORE_KEY) || '{}');
+          all[getRcLocKey()] = [1, 2, 3].map(i => ({
+            a: ($('rcArea' + i) && $('rcArea' + i).value) || '',
+            r: ($('rcRent' + i) && $('rcRent' + i).value) || ''
+          }));
+          localStorage.setItem(RC_STORE_KEY, JSON.stringify(all));
+          showToast(`تم حفظ مقارنات الإيجار لموقع «${getRcLocLabel()}» ✓`);
+        } catch (_) {
+          showToast('تعذر حفظ المقارنات محلياً', true);
+        }
+      };
+    }
+
+    if ($('btnApplyRcRent')) {
+      $('btnApplyRcRent').onclick = () => {
+        const res = calcRentFromComps();
+        if (res.count === 0) { showToast('أدخل مقارنة إيجارية واحدة على الأقل أولاً', true); return; }
+        const area = Number($('propArea') && $('propArea').value) || 0;
+        if (area <= 0) { showToast('أدخل المساحة (م²) أعلى الصفحة لحساب إيجار عقارك', true); return; }
+        if ($('incMonthlyRent')) {
+          $('incMonthlyRent').value = res.medianMonthly;
+          $('incMonthlyRent').dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (typeof realFlags !== 'undefined') realFlags.rent = true;
+        try { if (typeof updateRealDataChecklist === 'function') updateRealDataChecklist(); } catch (_) {}
+        try { if (typeof updateSmartVacancy === 'function') updateSmartVacancy(); } catch (_) {}
+        try { if (typeof calcIncome === 'function') calcIncome(); } catch (_) {}
+        try { if (typeof syncAllLive === 'function') syncAllLive(); } catch (_) {}
+        try { if (typeof renderBuySellCharts === 'function') renderBuySellCharts(); } catch (_) {}
+        try { if (typeof renderWorthVerdictCard === 'function') renderWorthVerdictCard(); } catch (_) {}
+        showToast(`تم تطبيق إيجار الموقع الحقيقي (${fmt(res.medianMonthly, ($('propCurrency') && $('propCurrency').value) || 'USD')}) ✓`);
+      };
+    }
+
+    ['rcArea1','rcRent1','rcArea2','rcRent2','rcArea3','rcRent3','propArea','propCurrency'].forEach(id => {
+      $(id)?.addEventListener('input', calcRentFromComps);
+      $(id)?.addEventListener('change', calcRentFromComps);
+    });
+    ['propGov','propCountry','propCategory'].forEach(id => {
+      $(id)?.addEventListener('change', loadRcForLocation);
+      $(id)?.addEventListener('input', () => { const b = $('rcLocBadge'); if (b) b.textContent = getRcLocLabel(); });
+    });
+    try {
+      const bb = $('propBuild');
+      if (bb) { bb.addEventListener('change', renderProRentTiers); bb.addEventListener('input', renderProRentTiers); }
+    } catch (_) {}
+    try { loadRcForLocation(); } catch (_) {}
   </script>
 </body>
 </html>
