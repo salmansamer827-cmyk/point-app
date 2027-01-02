@@ -2092,7 +2092,7 @@
         const q = encodeURIComponent((text || '').slice(0, 190));
         const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en-US&client=tw-ob&q=${q}`;
         const a = new Audio(); a.referrerPolicy = 'no-referrer'; a.src = url;
-        a.playbackRate = Math.max(0.6, Math.min(1.5, rate || 1.0));
+        a.playbackRate = Math.max(0.5, Math.min(1.5, rate || 1.0));
         _engAudioEl = a;
         a.onended = () => { _engAudioEl = null; if (onEnd) onEnd(); };
         a.onerror = () => {
@@ -2193,7 +2193,7 @@
           <div class="flex items-center justify-between gap-2">
             <p class="text-[9.5px] font-extrabold" style="color:#7dd3fc">🎙️ انطق أي كلمة أو جملة أمريكية فوراً</p>
             <div class="flex items-center gap-1">
-              ${[0.75, 1.0, 1.25].map(r => `<button type="button" data-eng-rate="${r}" class="px-1.5 py-0.5 rounded-md text-[8px] font-extrabold mono" style="${engRate === r ? 'background:#38bdf8;color:#0f172a' : 'background:rgba(2,6,23,.65);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)'}">${r}x</button>`).join('')}
+              ${[0.5, 0.6, 0.75, 1.0, 1.25].map(r => `<button type="button" data-eng-rate="${r}" class="px-1.5 py-0.5 rounded-md text-[8px] font-extrabold mono" style="${engRate === r ? 'background:#38bdf8;color:#0f172a' : 'background:rgba(2,6,23,.65);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)'}">${r}x</button>`).join('')}
             </div>
           </div>
           <input id="engCustomText" type="text" dir="ltr" placeholder="Type any English word or sentence..." class="w-full rounded-xl px-2.5 py-1.5 text-[10.5px] font-semibold" style="background:rgba(2,6,23,.72);border:1px solid rgba(148,163,184,.3);color:#f8fafc" />
@@ -2425,7 +2425,7 @@
         return v;
       };
       if ($('btnEngSpeakCustom')) $('btnEngSpeakCustom').onclick = () => { const t = getCustomTxt(); if (t) speakEnUS(t, engRate); };
-      if ($('btnEngSpeakSlow')) $('btnEngSpeakSlow').onclick = () => { const t = getCustomTxt(); if (t) speakEnUS(t, 0.7); };
+      if ($('btnEngSpeakSlow')) $('btnEngSpeakSlow').onclick = () => { const t = getCustomTxt(); if (t) speakEnUS(t, 0.55); };
       if ($('btnEngSpeakRep3')) $('btnEngSpeakRep3').onclick = () => {
         const t = getCustomTxt(); if (!t) return;
         stopEngSpeech(); engPlayQueue = [t, t, t]; engPlayingAll = true; playEngQueue();
@@ -2448,7 +2448,7 @@
           const ls = active.lessons.find(l => l.id === lid);
           if (!ls || !ls.items[Number(idxStr)]) return;
           const txt = ls.items[Number(idxStr)].en;
-          if (mode === '1') speakEnUS(txt, 0.7);
+          if (mode === '1') speakEnUS(txt, 0.55);
           else if (mode === '3') { engPlayQueue = [txt, txt, txt]; engPlayingAll = true; playEngQueue(); }
           else speakEnUS(txt, engRate);
         };
@@ -2472,7 +2472,7 @@
           const [idxStr, isSlow] = btn.dataset.engDlg.split(':');
           const ln = dlg.lines[Number(idxStr)];
           if (!ln) return;
-          speakEnUS(ln.en, isSlow === '1' ? 0.7 : engRate, null, ln.sp === 'A' ? 0.96 : 1.18);
+          speakEnUS(ln.en, isSlow === '1' ? 0.55 : engRate, null, ln.sp === 'A' ? 0.96 : 1.18);
         };
       });
       if ($('btnPlayFullDialog')) $('btnPlayFullDialog').onclick = () => {
