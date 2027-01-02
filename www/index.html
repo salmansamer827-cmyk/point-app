@@ -254,6 +254,7 @@
             </div>
             <div id="rentFromPriceOut" class="grid grid-cols-2 gap-1.5 text-center text-[9px]"></div>
             <button type="button" id="btnApplyCalcRent" class="w-full bg-cyan-400 text-slate-950 font-extrabold text-[10px] py-1.5 rounded-lg">✓ تطبيق هذا الإيجار في منهج الدخل</button>
+            <div id="proRentTiers" class="space-y-1.5 pt-1 border-t border-slate-800/80"></div>
           </div>
           <div id="incResult" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-center space-y-1">
             <p class="text-[10px] text-slate-400">أدخل بيانات العقار الحقيقية لعرض التقييم الفوري</p>
@@ -3981,6 +3982,12 @@
           if (typeof pullMarketComps === 'function') pullMarketComps();
         } catch (_) {}
         // 3) Recompute Vacancy + Rent + Income + Cost + Comps + Quant
+        try {
+          const ry = (typeof getRecommendedRentYield === 'function') ? getRecommendedRentYield() : 6;
+          if ($('rentYieldPct')) $('rentYieldPct').value = ry;
+          if (typeof renderProRentTiers === 'function') renderProRentTiers();
+          if (typeof calcRentFromPrice === 'function') calcRentFromPrice();
+        } catch (_) {}
         try { if (typeof updateSmartVacancy === 'function') updateSmartVacancy(); } catch (_) {}
         try { if (typeof calcIncome === 'function') calcIncome(); } catch (_) {}
         try { if (typeof calcCost === 'function') calcCost(); } catch (_) {}
@@ -4007,6 +4014,89 @@
         showToast('اكتمل المسح الشامل (التقييم + 1,000 محاكاة + القرار النهائي) ✓');
       };
     }
+  
+    // ============ PROFESSIONAL AUTO RENT-FROM-PRICE ESTIMATOR (3 TIERS) ============
+    function getRecommendedRentYield() {
+      const cat = ($('propCategory') && $('propCategory').value) || 'سكني';
+      const cond = ($('propCondition') && $('propCondition').value) || '';
+      let base = 6.0;
+      if (cat.includes('تجاري')) base = 8.5;
+      else if (cat.includes('مختلط')) base = 7.2;
+      else if (cat.includes('أرض')) base = 3.0;
+      else base = 6.0; // سكني
+      if (/جديد|new/i.test(cond)) base += 0.5;
+      else if (/قديم|هيكل|old|shell/i.test(cond)) base -= 0.5;
+      return Math.max(2.0, Number(base.toFixed(2)));
+    }
+
+    function renderProRentTiers() {
+      const box = $('proRentTiers');
+      if (!box) return;
+      const price = Number(($('propAskPrice') && $('propAskPrice').value) || ($('qPrice') && $('qPrice').value) || 0);
+      const cur = ($('propCurrency') && $('propCurrency').value) || 'IQD';
+      const vacPct = Math.max(0, Math.min(100, Number($('incVacancy') && $('incVacancy').value) || 7));
+      const opexIn = Number($('incOpEx') && $('incOpEx').value) || 0;
+      const recYield = getRecommendedRentYield();
+
+      if (price <= 0) {
+        box.innerHTML = `<p class="text-[8.5px] text-center" style="color:#94a3b8">أدخل السعر المطلوب ليظهر لك الإيجار العادل بـ 3 مستويات تلقائياً (الموصى به لصنف عقارك: <b class="mono" style="color:#7dd3fc">${recYield}%</b> سنوياً).</p>`;
+        return;
+      }
+
+      const tiers = [
+        { key: 'low', label: 'تحفّظي', pct: Math.max(1.5, Number((recYield - 1.0).toFixed(2))), color: '#38bdf8', bg: 'rgba(14,165,233,.12)', bd: 'rgba(56,189,248,.35)' },
+        { key: 'fair', label: 'عادل (موصى به)', pct: recYield, color: '#34d399', bg: 'rgba(16,185,129,.16)', bd: 'rgba(52,211,153,.55)' },
+        { key: 'high', label: 'موقع مميز', pct: Number((recYield + 1.5).toFixed(2)), color: '#fbbf24', bg: 'rgba(251,191,36,.12)', bd: 'rgba(251,191,36,.4)' }
+      ];
+
+      box.innerHTML = `
+        <p class="text-[8.5px] font-bold" style="color:#cbd5e1">اختيار سريع لإيجار محسوب تلقائياً من السعر (اضغط للتطبيق):</p>
+        <div class="grid grid-cols-3 gap-1 text-center">
+          ${tiers.map(t => {
+            const ann = price * (t.pct / 100);
+            const mo = Math.round(ann / 12);
+            const estOpex = opexIn > 0 ? opexIn : ann * 0.12;
+            const estNoi = Math.max(0, ann * (1 - vacPct / 100) - estOpex);
+            return `
+              <button type="button" data-pro-rent="${mo}" data-pro-ry="${t.pct}" class="rounded-xl p-1.5 space-y-0.5 transition active:scale-[0.97]" style="background:${t.bg};border:1px solid ${t.bd}">
+                <p class="text-[7.5px] font-extrabold" style="color:${t.color}">${t.label}</p>
+                <p class="text-[8px] font-bold mono" style="color:#94a3b8">${t.pct}% / سنة</p>
+                <p class="text-[10px] font-black mono" style="color:#f8fafc">${fmt(mo, cur)}</p>
+                <p class="text-[7px]" style="color:#cbd5e1">شهرياً • NOI≈<span class="mono">${fmt(estNoi, cur)}</span></p>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <p class="text-[7.5px] text-center" style="color:#94a3b8">ملاحظة: الإيجار المحسوب هنا معيار مهني أولي — عدّله إذا كان إيجار الحي الفعلي مختلفاً.</p>
+      `;
+
+      box.querySelectorAll('[data-pro-rent]').forEach(btn => {
+        btn.onclick = () => {
+          const mo = Number(btn.dataset.proRent) || 0;
+          const ry = Number(btn.dataset.proRy) || recYield;
+          if ($('rentYieldPct')) $('rentYieldPct').value = ry;
+          if ($('incMonthlyRent')) {
+            $('incMonthlyRent').value = mo;
+            $('incMonthlyRent').dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          try { if (typeof calcRentFromPrice === 'function') calcRentFromPrice(); } catch (_) {}
+          try { if (typeof updateSmartVacancy === 'function') updateSmartVacancy(); } catch (_) {}
+          try { if (typeof calcIncome === 'function') calcIncome(); } catch (_) {}
+          try { if (typeof renderBuySellCharts === 'function') renderBuySellCharts(); } catch (_) {}
+          try { if (typeof renderWorthVerdictCard === 'function') renderWorthVerdictCard(); } catch (_) {}
+          showToast(`تم تطبيق الإيجار الشهري (${fmt(mo, cur)}) بعائد ${ry}% ✓`);
+        };
+      });
+    }
+
+    ['propAskPrice', 'propCategory', 'propCondition', 'incVacancy', 'incOpEx', 'propCurrency'].forEach(id => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener('input', renderProRentTiers);
+        el.addEventListener('change', renderProRentTiers);
+      }
+    });
+    try { renderProRentTiers(); } catch (_) {}
   </script>
 </body>
 </html>
