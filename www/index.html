@@ -211,6 +211,26 @@
                 <p class="text-[8px] text-slate-400 mt-0.5">العائد السنوي المطلوب لو اشتريت كاش (كلما ارتفع انخفض السعر)</p>
             </div>
           </div>
+          <!-- Smart Vacancy Calculator & Automatic Root-Cause Solutions -->
+          <div id="smartVacancyCard" class="rounded-xl p-2.5 space-y-2" style="background:rgba(15,23,42,.92);border:1px solid rgba(251,191,36,.35)">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[10px] font-extrabold" style="color:#fde68a">📉 محلّل الشغور الذكي + الحلول الجذرية</p>
+              <span id="vacDaysBadge" class="text-[8.5px] font-black mono px-2 py-0.5 rounded-full" style="background:rgba(251,191,36,.2);color:#fef08a">0 يوم / سنة</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="text-[9px] shrink-0" style="color:#cbd5e1">عدد الأيام الفارغة سنوياً:</label>
+              <input id="vacDaysInput" type="number" min="0" max="365" step="1" placeholder="مثال: 26" dir="ltr" class="flex-1 rounded-lg px-2 py-1 text-[10.5px] mono" style="background:rgba(2,6,23,.8);border:1px solid rgba(148,163,184,.35);color:#f8fafc" />
+            </div>
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" data-vac-days="0" class="vac-chip py-1 rounded-lg text-[8px] font-bold mono" style="background:rgba(2,6,23,.65);border:1px solid rgba(52,211,153,.35);color:#a7f3d0">0د</button>
+              <button type="button" data-vac-days="14" class="vac-chip py-1 rounded-lg text-[8px] font-bold mono" style="background:rgba(2,6,23,.65);border:1px solid rgba(52,211,153,.35);color:#a7f3d0">14د</button>
+              <button type="button" data-vac-days="18" class="vac-chip py-1 rounded-lg text-[8px] font-bold mono" style="background:rgba(2,6,23,.65);border:1px solid rgba(56,189,248,.35);color:#bae6fd">18د (5%)</button>
+              <button type="button" data-vac-days="26" class="vac-chip py-1 rounded-lg text-[8px] font-bold mono" style="background:rgba(2,6,23,.65);border:1px solid rgba(251,191,36,.4);color:#fde68a">26د (7%)</button>
+              <button type="button" data-vac-days="30" class="vac-chip py-1 rounded-lg text-[8px] font-bold mono" style="background:rgba(2,6,23,.65);border:1px solid rgba(251,113,133,.4);color:#fecdd3">30د (8%)</button>
+            </div>
+            <div id="vacImpactBox" class="grid grid-cols-2 gap-1.5 text-center"></div>
+            <div id="vacSolutionsBox" class="rounded-xl p-2 space-y-1 text-[8.5px] leading-relaxed" style="background:rgba(2,6,23,.65);border:1px solid rgba(148,163,184,.2)"></div>
+          </div>
           <!-- Real Rent Calculator Based on Purchase Price -->
           <div id="rentFromPriceBox" class="bg-slate-950/75 border border-cyan-500/30 rounded-xl p-2.5 space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -3804,6 +3824,138 @@
     setTimeout(() => { renderBuySellCharts(); }, 500);
 
     try { renderWorthVerdictCard(); } catch(e) {}
+  
+    // ============ SMART VACANCY CALCULATOR & AUTO ROOT-CAUSE SOLUTIONS ============
+    function getVacancySolutions(vacPct, rentAnnual, capPct) {
+      if (vacPct <= 0) {
+        return {
+          level: 'صفر شغور (مثالي / نادر)',
+          color: '#34d399',
+          items: [
+            'انتبه: افتراض 0% شغور قد يكون متفائلاً جداً — الأفضل تحفّظياً وضع 3%–5% للطوارئ.',
+            'حافظ على المستأجر الحالي بسرعة الصيانة والتواصل الجيد.'
+          ]
+        };
+      }
+      if (vacPct <= 5) {
+        return {
+          level: 'منخفض وممتاز (مستقر)',
+          color: '#34d399',
+          items: [
+            'جدّد العقد قبل انتهائه بـ 30–45 يوماً لتجنب أي فجوة زمنية.',
+            'احرص على تسليم/استلام سريع وتجهيز الصيانة الخفيفة خلال أيام.'
+          ]
+        };
+      }
+      if (vacPct <= 10) {
+        return {
+          level: 'متوسط (قابل للتحسين الجذري)',
+          color: '#fbbf24',
+          items: [
+            'ابدأ التسويق والإعلان عن العقار قبل خروج المستأجر بـ 30 يوماً (لا تنتظر أن يفرغ).',
+            'قدّم حافزاً لعقد سنوي طويل (مثلاً خصم بسيط 3% مقابل الالتزام بسنة كاملة).',
+            'راجع نظافة المدخل والإنارة والسباكة قبل كل معاينة لتسريع التوقيع.'
+          ]
+        };
+      }
+      if (vacPct <= 20) {
+        const breakevenRentCut = (vacPct * 0.6).toFixed(1);
+        return {
+          level: 'مرتفع (يأكل العائد السنوي)',
+          color: '#fb923c',
+          items: [
+            `جرّب خفض الإيجار بنسبة ${breakevenRentCut}%–10% لتسريع التأجير — غالباً يرفع صافي دخلك الفعلي مقارنة بالبقاء فارغاً!`,
+            'قسّم الدفع إلى أقساط شهرية ميسّرة لجذب شريحة أكبر من المستأجرين الملتزمين.',
+            'نفّذ تحديثاً سريعاً ومنخفض التكلفة (طلاء فاتح، إنارة LED، صيانة أبواب ومطبخ).'
+          ]
+        };
+      }
+      return {
+        level: 'خطر جذري (يجب التدخل فوراً)',
+        color: '#fb7185',
+        items: [
+          'السعر المطلوب للإيجار غالباً أعلى من السوق الحقيقي في الحي — قارنه مع 3 إيجارات فعلية مجاورة.',
+          'ادرس تغيير الاستخدام (سكني ← مكتب/عيادة/إيجار قصير إن كان مسموحاً قانونياً ومناسباً للموقع).',
+          'إذا كنت مشترياً ولست مالكاً: اشترط خصماً كبيراً في سعر الشراء لتعويض خسارة الشغور العالي.'
+        ]
+      };
+    }
+
+    function updateSmartVacancy() {
+      const vacEl = $('incVacancy');
+      const daysEl = $('vacDaysInput');
+      const badge = $('vacDaysBadge');
+      const impBox = $('vacImpactBox');
+      const solBox = $('vacSolutionsBox');
+      if (!vacEl || !badge || !impBox || !solBox) return;
+
+      const cur = ($('propCurrency') && $('propCurrency').value) || 'IQD';
+      const vacPct = Math.max(0, Math.min(100, Number(vacEl.value) || 0));
+      const days = Math.round((vacPct / 100) * 365);
+      if (daysEl && document.activeElement !== daysEl) {
+        daysEl.value = vacPct > 0 ? days : '';
+      }
+
+      const monthly = Number($('incMonthlyRent') && $('incMonthlyRent').value) || 0;
+      const annual = monthly * 12;
+      const lossAmt = annual * (vacPct / 100);
+      const capPct = Number($('incCapRate') && $('incCapRate').value) || 0;
+      const valDrop = capPct > 0 ? lossAmt / (capPct / 100) : 0;
+
+      const sol = getVacancySolutions(vacPct, annual, capPct);
+      badge.textContent = `${days} يوم / سنة (${vacPct.toFixed(1)}%)`;
+      badge.style.color = sol.color;
+
+      impBox.innerHTML = `
+        <div class="rounded-lg p-1.5" style="background:rgba(2,6,23,.65);border:1px solid rgba(148,163,184,.2)">
+          <p class="text-[7.5px]" style="color:#94a3b8">خسارة الشغور سنوياً</p>
+          <p class="text-[10px] font-black mono" style="color:${lossAmt > 0 ? '#fda4af' : '#6ee7b7'}">${annual > 0 ? fmt(lossAmt, cur) : 'أدخل الإيجار'}</p>
+        </div>
+        <div class="rounded-lg p-1.5" style="background:rgba(2,6,23,.65);border:1px solid rgba(148,163,184,.2)">
+          <p class="text-[7.5px]" style="color:#94a3b8">تأثيره على قيمة العقار</p>
+          <p class="text-[10px] font-black mono" style="color:${valDrop > 0 ? '#fde68a' : '#6ee7b7'}">${valDrop > 0 ? '−' + fmt(valDrop, cur) : '—'}</p>
+        </div>
+      `;
+
+      solBox.innerHTML = `
+        <p class="font-extrabold" style="color:${sol.color}">الحالة: ${sol.level} — الحلول الجذرية التلقائية:</p>
+        ${sol.items.map(it => `<p style="color:#e2e8f0">• ${it}</p>`).join('')}
+      `;
+    }
+
+    if ($('vacDaysInput')) {
+      $('vacDaysInput').addEventListener('input', () => {
+        const d = Math.max(0, Math.min(365, Number($('vacDaysInput').value) || 0));
+        const pct = Number(((d / 365) * 100).toFixed(1));
+        if ($('incVacancy')) {
+          $('incVacancy').value = pct;
+          $('incVacancy').dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        updateSmartVacancy();
+      });
+    }
+
+    document.querySelectorAll('.vac-chip').forEach(btn => {
+      btn.onclick = () => {
+        const d = Number(btn.dataset.vacDays) || 0;
+        const pct = Number(((d / 365) * 100).toFixed(1));
+        if ($('vacDaysInput')) $('vacDaysInput').value = d;
+        if ($('incVacancy')) {
+          $('incVacancy').value = pct;
+          $('incVacancy').dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        updateSmartVacancy();
+      };
+    });
+
+    ['incVacancy', 'incMonthlyRent', 'incCapRate', 'propCurrency'].forEach(id => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener('input', updateSmartVacancy);
+        el.addEventListener('change', updateSmartVacancy);
+      }
+    });
+    try { updateSmartVacancy(); } catch (_) {}
   </script>
 </body>
 </html>
